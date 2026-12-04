@@ -47,6 +47,8 @@ test('homepage delivers headings, navigation, canonical, and consistent FAQ sche
   const html = await response.text();
   assert.match(html, /<h1[^>]*>/);
   assert.match(html, /Explore the Cloudence workspace/);
+  assert.match(html, /Paid subscriptions are currently Android-only/);
+  assert.match(html, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=za\.co\.chefu\.cloudence"[^>]*>Cloudence Android<\/a>/);
   assert.match(html, /aria-label="Main navigation"/);
   assert.match(html, /<title>Cloudence \| Focused Cloud Workspace for Your Files<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/cloudence.chefu.co.za\/?"/);
@@ -61,7 +63,11 @@ test('homepage delivers headings, navigation, canonical, and consistent FAQ sche
 });
 
 test('private routes and account redirects send noindex headers', async () => {
-  for (const route of ['/dashboard', '/documents', '/images', '/media', '/others', '/sign-in', '/sign-up']) {
+  for (const route of [
+    '/dashboard', '/documents', '/images', '/media', '/others', '/account',
+    '/pricing', '/shared-access', '/notifications', '/settings',
+    '/storage-health', '/trash', '/insights', '/sign-in', '/sign-up',
+  ]) {
     const response = await fetch(`${baseUrl}${route}`, { redirect: 'manual' });
     assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', route);
   }

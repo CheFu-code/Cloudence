@@ -42,12 +42,14 @@ export function uploadFile(
     signal?: AbortSignal;
     onProgress?: (percent: number) => void;
     folderId?: string;
+    versionOf?: string;
   } = {},
 ): Promise<CloudenceFile> {
   const body = new FormData();
   body.append("file", file, file.name);
   body.append("name", file.name);
   if (options.folderId) body.append("folderId", options.folderId);
+  if (options.versionOf) body.append("versionOf", options.versionOf);
   return new Promise((resolve, reject) => {
     if (options.signal?.aborted) {
       reject(new DOMException("Upload canceled.", "AbortError"));

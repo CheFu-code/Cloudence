@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { uploadFile, UploadError } from "@/lib/client-api";
 import { MAX_UPLOAD_FILES, runUploadQueue } from "@/lib/upload-queue";
 import { validateUploadFile } from "@/lib/upload-validation";
+import { getUploadPlan } from "@/lib/actions/file.actions";
 
 interface UploadEntry {
   id: string;
@@ -50,10 +51,26 @@ export function useFileUploader() {
         return;
       }
       busy.current = true;
+      setIsUploading(true);
+      let uploadPlan: "free" | "50gb" | "100gb";
+      try {
+        uploadPlan = await getUploadPlan();
+      } catch (error) {
+        busy.current = false;
+        setIsUploading(false);
+        toast({
+          title: "Could not check upload limit",
+          description:
+            error instanceof Error
+              ? error.message
+              : "Refresh the workspace and try again.",
+          className: "error-toast",
+        });
+        return;
+      }
       // Capture the destination once so navigation during a batch cannot move later uploads.
       const folderId = typeof window !== "undefined" && window.location?.href
         ? new URL(window.location.href).searchParams.get("folder") || undefined : undefined;
-      setIsUploading(true);
       const entries = acceptedFiles.map((file) => ({
         id: crypto.randomUUID(),
         file,
@@ -80,7 +97,7 @@ export function useFileUploader() {
               results.skipped++;
               return;
             }
-            const validationError = validateUploadFile(file);
+            const validationError = validateUploadFile(file, uploadPlan);
             if (validationError) {
               results.failed++;
               firstError ||= validationError;

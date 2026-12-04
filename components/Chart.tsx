@@ -1,17 +1,25 @@
 import { convertFileSize } from "@/lib/utils";
 
-const CAPACITY = 2 * 1024 * 1024 * 1024;
+const FREE_CAPACITY = 2 * 1024 * 1024 * 1024;
 
-export const Chart = ({ used = 0 }: { used: number }) => {
+export const Chart = ({
+  used = 0,
+  capacity = FREE_CAPACITY,
+}: {
+  used: number;
+  capacity?: number;
+}) => {
   const safeUsed = Number.isFinite(used) ? Math.max(0, used) : 0;
-  const percentage = Math.min(100, Number(((safeUsed / CAPACITY) * 100).toFixed(2)));
+  const safeCapacity = Number.isFinite(capacity) && capacity > 0 ? capacity : FREE_CAPACITY;
+  const percentage = Math.min(100, Number(((safeUsed / safeCapacity) * 100).toFixed(2)));
+  const capacityLabel = convertFileSize(safeCapacity);
 
   return (
     <section className="chart" aria-label="Storage usage">
       <svg
         viewBox="0 0 240 240" width={176} height={176}
         className="chart-container shrink-0" role="img"
-        aria-label={`${percentage}% of 2 GB storage used`}
+        aria-label={`${percentage}% of ${capacityLabel} storage used`}
       >
         <circle cx={120} cy={120} r={86} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={20} />
         {percentage > 0 && (
@@ -30,7 +38,7 @@ export const Chart = ({ used = 0 }: { used: number }) => {
       </svg>
       <div className="chart-details">
         <h2 className="chart-title">Available Storage</h2>
-        <p className="chart-description">{convertFileSize(safeUsed)} / 2 GB used</p>
+        <p className="chart-description">{convertFileSize(safeUsed)} / {capacityLabel} used</p>
       </div>
     </section>
   );

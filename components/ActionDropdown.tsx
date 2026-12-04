@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { FileDetails, ShareInput } from "@/components/ActionsModalContent";
 import { useFileActions } from "@/hooks/use-file-actions";
 import { localDateTime } from "@/lib/file-input";
+import FileLibraryManager from "@/components/FileLibraryManager";
 
 const ActionDropdown = ({ file, folders, initialOpen = false }: { file: CloudenceFile; folders?: CloudenceFolder[]; initialOpen?: boolean }) => {
   const {
@@ -57,7 +58,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
     const { value, label } = action;
 
     return (
-      <DialogContent className="shad-dialog button">
+      <DialogContent className="shad-dialog button max-h-[85vh] overflow-y-auto">
         <DialogHeader className="flex flex-col gap-3">
           <DialogTitle className="text-center text-light-100">
             {label}
@@ -101,6 +102,12 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
             </p>
           )}
         </DialogHeader>
+        {(value === "versions" || value === "protected-links") && (
+          <FileLibraryManager
+            file={file}
+            mode={value === "versions" ? "versions" : "links"}
+          />
+        )}
         {["rename", "delete", "share", "move"].includes(value) && (
           <DialogFooter className="flex flex-col gap-3 md:flex-row">
             <Button
@@ -162,7 +169,12 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
             {file.name}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {[...actionsDropdownItems, ...(folders ? [{ value: "move", label: "Move to folder", icon: "/assets/icons/file-other.svg" }] : [])]
+          {[
+            ...actionsDropdownItems,
+            { value: "versions", label: "Version history", icon: "/assets/icons/info.svg" },
+            { value: "protected-links", label: "Protected links", icon: "/assets/icons/share.svg" },
+            ...(folders ? [{ value: "move", label: "Move to folder", icon: "/assets/icons/file-other.svg" }] : []),
+          ]
             .filter(
               (item) =>
                 file.isOwner || ["details", "download", "move"].includes(item.value),
@@ -182,7 +194,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
                   if (
                     ["rename", "share", "delete", "details", "move"].includes(
                       actionItem.value,
-                    )
+                    ) || ["versions", "protected-links"].includes(actionItem.value)
                   ) {
                     setIsModalOpen(true);
                   }

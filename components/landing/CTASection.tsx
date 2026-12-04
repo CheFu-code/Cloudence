@@ -33,6 +33,12 @@ export function CTASection() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
+                href="/pricing"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors border border-slate-700/80"
+              >
+                <span>Compare Plans</span>
+              </Link>
+              <Link
                 href="/sign-in"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors border border-slate-700/80"
               >
@@ -40,20 +46,7 @@ export function CTASection() {
               </Link>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-400 font-mono">
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-teal-400" />
-                Zero credit card required
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-teal-400" />
-                Instant email OTP verification
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-teal-400" />
-                50MB file upload limit
-              </span>
-            </div>
+            
           </div>
         </div>
       </div>

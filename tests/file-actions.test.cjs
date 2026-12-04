@@ -60,9 +60,11 @@ test('storage ring renders accurate accessible percentages without chart-library
   for (const [used, expected] of [[0, 0], [1024 ** 3, 50], [3 * 1024 ** 3, 100], [-1, 0], [NaN, 0]]) {
     const ring = Chart({ used }).props.children[0];
     assert.equal(ring.type, 'svg');
-    assert.equal(ring.props['aria-label'], `${expected}% of 2 GB storage used`);
+    assert.equal(ring.props['aria-label'], `${expected}% of ${2 * 1024 ** 3} bytes storage used`);
     assert.equal(ring.props.children[1] ? ring.props.children[1].props.strokeDasharray : undefined, expected ? `${expected} 100` : undefined);
   }
+  const paidRing = Chart({ used: 25 * 1024 ** 3, capacity: 100 * 1024 ** 3 }).props.children[0];
+  assert.equal(paidRing.props['aria-label'], `${25}% of ${100 * 1024 ** 3} bytes storage used`);
 });
 
 test('the image optimizer rejects old public file previews and protected API content', () => {
@@ -103,6 +105,7 @@ function actionHarness(overrides = {}) {
     '@/components/ui/input': ui(['Input']),
     '@/components/ui/button': ui(['Button']),
     '@/components/ActionsModalContent': ui(['FileDetails', 'ShareInput']),
+    '@/components/FileLibraryManager': 'FileLibraryManager',
     '@/hooks/use-toast': { useToast: () => ({ toast: (value) => toasts.push(value) }) },
     '@/lib/file-input': input,
     '@/lib/actions/file.actions': {
@@ -447,6 +450,7 @@ function uploaderHarness(t) {
     '@/hooks/use-toast': { useToast: () => ({ toast: (value) => toasts.push(value) }) },
     '@/lib/upload-queue': queue,
     '@/lib/upload-validation': validation,
+    '@/lib/actions/file.actions': { getUploadPlan: async () => 'free' },
     '@/lib/client-api': { UploadError, uploadFile: (file, options) => new Promise((resolve, reject) => {
       uploads.push({ file, options, resolve, reject });
       options.signal.addEventListener('abort', () => reject(new DOMException('Canceled', 'AbortError')), { once: true });
@@ -468,6 +472,7 @@ test('canceling a preview aborts only that file and releases every preview URL',
   const h = uploaderHarness(t);
   const { render, nodes, uploads, revoked, drop, cleanup } = h;
   const batch = drop([new File(['one'], 'same.txt'), new File(['two'], 'same.txt')]);
+  await new Promise(setImmediate);
   assert.equal(uploads.length, 2);
   uploads[0].options.onProgress(50);
   assert.equal(nodes(render()).filter((node) => node.type === 'progress')[0].props.value, 50);
@@ -529,6 +534,7 @@ test('a thousand-file selection creates no previews or network requests', async 
 test('batch uploads run at most three at a time and produce one summary', async (t) => {
   const h = uploaderHarness(t);
   const batch = h.drop(Array.from({ length: 8 }, (_, index) => new File(['x'], `${index}.txt`)));
+  await new Promise(setImmediate);
   assert.equal(h.uploads.length, 3);
   h.uploads.slice(0, 3).forEach((upload) => upload.resolve(example));
   await new Promise(setImmediate);
@@ -547,6 +553,7 @@ test('batch uploads run at most three at a time and produce one summary', async 
 test('a queued cancellation makes no request and a rate limit stops further uploads', async (t) => {
   const h = uploaderHarness(t);
   const batch = h.drop(Array.from({ length: 8 }, (_, index) => new File(['x'], `${index}.txt`)));
+  await new Promise(setImmediate);
   const cancel = h.nodes(h.render()).filter((node) => node.type === 'button')[3];
   cancel.props.onClick({ stopPropagation() {} });
   h.uploads[0].reject(new UploadError('Please wait before uploading more files.', 429));
@@ -567,6 +574,16 @@ test('extracted upload validation preserves per-type size limits and blocked ext
     assert.match(validation.validateUploadFile({ name, size: megabytes * 1024 * 1024 + 1 }), /exceeds/);
   }
   assert.match(validation.validateUploadFile({ name: 'blocked.exe', size: 1 }), /blocked/);
+});
+
+test('paid upload plans apply the backend per-file tier multipliers', () => {
+  const mb = 1024 * 1024;
+  assert.equal(validation.validateUploadFile({ name: 'photo.png', size: 40 * mb }, '50gb'), null);
+  assert.match(validation.validateUploadFile({ name: 'photo.png', size: 40 * mb + 1 }, '50gb'), /exceeds/);
+  assert.equal(validation.validateUploadFile({ name: 'photo.png', size: 100 * mb }, '100gb'), null);
+  assert.equal(validation.validateUploadFile({ name: 'video.mp4', size: 250 * mb }, '100gb'), null);
+  assert.match(validation.validateUploadFile({ name: 'video.mp4', size: 250 * mb + 1 }, '100gb'), /exceeds/);
+  assert.match(validation.validateUploadFile({ name: 'photo.bin', type: 'image/png', size: 101 * mb }, '100gb'), /exceeds/);
 });
 
 test('file sorting stays local, handles numbered names, and preserves the input array', () => {

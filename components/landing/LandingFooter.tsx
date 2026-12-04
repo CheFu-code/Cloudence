@@ -40,6 +40,11 @@ export function LandingFooter() {
                 </a>
               </li>
               <li>
+                <a href="#pricing" className="hover:text-white transition-colors">
+                  Plans &amp; Pricing
+                </a>
+              </li>
+              <li>
                 <a href="#security" className="hover:text-white transition-colors">
                   Security Architecture
                 </a>

@@ -6,6 +6,7 @@ import { HeroSection } from "@/components/landing/HeroSection";
 import { InteractiveWorkspaceDemo } from "@/components/landing/InteractiveWorkspaceDemo";
 import { FeatureHighlights } from "@/components/landing/FeatureHighlights";
 import { StorageBreakdownSection } from "@/components/landing/StorageBreakdownSection";
+import PricingPlans from "@/components/PricingPlans";
 import { SecurityArchitecture } from "@/components/landing/SecurityArchitecture";
 import { FAQAccordion } from "@/components/landing/FAQAccordion";
 import { CTASection } from "@/components/landing/CTASection";
@@ -120,6 +121,8 @@ export default function HomePage() {
 
                     {/* 4. Storage Quota & Capacity Breakdown */}
                     <StorageBreakdownSection />
+
+                    <PricingPlans sectionId="pricing" />
 
                     {/* 5. Enterprise Security & Chefu Infrastructure */}
                     <SecurityArchitecture />

@@ -93,7 +93,6 @@ export const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 export const categories = [
     {
         name: "Documents",
-        icon: FileText,
         formats: "PDF, DOCX, XLSX, PPT, TXT",
         typicalSize: "1 - 15 MB",
         color: "text-emerald-600 bg-emerald-50 border-emerald-200",
@@ -102,7 +101,6 @@ export const categories = [
     },
     {
         name: "Images & Vectors",
-        icon: ImageIcon,
         formats: "PNG, JPG, SVG, WebP, GIF",
         typicalSize: "2 - 25 MB",
         color: "text-blue-600 bg-blue-50 border-blue-200",
@@ -111,7 +109,6 @@ export const categories = [
     },
     {
         name: "Video & Audio",
-        icon: Film,
         formats: "MP4, WebM, MOV, MP3, WAV",
         typicalSize: "10 - 50 MB",
         color: "text-purple-600 bg-purple-50 border-purple-200",
@@ -120,7 +117,6 @@ export const categories = [
     },
     {
         name: "Archives & Others",
-        icon: Package,
         formats: "ZIP, TAR, GZ, 7Z, CSV",
         typicalSize: "Up to 50 MB",
         color: "text-amber-600 bg-amber-50 border-amber-200",
@@ -132,8 +128,8 @@ export const categories = [
 
 export const navLinks = [
     { name: "Features", href: "#features" },
-    { name: "Interactive Demo", href: "#interactive-demo" },
     { name: "Storage & Formats", href: "#storage" },
+    { name: "Pricing", href: "#pricing" },
     { name: "Security & Cloud", href: "#security" },
     { name: "FAQ", href: "#faq" },
 ];

@@ -29,8 +29,25 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      ...["/dashboard", "/documents", "/images", "/media", "/others", "/sign-in", "/sign-up"].map((source) => ({
-        source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      ...[
+        "/dashboard",
+        "/documents",
+        "/images",
+        "/media",
+        "/others",
+        "/account",
+        "/pricing",
+        "/shared-access",
+        "/notifications",
+        "/settings",
+        "/storage-health",
+        "/trash",
+        "/insights",
+        "/sign-in",
+        "/sign-up",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
       {
         source: "/(.*)",

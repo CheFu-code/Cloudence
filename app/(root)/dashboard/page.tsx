@@ -21,7 +21,7 @@ const Dashboard = async () => {
     return (
         <div className="dashboard-container">
             <section>
-                <Chart used={quota.used} />
+                <Chart used={quota.used} capacity={quota.all} />
                 <ul className="dashboard-summary-list">
                     {usageSummary.map((summary) => (
                         <Link href={summary.url} key={summary.title} className="dashboard-summary-card">

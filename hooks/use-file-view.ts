@@ -3,11 +3,25 @@ import { useState, useMemo, useEffect } from "react";
 import type { ViewType } from "@/components/ViewToggle";
 import { sortTypes } from "@/constants";
 import { sortFiles } from "@/lib/file-sort";
+import { DEFAULT_FILE_VIEW_KEY } from "@/lib/workspace-preferences";
 export function useFileView(files: CloudenceFile[], initialSort: string) {
   const [currentSort, setCurrentSort] = useState(
     initialSort || sortTypes[0].value,
   );
   const [currentView, setCurrentView] = useState<ViewType>("grid");
+  const [viewLoaded, setViewLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedView = window.localStorage.getItem(DEFAULT_FILE_VIEW_KEY);
+    if (savedView === "grid" || savedView === "list") {
+      setCurrentView(savedView);
+    }
+    setViewLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (viewLoaded) window.localStorage.setItem(DEFAULT_FILE_VIEW_KEY, currentView);
+  }, [currentView, viewLoaded]);
 
   useEffect(() => {
     if (initialSort) {

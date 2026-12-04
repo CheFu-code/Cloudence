@@ -97,7 +97,17 @@ export async function getTotalSpaceUsed() {
         other: { size: number; latestDate: string };
         used: number;
         all: number;
+        plan?: string;
+        expiresAt?: string | null;
     }>("/cloudence/files/usage");
+}
+
+export async function getUploadPlan(): Promise<"free" | "50gb" | "100gb"> {
+    const usage = await getTotalSpaceUsed();
+    const isActive = typeof usage.expiresAt === "string" && Date.parse(usage.expiresAt) > Date.now();
+    return isActive && (usage.plan === "50gb" || usage.plan === "100gb")
+        ? usage.plan
+        : "free";
 }
 
 
