@@ -14,10 +14,12 @@ import {
 } from "@/lib/actions/library.actions";
 import { uploadFile } from "@/lib/client-api";
 import { convertFileSize } from "@/lib/utils";
+import { useWorkspaceFeatures } from "./WorkspacePlanProvider";
 
 type Props = { file: CloudenceFile; mode: "versions" | "links" };
 
 export default function FileLibraryManager({ file, mode }: Props) {
+  const features = useWorkspaceFeatures();
   const [versions, setVersions] = useState<RetainedFile[]>([]);
   const [links, setLinks] = useState<ProtectedLink[]>([]);
   const [canRestore, setCanRestore] = useState(false);
@@ -130,7 +132,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
           toward storage. Restoring swaps the selected version with the current
           contents.
         </p>
-        {canRestore ? (
+        {canRestore && features.versionHistory ? (
           <label className="inline-flex cursor-pointer rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">
             Upload new version
             <input
@@ -197,7 +199,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
         Pro Plus only. Anyone with the link and password can download. Send the
         password separately. Links expire and can be revoked at any time.
       </p>
-      <form onSubmit={createLink} className="space-y-3 rounded-lg border border-slate-200 p-4">
+      {features.protectedLinks && <form onSubmit={createLink} className="space-y-3 rounded-lg border border-slate-200 p-4">
         <label className="block text-sm font-medium text-slate-700">
           Password (8–128 characters)
           <input type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2" disabled={busy} />
@@ -215,7 +217,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
         <button type="submit" disabled={busy || password.length < 8} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           Create protected link
         </button>
-      </form>
+      </form>}
       {createdUrl && (
         <div className="rounded-lg border border-teal-200 bg-teal-50 p-3">
           <p className="text-sm font-semibold text-teal-950">Save this link now</p>

@@ -110,6 +110,7 @@ function actionHarness(overrides = {}) {
   const element = (type, props, key) => ({ type, props, key });
   const ui = (names) => Object.fromEntries(names.map((name) => [name, name]));
   const adapters = {
+    '@/components/WorkspacePlanProvider': { useWorkspaceFeatures: () => ({ versionHistory: overrides.plan === '100gb', protectedLinks: overrides.plan === '100gb' }) },
     'react': { useState: (initial) => {
       const index = cursor++;
       if (!(index in slots)) slots[index] = initial;

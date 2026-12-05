@@ -3,6 +3,8 @@ import { getStorageInsights } from "@/lib/actions/library.actions";
 import { convertFileSize } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import { redirect } from "next/navigation";
+import { getWorkspaceEntitlement } from "@/lib/server-workspace-entitlement";
+import { workspaceFeatures } from "@/lib/plan-features";
 
 function isForbidden(error: unknown) {
   return typeof error === "object" && error !== null && "status" in error && error.status === 403;
@@ -11,6 +13,7 @@ function isForbidden(error: unknown) {
 export default async function InsightsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+  if (!workspaceFeatures(await getWorkspaceEntitlement()).advancedInsights) redirect("/settings");
   let report;
   try {
     report = await getStorageInsights();

@@ -25,8 +25,10 @@ import { FileDetails, ShareInput } from "@/components/ActionsModalContent";
 import { useFileActions } from "@/hooks/use-file-actions";
 import { localDateTime } from "@/lib/file-input";
 import FileLibraryManager from "@/components/FileLibraryManager";
+import { useWorkspaceFeatures } from "@/components/WorkspacePlanProvider";
 
 const ActionDropdown = ({ file, folders, initialOpen = false }: { file: CloudenceFile; folders?: CloudenceFolder[]; initialOpen?: boolean }) => {
+  const features = useWorkspaceFeatures();
   const {
     isModalOpen,
     setIsModalOpen,
@@ -53,7 +55,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
   } = useFileActions(file, initialOpen);
 
   const renderDialogContent = () => {
-    if (!action) return null;
+    if (!action || (action.value === "versions" && !features.versionHistory) || (action.value === "protected-links" && !features.protectedLinks)) return null;
 
     const { value, label } = action;
 
@@ -102,7 +104,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
             </p>
           )}
         </DialogHeader>
-        {(value === "versions" || value === "protected-links") && (
+        {((value === "versions" && features.versionHistory) || (value === "protected-links" && features.protectedLinks)) && (
           <FileLibraryManager
             file={file}
             mode={value === "versions" ? "versions" : "links"}
@@ -171,8 +173,8 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
           <DropdownMenuSeparator />
           {[
             ...actionsDropdownItems,
-            { value: "versions", label: "Version history", icon: "/assets/icons/info.svg" },
-            { value: "protected-links", label: "Protected links", icon: "/assets/icons/share.svg" },
+            ...(features.versionHistory ? [{ value: "versions", label: "Version history", icon: "/assets/icons/info.svg" }] : []),
+            ...(features.protectedLinks ? [{ value: "protected-links", label: "Protected links", icon: "/assets/icons/share.svg" }] : []),
             ...(folders ? [{ value: "move", label: "Move to folder", icon: "/assets/icons/file-other.svg" }] : []),
           ]
             .filter(

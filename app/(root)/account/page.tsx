@@ -51,11 +51,7 @@ export default async function AccountPage() {
           </Link>
         ))}
       </section>
-      <p className="mt-6 max-w-3xl text-xs leading-5 text-slate-500">
-        Device biometrics and app lock are available only in the iOS and Android
-        apps. Protect this browser session with your device lock and sign out
-        when using a shared computer.
-      </p>
+     
     </div>
   );
 }

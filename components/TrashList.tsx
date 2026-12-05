@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceFeatures } from "./WorkspacePlanProvider";
 
 import { useState } from "react";
 import {
@@ -16,6 +17,7 @@ export default function TrashList({
   initialFiles: RetainedFile[];
   initialCursor: string | null;
 }) {
+  const features = useWorkspaceFeatures();
   const [files, setFiles] = useState(initialFiles);
   const [cursor, setCursor] = useState(initialCursor);
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,7 @@ export default function TrashList({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {file.canRestore && (
+                {features.recovery && file.canRestore && (
                   <button type="button" disabled={busy} onClick={() => change(file, "restore")} className="rounded-lg border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">
                     Restore
                   </button>

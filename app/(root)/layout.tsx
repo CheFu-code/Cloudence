@@ -4,6 +4,8 @@ import MobileNavigation from "@/components/MobileNavigation";
 import Header from "@/components/Header";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import { redirect } from "next/navigation";
+import { getWorkspaceEntitlement } from "@/lib/server-workspace-entitlement";
+import { WorkspacePlanProvider } from "@/components/WorkspacePlanProvider";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -20,8 +22,10 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   const currentUser = await getCurrentUser();
 
   if (!currentUser) return redirect("/sign-in");
+  const entitlement = await getWorkspaceEntitlement();
 
   return (
+    <WorkspacePlanProvider entitlement={entitlement}>
     <div className="flex h-screen">
       <a
         href="#main-content"
@@ -40,6 +44,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
         </main>
       </section>
     </div>
+    </WorkspacePlanProvider>
   );
 };
 export default Layout;
