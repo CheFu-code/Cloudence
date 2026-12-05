@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Cloudence is a file storage and sharing workspace operated by CHEFU
-          TECHNOLOGIES (Pty) Ltd (“CHEFU”, “we”, “us”, or “our”). For
+          TECHNOLOGIES (Pty) Ltd (“we”, “us”, or “our”). For
           personal information processed to run Cloudence, CHEFU is the
           responsible party under South Africa’s Protection of Personal
           Information Act (POPIA), subject to the role we have for a particular
@@ -34,7 +34,7 @@ const sections: LegalSection[] = [
         <p>
           This policy covers the Cloudence website, web workspace, and mobile
           apps. It does not replace the privacy notices or terms of the central
-          CHEFU account service or third-party services that you choose to use.
+          account service or third-party services that you choose to use.
         </p>
       </>
     ),
@@ -48,7 +48,7 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Account information:</strong> your account identifier, name,
-            email address, and profile image supplied by your CHEFU account.
+            email address, and profile image supplied by your account.
           </li>
           <li>
             <strong>Workspace information:</strong> file names, file type and
@@ -96,7 +96,7 @@ const sections: LegalSection[] = [
       <>
         <p>We use information where needed to:</p>
         <ul>
-          <li>create and secure your workspace through your CHEFU account;</li>
+          <li>create and secure your workspace through your account;</li>
           <li>store, organize, search, preview, download, and share your files;</li>
           <li>calculate storage usage and enforce upload and storage limits;</li>
           <li>apply your sharing choices and expiry dates;</li>
@@ -112,7 +112,7 @@ const sections: LegalSection[] = [
           service and security interests, or is based on your consent where
           consent is required. You can turn off mobile push alerts in your
           device settings; doing so does not disable essential account or
-          security messages from the CHEFU account service.
+          security messages from the account service.
         </p>
       </>
     ),
@@ -153,7 +153,7 @@ const sections: LegalSection[] = [
         <p>
           When you add collaborators, we process the email addresses you enter
           and the access changes you make. A collaborator must use the
-          corresponding CHEFU account to access a file. The file owner can
+          corresponding account to access a file. The file owner can
           remove a collaborator and can set an expiry date for shared access.
         </p>
         <p>
@@ -171,7 +171,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          The web workspace uses session cookies from the CHEFU account service
+          The web workspace uses session cookies from the account service
           to keep you signed in and protect account requests. These cookies are
           configured as HTTP-only and, in production, secure. The public site
           and workspace also use Vercel Analytics and Speed Insights for website
@@ -273,7 +273,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Closing access to Cloudence is separate from closing your central
-          CHEFU account. Contact us if you want to request account closure or
+          account. Contact us if you want to request account closure or
           deletion. We may retain limited records where the law allows or
           requires us to do so.
         </p>

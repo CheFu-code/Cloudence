@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
         content: (
             <>
                 <p>
-                    Cloudence uses the central CHEFU account service for
+                    Cloudence uses the central account service for
                     sign-in. You must provide accurate account details, keep
                     your authentication methods private, and promptly tell us if
                     you believe someone has accessed your account without
@@ -58,7 +58,7 @@ const sections: LegalSection[] = [
                 <p>
                     Do not share access to your account credentials. A
                     collaborator should access a shared file through their own
-                    CHEFU account. We may require identity or account
+                    account. We may require identity or account
                     verification before restoring access or handling sensitive
                     account requests.
                 </p>
@@ -225,7 +225,7 @@ const sections: LegalSection[] = [
                 </p>
                 <p>
                     Closing your Cloudence access is separate from closing your
-                    central CHEFU account. Contact privacy@chefu.co.za if you
+                    central account. Contact privacy@chefu.co.za if you
                     want to request account closure or information deletion.
                     Information may be retained where necessary or permitted by
                     law, for security, or to resolve a dispute.
@@ -354,7 +354,7 @@ const sections: LegalSection[] = [
                 <p>
                     These Terms should be read together with our
                     <Link href="/privacy"> Privacy Policy</Link> and the
-                    applicable terms of your CHEFU account.
+                    applicable terms of your account.
                 </p>
                 <p>
                     South African legislation referenced by these Terms includes

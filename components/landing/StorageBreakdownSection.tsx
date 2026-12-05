@@ -1,79 +1,86 @@
-import { categories } from "@/constants";
+import { FILE_SIZE_LIMITS } from "@/lib/landing-content";
 
 export function StorageBreakdownSection() {
-    return (
-        <section id="storage" className="py-20 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                    {/* Left Column: Explanatory Copy */}
-                    <div className="lg:col-span-5">
-                        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-poppins mt-4">
-                            Clear quotas. Zero guesswork.
-                        </h2>
-                        <p className="mt-4 text-base text-slate-600 leading-relaxed">
-                            Most cloud drives obscure where your gigabytes are
-                            going with confusing nested directories. Cloudence
-                            categorizes your storage live so you always know
-                            where your capacity is allocated.
-                        </p>
-
-                        <div className="mt-6 space-y-4">
-                            <div className="flex items-start gap-3">
-                                <div className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 shrink-0"></div>
-                                <p className="text-sm text-slate-700">
-                                    <strong className="font-semibold text-slate-900">
-                                        50MB Single File Threshold:
-                                    </strong>{" "}
-                                    Designed for everyday productivity
-                                    documents, presentations, and media clips.
-                                </p>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <div className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 shrink-0"></div>
-                                <p className="text-sm text-slate-700">
-                                    <strong className="font-semibold text-slate-900">
-                                        CDN Edge Delivery:
-                                    </strong>{" "}
-                                    Files are delivered over high-speed content
-                                    delivery networks for minimum latency.
-                                </p>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <div className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 shrink-0"></div>
-                                <p className="text-sm text-slate-700">
-                                    <strong className="font-semibold text-slate-900">
-                                        Immediate Space Reclaim:
-                                    </strong>{" "}
-                                    Deleting files permanently cleans up and
-                                    instantly credits back your quota.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column: Visual Category Breakdown Cards */}
-                    <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {categories.map((cat) => (
-                            <div
-                                key={cat.name}
-                                className="p-5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-slate-300 transition-all shadow-sm hover:shadow-md"
-                            >
-                                <h3 className="text-base font-bold text-slate-900 font-poppins">
-                                    {cat.name}
-                                </h3>
-
-                                <p className="text-xs text-slate-500 font-mono mt-1 mb-3">
-                                    {cat.formats}
-                                </p>
-
-                                <p className="text-xs text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
-                                    {cat.description}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+  return (
+    <section
+      id="storage"
+      aria-labelledby="storage-heading"
+      className="border-y border-slate-200 bg-slate-50 py-16 sm:py-24"
+    >
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <div className="lg:col-span-4">
+          <h2
+            id="storage-heading"
+            className="font-poppins text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl"
+          >
+            Know what fits.
+          </h2>
+          <p className="mt-5 text-base leading-7 text-slate-600">
+            Choose the storage plan that fits your files. Your dashboard shows
+            how much space your files use across each category.
+          </p>
+          <p className="mt-4 text-sm leading-7 text-slate-600">
+            Individual upload limits vary by file type. Deleted files kept for
+            recovery and retained versions continue to use storage until they
+            are permanently removed.
+          </p>
+          
+        </div>
+        <div className="min-w-0 lg:col-span-8">
+          <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            <caption className="mb-5 text-left text-base font-semibold text-slate-900">
+              Maximum size per file, in MB
+            </caption>
+            <thead>
+              <tr className="border-b border-slate-300 text-slate-600">
+                <th scope="col" className="py-3 pr-3 font-medium">
+                  File type
+                </th>
+                <th
+                  scope="col"
+                  className="px-1 py-3 text-right font-medium sm:px-3"
+                >
+                  Free
+                </th>
+                <th
+                  scope="col"
+                  className="px-1 py-3 text-right font-medium sm:px-3"
+                >
+                  Pro
+                </th>
+                <th
+                  scope="col"
+                  className="py-3 pl-1 text-right font-medium sm:pl-3"
+                >
+                  Pro Plus
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {FILE_SIZE_LIMITS.map((limit) => (
+                <tr key={limit.format} className="border-b border-slate-200">
+                  <th
+                    scope="row"
+                    className="py-4 pr-3 font-medium leading-6 text-slate-800"
+                  >
+                    {limit.format}
+                  </th>
+                  <td className="px-1 py-4 text-right tabular-nums text-slate-600 sm:px-3">
+                    {limit.free}
+                  </td>
+                  <td className="px-1 py-4 text-right tabular-nums text-slate-600 sm:px-3">
+                    {limit.pro}
+                  </td>
+                  <td className="py-4 pl-1 text-right font-medium tabular-nums text-teal-800 sm:pl-3">
+                    {limit.plus}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          
+        </div>
+      </div>
+    </section>
+  );
 }

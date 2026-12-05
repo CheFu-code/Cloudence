@@ -26,6 +26,25 @@ const files = load('lib/cloudence-file.ts');
 const folderView = load('lib/folder-view.ts');
 const queue = load('lib/upload-queue.ts');
 const validation = load('lib/upload-validation.ts', { '@/constants': { BLOCKED_EXTENSIONS: new Set(['exe', 'js']), MAX_FILE_SIZE: 50 * 1024 * 1024 } });
+const { FILE_SIZE_LIMITS } = load('lib/landing-content.ts');
+
+test('homepage file-size table matches enforced upload limits for every plan and format', () => {
+  const examples = [
+    { name: 'drawing.svg', type: 'image/svg+xml' },
+    { name: 'notes.txt', type: 'text/plain' },
+    { name: 'photo.jpg', type: 'image/jpeg' },
+    { name: 'report.pdf', type: 'application/pdf' },
+    { name: 'clip.mp4', type: 'video/mp4' },
+  ];
+  assert.equal(FILE_SIZE_LIMITS.length, examples.length);
+  FILE_SIZE_LIMITS.forEach((limit, index) => {
+    for (const [plan, column] of [['free', 'free'], ['50gb', 'pro'], ['100gb', 'plus']]) {
+      const file = { ...examples[index], size: limit[column] * 1024 ** 2 };
+      assert.equal(validation.validateUploadFile(file, plan), null);
+      assert.ok(validation.validateUploadFile({ ...file, size: file.size + 1 }, plan));
+    }
+  });
+});
 const { UploadError } = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
 const example = { isOwner: true, id: 'file-1', name: 'report.pdf', extension: 'pdf', users: ['alice@example.com', 'bob@example.com'] };
 

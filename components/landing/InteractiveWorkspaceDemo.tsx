@@ -3,16 +3,17 @@ export function InteractiveWorkspaceDemo() {
   return (
     <section
       id="interactive-demo"
-      className="py-12 sm:py-16 md:py-24 bg-[#F8FAFC] border-y border-slate-200/80"
+      aria-labelledby="demo-heading"
+      className="border-y border-slate-200 bg-slate-50 py-12 sm:py-16"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-dark-200 tracking-tight font-poppins">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="mb-8 max-w-3xl sm:mb-10">
+          <h2 id="demo-heading" className="font-poppins text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Explore the Cloudence workspace.
           </h2>
-          <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-light-100 max-w-2xl mx-auto">
-            Try this interactive demo: browse file categories, search sample
-            files, and simulate uploads and sharing.
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+            Browse sample files, search, and try a simulated upload. This demo
+            uses sample data and does not save your files.
           </p>
         </div>
         <WorkspaceDemoClient />

@@ -1,53 +1,36 @@
-import React from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { PLAY_STORE_URL } from "@/lib/landing-content";
+import type { LandingUser } from "@/types/landing";
 
-export function CTASection() {
+export function CTASection({ user = null }: { user?: LandingUser | null }) {
   return (
-    <section className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl bg-slate-900 text-white p-8 sm:p-12 lg:p-16 overflow-hidden shadow-xl border border-slate-800">
-          {/* Subtle architectural background pattern */}
-          <div 
-            className="absolute inset-0 pointer-events-none opacity-5"
-            style={{
-              backgroundImage: `radial-gradient(#2dd4bf 1px, transparent 1px)`,
-              backgroundSize: '24px 24px'
-            }}
-          />
-
-          <div className="relative z-10 max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-poppins mt-3 leading-tight">
-              A quieter home for all your busy files.
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              No bloated enterprise suite, no ads, and no hidden subscriptions. Just clean, fast, reliable storage for everything that matters to your projects.
-            </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-              <Link
-                href="/sign-up"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 rounded-xl shadow-md transition-all hover:translate-y-[-1px]"
-              >
-                <span>Create Your Free Account</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/pricing"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors border border-slate-700/80"
-              >
-                <span>Compare Plans</span>
-              </Link>
-              <Link
-                href="/sign-in"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors border border-slate-700/80"
-              >
-                <span>Sign In to Existing Workspace</span>
-              </Link>
-            </div>
-
-            
-          </div>
+    <section className="border-t border-teal-100 bg-teal-50 py-16 sm:py-20">
+      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-6 lg:flex-row lg:items-center lg:gap-16 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 className="font-poppins text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            Keep your next project together.
+          </h2>
+          <p className="mt-4 text-base leading-7 text-slate-700">
+            Get started free on the web. Take your workspace with you in
+            Cloudence for Android.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-start gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+          <Link
+            href={user ? "/dashboard" : "/sign-up"}
+            className="inline-flex min-h-12 items-center justify-center rounded-lg bg-teal-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+          >
+            {user ? "Open your workspace" : "Create a free account"}
+          </Link>
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center px-3 text-sm font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700"
+          >
+            Get the Android app
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </section>

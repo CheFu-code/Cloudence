@@ -1,0 +1,32 @@
+.page {
+  background: #fff;
+  color: #0f172a;
+  overflow-wrap: break-word;
+}
+
+.page :where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 4px;
+}
+
+.page section[id] {
+  scroll-margin-top: 6rem;
+}
+
+.page :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.page ::selection {
+  background: #ccfbf1;
+  color: #134e4a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .page * {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
+}

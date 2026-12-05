@@ -1,81 +1,67 @@
-import React from "react";
+import Link from "next/link";
+
+const protections = [
+  {
+    title: "Your account controls access",
+    description:
+      "Sign in through your account. Cloudence checks permissions on the server before allowing access to private files and shared content.",
+  },
+  {
+    title: "Checks before a file is stored",
+    description:
+      "Uploads are scanned for malware and checked for disguised executable files and exposed credentials, such as private keys. SVG uploads are sanitised to remove unsafe content.",
+  },
+  {
+    title: "Less hidden information in photos",
+    description:
+      "Supported photo uploads are processed to remove embedded metadata, including EXIF location tags. Details visible within the image itself remain part of the photo.",
+  },
+  {
+    title: "Sharing you can change",
+    description:
+      "Review recipients, set access expiry dates, and revoke sharing when you need to. Pro Plus adds password-protected links with expiry dates and download limits.",
+  },
+];
 
 export function SecurityArchitecture() {
-  const pillars = [
-    {
-      title: "Automatic EXIF & Location Scrubbing",
-      description:
-        "Photos taken on smartphones and digital cameras embed sensitive GPS coordinates and camera hardware serial numbers. Cloudence automatically strips all EXIF metadata on upload, ensuring your home, work, and physical location can never be extracted from shared images.",
-    },
-    {
-      title: "Real-Time DLP & Secret Protection",
-      description:
-        "Pre-upload heuristic inspection blocks accidental leaks of plain-text private keys (RSA/SSH/EC), AWS access keys, GitHub tokens, and AI service API keys before files ever touch cloud storage.",
-    },
-    {
-      title: "Anti-Malware & Magic-Byte Inspection",
-      description:
-        "Deep binary analysis inspects file headers to block disguised executables (Windows PE, Linux ELF, Mach-O, shebang scripts) even if renamed to .jpg or .pdf. Vector SVGs are sanitized against stored XSS.",
-    },
-    {
-      title: "Authorized Ephemeral Delivery & Expiring Links",
-      description:
-        "Downloads and previews are served via short-lived, cryptographically signed delivery URLs. File sharing supports automatic time-to-live (TTL) expiration, and revoking access immediately cuts off file delivery.",
-    },
-    {
-      title: "Unified Identity & Anti-Abuse Throttling",
-      description:
-        "Authentication is secured by centralized SSO infrastructure with cryptographic session cookies, email-verified OTPs, and intelligent rate limiting to block brute-force attacks and abuse.",
-    },
-    {
-      title: "Zero Ad Tracking or Data Monetization",
-      description:
-        "Cloudence is a private workspace, not an ad platform. We do not monetize data, sell metadata, or inspect private file contents for commercial profiling. Your files belong entirely to you.",
-    },
-  ];
-
   return (
     <section
       id="security"
-      className="py-20 bg-slate-900 text-white relative overflow-hidden"
+      aria-labelledby="security-heading"
+      className="bg-slate-900 py-16 text-white sm:py-24"
     >
-      {/* Subtle background grid */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-5 -z-10"
-        style={{
-          backgroundImage: `radial-gradient(#38bdf8 1px, transparent 1px)`,
-          backgroundSize: "28px 28px",
-        }}
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mb-14">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-poppins">
-            Engineered to keep your files and your identity safe.
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:gap-20 lg:px-8">
+        <div className="lg:col-span-5">
+          <h2
+            id="security-heading"
+            className="max-w-md font-poppins text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+          >
+            Your files deserve clear boundaries.
           </h2>
-          <p className="mt-3 text-base text-slate-400">
-            Chefu Technologies maintains high operational and cryptographic
-            standards for Cloudence. From stripping GPS location tags on phone
-            photos to blocking disguised executables and credential leaks, your
-            data is defended by default.
+          <p className="mt-5 max-w-md text-base leading-8 text-slate-300">
+            From the files you add to the people you invite, Cloudence gives you
+            practical controls over your workspace.
           </p>
+          <Link
+            href="/privacy"
+            className="mt-7 inline-flex min-h-11 items-center text-sm font-medium text-teal-200 underline underline-offset-4 hover:text-white"
+          >
+            Read our privacy policy
+          </Link>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {pillars.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="p-7 rounded-2xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between"
+        <div className="lg:col-span-7">
+          {protections.map((protection) => (
+            <article
+              key={protection.title}
+              className="border-t border-slate-700 py-6 first:pt-6 last:pb-0"
             >
-              <div>
-                <h3 className="text-lg font-bold text-white font-poppins mt-1 mb-2">
-                  {pillar.title}
-                </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  {pillar.description}
-                </p>
-              </div>
-            </div>
+              <h3 className="font-poppins text-lg font-medium text-white">
+                {protection.title}
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-7 text-slate-300">
+                {protection.description}
+              </p>
+            </article>
           ))}
         </div>
       </div>

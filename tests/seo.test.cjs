@@ -55,7 +55,9 @@ test('homepage delivers headings, navigation, canonical, and consistent FAQ sche
   assert.doesNotMatch(html, /"@type":"SearchAction"/);
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
   const faq = schemas.find((value) => value['@type'] === 'FAQPage');
-  assert.equal(faq.mainEntity.length, 6);
+  assert.equal(faq.mainEntity.length, 8);
+  assert.match(html, /Maximum size per file, in MB/);
+  assert.doesNotMatch(html, /Passwordless 6-digit|Zero Lag|100% private data|immediately reclaimed/);
   for (const entry of faq.mainEntity) {
     assert.ok(html.includes(entry.name));
     assert.ok(html.includes(entry.acceptedAnswer.text.replaceAll('&', '&amp;')));

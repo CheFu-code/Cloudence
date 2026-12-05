@@ -128,9 +128,9 @@ export const categories = [
 
 export const navLinks = [
     { name: "Features", href: "#features" },
-    { name: "Storage & Formats", href: "#storage" },
+    { name: "Storage", href: "#storage" },
     { name: "Pricing", href: "#pricing" },
-    { name: "Security & Cloud", href: "#security" },
+    { name: "Security", href: "#security" },
     { name: "FAQ", href: "#faq" },
 ];
 

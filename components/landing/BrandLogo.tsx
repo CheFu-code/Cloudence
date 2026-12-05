@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { version } from "@/package.json";
+import appPackage from "@/package.json";
 
 interface BrandLogoProps {
   className?: string;
@@ -8,15 +8,22 @@ interface BrandLogoProps {
   href?: string;
 }
 
-export function BrandLogo({ className = "", showBadge = false, href = "/" }: BrandLogoProps) {
+export function BrandLogo({
+  className = "",
+  showBadge = false,
+  href = "/",
+}: BrandLogoProps) {
   return (
-    <Link href={href} className={`inline-flex items-center gap-2.5 group focus:outline-none ${className}`}>
-      <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 shadow-sm shadow-teal-900/10 group-hover:scale-105 transition-transform duration-200">
+    <Link
+      href={href}
+      className={`group inline-flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 ${className}`}
+    >
+      <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 shadow-sm shadow-teal-900/10 transition-transform duration-200 group-hover:scale-105">
         <svg
           viewBox="0 0 32 32"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-5 h-5 text-white"
+          className="size-5 text-white"
         >
           <g transform="translate(0 0.75)">
             <path
@@ -39,12 +46,12 @@ export function BrandLogo({ className = "", showBadge = false, href = "/" }: Bra
 
       <div className="flex flex-col">
         <div className="flex items-center gap-1.5">
-          <span className="font-semibold text-current text-lg tracking-tight font-poppins transition-colors">
+          <span className="font-poppins text-lg font-semibold tracking-tight text-current transition-colors">
             Cloudence
           </span>
           {showBadge && (
-            <span className="px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase bg-teal-50 text-teal-700 border border-teal-200/60 rounded">
-              v{version}
+            <span className="rounded border border-teal-200/60 bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-teal-700">
+              v{appPackage.version}
             </span>
           )}
         </div>

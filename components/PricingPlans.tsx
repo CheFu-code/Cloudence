@@ -56,14 +56,10 @@ export default function PricingPlans({
                 <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                     Choose the space you need
                 </h2>
-                <p className="mt-3 text-slate-600">
-                    Compare storage and features. Your local subscription price
-                    is shown before purchase in the app.
-                </p>
             </div>
             <p
                 role="note"
-                className="mx-auto mb-6 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-center text-sm leading-6 text-amber-950"
+                className="mx-auto mb-6 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm leading-6 text-amber-950"
             >
                 You must use the{" "}
                 <a
@@ -74,8 +70,8 @@ export default function PricingPlans({
                 >
                     Cloudence Android
                 </a>{" "}
-                 to subscribe, renew, or cancel.
-                Subscriptions are not available on the website or iOS.
+                to subscribe, renew, or cancel. Subscriptions are not available
+                on the website or iOS.
             </p>
             <div className="grid gap-5 lg:grid-cols-3">
                 {plans.map((plan) => {
@@ -153,11 +149,6 @@ export default function PricingPlans({
                     );
                 })}
             </div>
-            <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-slate-500">
-                Google Play prices vary by country and are shown in the Android
-                app before purchase. The website does not process subscription
-                payments.
-            </p>
         </section>
     );
 }
