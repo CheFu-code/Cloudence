@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "za.co.chefu.cloudence",
+      "sha256_cert_fingerprints": [
+        "32:CC:B6:4C:2E:3C:F0:A8:93:68:6C:0E:3E:6B:E8:41:ED:94:6F:74:5B:F4:A9:56:C4:2A:40:E9:66:2D:F3:5A",
+        "65:CF:D7:6E:78:38:04:E3:93:E7:21:79:08:85:4D:FF:AC:F7:EE:49:21:7C:A2:5A:65:9A:09:27:C4:1C:0A:76",
+        "F5:19:45:69:8A:78:C4:15:D7:08:74:86:93:97:35:9C:3B:F6:57:71:89:C6:1E:27:31:63:ED:92:08:65:79:50"
+      ]
+    }
+  }
+]
