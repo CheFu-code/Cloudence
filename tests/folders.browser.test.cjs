@@ -64,8 +64,8 @@ async function main() {
     await page.setCookie({name:'__session',value:'mock-session',url:base});
     await page.goto(base+'/documents?sort=name-asc',{waitUntil:'domcontentloaded'});
     const clickText = async text => {
-      await page.waitForFunction(text=>Array.from(document.querySelectorAll('button,a')).some(e=>e.textContent.trim()===text),{},text);
-      await page.evaluate(text=>Array.from(document.querySelectorAll('button,a')).find(e=>e.textContent.trim()===text).click(),text);
+      await page.waitForFunction(text=>Array.from(document.querySelectorAll('button,a,[role="menuitem"]')).some(e=>e.textContent.trim()===text),{},text);
+      await page.evaluate(text=>Array.from(document.querySelectorAll('button,a,[role="menuitem"]')).find(e=>e.textContent.trim()===text).click(),text);
     };
     await clickText('New folder');
     await page.waitForSelector('input[placeholder="e.g. Invoices"]');
@@ -73,6 +73,8 @@ async function main() {
     await page.type('input[placeholder="e.g. Invoices"]','Invoices');
     await clickText('Create folder');
     await page.waitForSelector('a[aria-label="Open folder Invoices"]');
+    assert.ok(await page.$('button[aria-label="Create new folder"]'));
+    assert.ok(await page.$('article a[aria-label="Open folder Invoices"]'));
     await clickText('New folder');
     await page.waitForSelector('input[placeholder="e.g. Invoices"]');
     await page.type('input[placeholder="e.g. Invoices"]','Archive');
@@ -102,7 +104,7 @@ async function main() {
     assert.equal(await page.$eval('[role="dialog"] select', element=>element.value), 'folder-1');
     await clickText('Cancel');
     await page.waitForFunction(()=>getComputedStyle(document.body).pointerEvents!=='none' && document.querySelectorAll('[role="dialog"],[role="menu"]').length===0);
-    await page.click('nav[aria-label="Folder breadcrumb"] a');
+    await page.click('nav[aria-label="Folder breadcrumb"] a[href^="/documents"]');
     await page.waitForFunction(()=>!document.querySelector('input[aria-label="Select report.pdf"]') && document.querySelector('input[aria-label="Select notes.pdf"]'));
     await page.click('input[aria-label="Select notes.pdf"]');
     await page.select('select[aria-label="Bulk move destination"]','folder-1');
@@ -112,10 +114,11 @@ async function main() {
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('p')).filter(p=>p.textContent==='Folder: Invoices').length===2);
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('folder')==='folder-1' && document.body.innerText.includes('report.pdf'));
     assert.equal(await page.evaluate(()=>new URL(location.href).searchParams.get('sort')), 'name-asc');
-    await page.click('button[aria-label="Rename Invoices"]');
+    await page.click('button[aria-label="Folder actions for Invoices"]');
+    await clickText('Rename');
     try { await page.waitForSelector('input[placeholder="e.g. Invoices"]', {timeout:5000}); }
     catch (error) {
-      console.log(await page.evaluate(()=>({text:document.body.innerText, pointerEvents:getComputedStyle(document.body).pointerEvents,menus:document.querySelectorAll('[role="menu"]').length,dialogs:document.querySelectorAll('[role="dialog"]').length,rename:document.querySelector('button[aria-label="Rename Invoices"]')?.outerHTML})));
+      console.log(await page.evaluate(()=>({text:document.body.innerText, pointerEvents:getComputedStyle(document.body).pointerEvents,menus:document.querySelectorAll('[role="menu"]').length,dialogs:document.querySelectorAll('[role="dialog"]').length,rename:document.querySelector('button[aria-label="Folder actions for Invoices"]')?.outerHTML})));
       await page.screenshot({path:path.join(temp,'failure.png'),fullPage:true});
       throw error;
     }
@@ -123,11 +126,12 @@ async function main() {
     await page.click('input[placeholder="e.g. Invoices"]',{clickCount:3});
     await page.type('input[placeholder="e.g. Invoices"]','Work');
     await clickText('Save changes');
-    await page.waitForSelector('button[aria-label="Delete Work"]');
-    await page.click('button[aria-label="Delete Work"]');
+    await page.waitForSelector('button[aria-label="Folder actions for Work"]');
+    await page.click('button[aria-label="Folder actions for Work"]');
+    await clickText('Delete');
     await clickText('Delete folder');
     await page.waitForFunction(()=>location.pathname==='/documents' && !new URL(location.href).searchParams.has('folder') && document.body.innerText.includes('report.pdf'));
-    assert.equal(await page.$('button[aria-label="Delete Work"]'),null);
+    assert.equal(await page.$('button[aria-label="Folder actions for Work"]'),null);
     await page.waitForFunction(()=>getComputedStyle(document.body).pointerEvents!=='none');
     await clickText('Clean up folders');
     await page.waitForFunction(()=>document.body.innerText.includes('Folder cleanup complete'));

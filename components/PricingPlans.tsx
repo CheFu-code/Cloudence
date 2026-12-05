@@ -106,32 +106,6 @@ export default function PricingPlans({
                                     storage
                                 </span>
                             </p>
-                            {plan.id === "free" && isAuthenticated ? (
-                                <Link
-                                    href="/dashboard"
-                                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
-                                >
-                                    Open your workspace
-                                </Link>
-                            ) : plan.id === "free" ? (
-                                <Link
-                                    href="/sign-up"
-                                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
-                                >
-                                    Get started free
-                                </Link>
-                            ) : (
-                                <a
-                                    href={PLAY_STORE_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
-                                >
-                                    {current
-                                        ? "Manage in Cloudence for Android"
-                                        : "Open Cloudence in Google Play"}
-                                </a>
-                            )}
                             <ul className="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm text-slate-700">
                                 {plan.features.map((feature) => (
                                     <li key={feature} className="flex gap-2">
@@ -145,6 +119,32 @@ export default function PricingPlans({
                                     </li>
                                 ))}
                             </ul>
+                            {plan.id === "free" && isAuthenticated ? (
+                                <Link
+                                    href="/dashboard"
+                                    className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+                                >
+                                    Open your workspace
+                                </Link>
+                            ) : plan.id === "free" ? (
+                                <Link
+                                    href="/sign-up"
+                                    className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+                                >
+                                    Get started free
+                                </Link>
+                            ) : (
+                                <a
+                                    href={PLAY_STORE_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
+                                >
+                                    {current
+                                        ? "Manage in Cloudence for Android"
+                                        : "Open Cloudence in Google Play"}
+                                </a>
+                            )}
                         </article>
                     );
                 })}
