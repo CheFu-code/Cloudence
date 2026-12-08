@@ -31,7 +31,7 @@ export const Thumbnail = ({
     const altText = extension ? `${extension.toUpperCase()} file preview` : "File preview";
 
     return (
-        <figure className={cn("thumbnail flex items-center justify-center overflow-hidden", className)}>
+        <figure className={cn("thumbnail flex !min-w-0 shrink-0 items-center justify-center overflow-hidden", className)}>
             <Image
                 src={imageSrc}
                 alt={altText}
@@ -40,9 +40,9 @@ export const Thumbnail = ({
                 sizes="80px"
                 unoptimized={isProtected || url.startsWith('blob:')}
                 className={cn(
-                    "size-8 object-contain",
-                    imageClassName,
-                    shouldGeneratePreview && "thumbnail-image"
+                    shouldGeneratePreview
+                        ? "thumbnail-image"
+                        : cn("size-8 object-contain", imageClassName)
                 )}
             />
         </figure>

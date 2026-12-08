@@ -1,0 +1,1684 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-08T19:30:10.786Z",
+  "url": "http://127.0.0.1:3111/",
+  "environment": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "browser": "Edg/158.0.4370.45",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cpuThrottling": "4x",
+    "networkThrottling": "lab-4g: 150ms RTT, 1.6Mbps down, 750kbps up",
+    "runsPerMode": 10,
+    "limitations": [
+      "No authenticated account or production file dataset is used by this public-page script.",
+      "INP requires field data or a defined interaction scenario and is not reported.",
+      "Browser heap size is Chromium-specific and is not a substitute for a memory profile."
+    ]
+  },
+  "cold": {
+    "samples": [
+      {
+        "run": 1,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 467,
+        "domContentLoadedMs": 8731,
+        "loadMs": 8744,
+        "fcpMs": 5924,
+        "lcpMs": 5924,
+        "cls": 0,
+        "longTaskCount": 7,
+        "longTaskTotalMs": 2130,
+        "resourceCount": 36,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 377274,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "4453-cea1c40e08b7ef16.js",
+            "initiatorType": "script",
+            "durationMs": 3186,
+            "transferBytes": 106078
+          },
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 3131,
+            "transferBytes": 6842
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 3040,
+            "transferBytes": 12447
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 3038,
+            "transferBytes": 9187
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 3022,
+            "transferBytes": 3505
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2934,
+            "transferBytes": 2864
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2855,
+            "transferBytes": 4198
+          },
+          {
+            "file": "5202-050e1913150d5295.js",
+            "initiatorType": "script",
+            "durationMs": 2792,
+            "transferBytes": 5250
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7273411
+      },
+      {
+        "run": 2,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 4488,
+        "loadMs": 4500,
+        "fcpMs": 2352,
+        "lcpMs": 2352,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 1333,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "4453-cea1c40e08b7ef16.js",
+            "initiatorType": "script",
+            "durationMs": 2121,
+            "transferBytes": 106078
+          },
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2055,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 1981,
+            "transferBytes": 3505
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 1967,
+            "transferBytes": 12447
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 1934,
+            "transferBytes": 9187
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 1903,
+            "transferBytes": 2864
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 1796,
+            "transferBytes": 19874
+          },
+          {
+            "file": "1653-73459eae2461eefb.js",
+            "initiatorType": "script",
+            "durationMs": 1735,
+            "transferBytes": 24038
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7654284
+      },
+      {
+        "run": 3,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 4147,
+        "loadMs": 4167,
+        "fcpMs": 2152,
+        "lcpMs": 2152,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 1348,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "4453-cea1c40e08b7ef16.js",
+            "initiatorType": "script",
+            "durationMs": 2123,
+            "transferBytes": 106078
+          },
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 1951,
+            "transferBytes": 6842
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 1884,
+            "transferBytes": 9187
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 1879,
+            "transferBytes": 3505
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 1859,
+            "transferBytes": 12447
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 1787,
+            "transferBytes": 2864
+          },
+          {
+            "file": "1653-73459eae2461eefb.js",
+            "initiatorType": "script",
+            "durationMs": 1647,
+            "transferBytes": 24038
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 1631,
+            "transferBytes": 19874
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7620021
+      },
+      {
+        "run": 4,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 4031,
+        "loadMs": 4056,
+        "fcpMs": 1764,
+        "lcpMs": 1764,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 1349,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2842,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2762,
+            "transferBytes": 3505
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2684,
+            "transferBytes": 2864
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2644,
+            "transferBytes": 9187
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2582,
+            "transferBytes": 12447
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2510,
+            "transferBytes": 4198
+          },
+          {
+            "file": "5202-050e1913150d5295.js",
+            "initiatorType": "script",
+            "durationMs": 2420,
+            "transferBytes": 5250
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2357,
+            "transferBytes": 19874
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7351787
+      },
+      {
+        "run": 5,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 5574,
+        "loadMs": 5666,
+        "fcpMs": 3888,
+        "lcpMs": 3888,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 1153,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2654,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2608,
+            "transferBytes": 3505
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2593,
+            "transferBytes": 2864
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2546,
+            "transferBytes": 12447
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2534,
+            "transferBytes": 19874
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2533,
+            "transferBytes": 9187
+          },
+          {
+            "file": "3134-999061d91f33223e.js",
+            "initiatorType": "script",
+            "durationMs": 2456,
+            "transferBytes": 17071
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2422,
+            "transferBytes": 4198
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7348655
+      },
+      {
+        "run": 6,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 4625,
+        "loadMs": 4641,
+        "fcpMs": 2460,
+        "lcpMs": 2460,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 1101,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "4453-cea1c40e08b7ef16.js",
+            "initiatorType": "script",
+            "durationMs": 2178,
+            "transferBytes": 106078
+          },
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2148,
+            "transferBytes": 6842
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2044,
+            "transferBytes": 12447
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2041,
+            "transferBytes": 3505
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2026,
+            "transferBytes": 9187
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 1978,
+            "transferBytes": 2864
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 1906,
+            "transferBytes": 19874
+          },
+          {
+            "file": "3134-999061d91f33223e.js",
+            "initiatorType": "script",
+            "durationMs": 1782,
+            "transferBytes": 17071
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7402641
+      },
+      {
+        "run": 7,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 6207,
+        "loadMs": 6225,
+        "fcpMs": 2696,
+        "lcpMs": 2696,
+        "cls": 0,
+        "longTaskCount": 7,
+        "longTaskTotalMs": 1945,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2506,
+            "transferBytes": 6842
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2474,
+            "transferBytes": 12447
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2464,
+            "transferBytes": 9187
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2432,
+            "transferBytes": 3505
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2378,
+            "transferBytes": 2864
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2323,
+            "transferBytes": 4198
+          },
+          {
+            "file": "5202-050e1913150d5295.js",
+            "initiatorType": "script",
+            "durationMs": 2289,
+            "transferBytes": 5250
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2211,
+            "transferBytes": 19874
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7323277
+      },
+      {
+        "run": 8,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 5786,
+        "loadMs": 5802,
+        "fcpMs": 2948,
+        "lcpMs": 2948,
+        "cls": 0,
+        "longTaskCount": 7,
+        "longTaskTotalMs": 1614,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2685,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2573,
+            "transferBytes": 3505
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2499,
+            "transferBytes": 9187
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2484,
+            "transferBytes": 2864
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2388,
+            "transferBytes": 12447
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2293,
+            "transferBytes": 4198
+          },
+          {
+            "file": "5202-050e1913150d5295.js",
+            "initiatorType": "script",
+            "durationMs": 2263,
+            "transferBytes": 5250
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2153,
+            "transferBytes": 19874
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7713098
+      },
+      {
+        "run": 9,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 4593,
+        "loadMs": 4601,
+        "fcpMs": 2472,
+        "lcpMs": 2472,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 1188,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 3402,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 3339,
+            "transferBytes": 3505
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 3200,
+            "transferBytes": 2864
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 3174,
+            "transferBytes": 9187
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 3144,
+            "transferBytes": 12447
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 3016,
+            "transferBytes": 4198
+          },
+          {
+            "file": "5202-050e1913150d5295.js",
+            "initiatorType": "script",
+            "durationMs": 2939,
+            "transferBytes": 5250
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2653,
+            "transferBytes": 19874
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7517093
+      },
+      {
+        "run": 10,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 5342,
+        "loadMs": 5362,
+        "fcpMs": 3412,
+        "lcpMs": 3412,
+        "cls": 0,
+        "longTaskCount": 6,
+        "longTaskTotalMs": 1189,
+        "resourceCount": 35,
+        "jsTransferBytes": 294476,
+        "cssTransferBytes": 18884,
+        "imageTransferBytes": 7274,
+        "fontTransferBytes": 24480,
+        "totalTransferBytes": 347676,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-22158d5c8e4018eb.js",
+            "initiatorType": "script",
+            "durationMs": 2954,
+            "transferBytes": 6842
+          },
+          {
+            "file": "1508-5c2875be165024b8.js",
+            "initiatorType": "script",
+            "durationMs": 2904,
+            "transferBytes": 3505
+          },
+          {
+            "file": "layout-0d90bab3a86bfe46.js",
+            "initiatorType": "script",
+            "durationMs": 2741,
+            "transferBytes": 9187
+          },
+          {
+            "file": "global-error-3b40f873d275aae9.js",
+            "initiatorType": "script",
+            "durationMs": 2692,
+            "transferBytes": 2864
+          },
+          {
+            "file": "layout-9d341f65a840fc83.js",
+            "initiatorType": "script",
+            "durationMs": 2690,
+            "transferBytes": 12447
+          },
+          {
+            "file": "4767-f4cf77473de279f6.js",
+            "initiatorType": "script",
+            "durationMs": 2566,
+            "transferBytes": 4198
+          },
+          {
+            "file": "6596-ffe304e212758ffc.js",
+            "initiatorType": "script",
+            "durationMs": 2471,
+            "transferBytes": 19874
+          },
+          {
+            "file": "1653-73459eae2461eefb.js",
+            "initiatorType": "script",
+            "durationMs": 2442,
+            "transferBytes": 24038
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7540665
+      }
+    ],
+    "summary": {
+      "ttfbMs": {
+        "sampleCount": 10,
+        "median": 150,
+        "p95": 467,
+        "min": 150,
+        "max": 467
+      },
+      "domContentLoadedMs": {
+        "sampleCount": 10,
+        "median": 4983.5,
+        "p95": 8731,
+        "min": 4031,
+        "max": 8731
+      },
+      "loadMs": {
+        "sampleCount": 10,
+        "median": 5001.5,
+        "p95": 8744,
+        "min": 4056,
+        "max": 8744
+      },
+      "fcpMs": {
+        "sampleCount": 10,
+        "median": 2584,
+        "p95": 5924,
+        "min": 1764,
+        "max": 5924
+      },
+      "lcpMs": {
+        "sampleCount": 10,
+        "median": 2584,
+        "p95": 5924,
+        "min": 1764,
+        "max": 5924
+      },
+      "cls": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "longTaskCount": {
+        "sampleCount": 10,
+        "median": 5,
+        "p95": 7,
+        "min": 4,
+        "max": 7
+      },
+      "longTaskTotalMs": {
+        "sampleCount": 10,
+        "median": 1340.5,
+        "p95": 2130,
+        "min": 1101,
+        "max": 2130
+      },
+      "resourceCount": {
+        "sampleCount": 10,
+        "median": 35,
+        "p95": 36,
+        "min": 35,
+        "max": 36
+      },
+      "jsTransferBytes": {
+        "sampleCount": 10,
+        "median": 294476,
+        "p95": 294476,
+        "min": 294476,
+        "max": 294476
+      },
+      "cssTransferBytes": {
+        "sampleCount": 10,
+        "median": 18884,
+        "p95": 18884,
+        "min": 18884,
+        "max": 18884
+      },
+      "imageTransferBytes": {
+        "sampleCount": 10,
+        "median": 7274,
+        "p95": 7274,
+        "min": 7274,
+        "max": 7274
+      },
+      "fontTransferBytes": {
+        "sampleCount": 10,
+        "median": 24480,
+        "p95": 24480,
+        "min": 24480,
+        "max": 24480
+      },
+      "totalTransferBytes": {
+        "sampleCount": 10,
+        "median": 347676,
+        "p95": 377274,
+        "min": 347676,
+        "max": 377274
+      },
+      "jsHeapUsedBytes": {
+        "sampleCount": 10,
+        "median": 7459867,
+        "p95": 7713098,
+        "min": 7273411,
+        "max": 7713098
+      }
+    }
+  },
+  "warm": {
+    "samples": [
+      {
+        "run": 1,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1177,
+        "loadMs": 1262,
+        "fcpMs": 480,
+        "lcpMs": 564,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 327,
+        "resourceCount": 36,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 621,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 621,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 505,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 449,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 339,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 339,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 175,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 173,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 10091246
+      },
+      {
+        "run": 2,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 5925,
+        "loadMs": 9933,
+        "fcpMs": 5484,
+        "lcpMs": 5484,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 161,
+        "resourceCount": 43,
+        "jsTransferBytes": 1601,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 12225,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 4220,
+            "transferBytes": 300
+          },
+          {
+            "file": "monitoring",
+            "initiatorType": "fetch",
+            "durationMs": 4114,
+            "transferBytes": 302
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 4072,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 3910,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 3830,
+            "transferBytes": 300
+          },
+          {
+            "file": "sign-up",
+            "initiatorType": "fetch",
+            "durationMs": 3824,
+            "transferBytes": 3661
+          },
+          {
+            "file": "sign-in",
+            "initiatorType": "fetch",
+            "durationMs": 3693,
+            "transferBytes": 3659
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 3690,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 12741417
+      },
+      {
+        "run": 3,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1638,
+        "loadMs": 1655,
+        "fcpMs": 1228,
+        "lcpMs": 1228,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 235,
+        "resourceCount": 36,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 346,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 342,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 337,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 332,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 188,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 184,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 175,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 174,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 17594646
+      },
+      {
+        "run": 4,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1271,
+        "loadMs": 1340,
+        "fcpMs": 712,
+        "lcpMs": 712,
+        "cls": 0,
+        "longTaskCount": 7,
+        "longTaskTotalMs": 702,
+        "resourceCount": 38,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 415,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 362,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 339,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 339,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 254,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 176,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 173,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 173,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 23373695
+      },
+      {
+        "run": 5,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1091,
+        "loadMs": 3657,
+        "fcpMs": 548,
+        "lcpMs": 548,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 461,
+        "resourceCount": 42,
+        "jsTransferBytes": 600,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 10620,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 2998,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 2985,
+            "transferBytes": 300
+          },
+          {
+            "file": "sign-up",
+            "initiatorType": "fetch",
+            "durationMs": 2378,
+            "transferBytes": 3661
+          },
+          {
+            "file": "sign-in",
+            "initiatorType": "fetch",
+            "durationMs": 2364,
+            "transferBytes": 3659
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 2195,
+            "transferBytes": 300
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 2181,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 1017,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 862,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 24285338
+      },
+      {
+        "run": 6,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1229,
+        "loadMs": 1233,
+        "fcpMs": 352,
+        "lcpMs": 352,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 538,
+        "resourceCount": 40,
+        "jsTransferBytes": 600,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3300,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 397,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 396,
+            "transferBytes": 300
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 394,
+            "transferBytes": 300
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 388,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 352,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 351,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 306,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 197,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 30243278
+      },
+      {
+        "run": 7,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1291,
+        "loadMs": 1301,
+        "fcpMs": 596,
+        "lcpMs": 596,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 223,
+        "resourceCount": 36,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 580,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 458,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 452,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 408,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 337,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 306,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 292,
+            "transferBytes": 300
+          },
+          {
+            "file": "favicon.ico",
+            "initiatorType": "other",
+            "durationMs": 178,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 11533090
+      },
+      {
+        "run": 8,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1484,
+        "loadMs": 3041,
+        "fcpMs": 760,
+        "lcpMs": 760,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 632,
+        "resourceCount": 42,
+        "jsTransferBytes": 600,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 10620,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 2014,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 2008,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 1943,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 1846,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 1761,
+            "transferBytes": 300
+          },
+          {
+            "file": "sign-up",
+            "initiatorType": "fetch",
+            "durationMs": 1392,
+            "transferBytes": 3661
+          },
+          {
+            "file": "sign-in",
+            "initiatorType": "fetch",
+            "durationMs": 1376,
+            "transferBytes": 3659
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 1245,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 21616768
+      },
+      {
+        "run": 9,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1355,
+        "loadMs": 1360,
+        "fcpMs": 516,
+        "lcpMs": 516,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 499,
+        "resourceCount": 39,
+        "jsTransferBytes": 300,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3000,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 529,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 434,
+            "transferBytes": 300
+          },
+          {
+            "file": "script.js",
+            "initiatorType": "script",
+            "durationMs": 371,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 352,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 351,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 276,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 183,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 180,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 19258082
+      },
+      {
+        "run": 10,
+        "cacheMode": "warm-cache",
+        "finalUrl": "http://127.0.0.1:3111/",
+        "ttfbMs": 150,
+        "domContentLoadedMs": 1147,
+        "loadMs": 1152,
+        "fcpMs": 728,
+        "lcpMs": 944,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 650,
+        "resourceCount": 38,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2400,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 468,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 437,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 391,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 336,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 327,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 238,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 183,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 174,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 26126846
+      }
+    ],
+    "summary": {
+      "ttfbMs": {
+        "sampleCount": 10,
+        "median": 150,
+        "p95": 150,
+        "min": 150,
+        "max": 150
+      },
+      "domContentLoadedMs": {
+        "sampleCount": 10,
+        "median": 1281,
+        "p95": 5925,
+        "min": 1091,
+        "max": 5925
+      },
+      "loadMs": {
+        "sampleCount": 10,
+        "median": 1350,
+        "p95": 9933,
+        "min": 1152,
+        "max": 9933
+      },
+      "fcpMs": {
+        "sampleCount": 10,
+        "median": 654,
+        "p95": 5484,
+        "min": 352,
+        "max": 5484
+      },
+      "lcpMs": {
+        "sampleCount": 10,
+        "median": 654,
+        "p95": 5484,
+        "min": 352,
+        "max": 5484
+      },
+      "cls": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "longTaskCount": {
+        "sampleCount": 10,
+        "median": 4,
+        "p95": 7,
+        "min": 2,
+        "max": 7
+      },
+      "longTaskTotalMs": {
+        "sampleCount": 10,
+        "median": 480,
+        "p95": 702,
+        "min": 161,
+        "max": 702
+      },
+      "resourceCount": {
+        "sampleCount": 10,
+        "median": 38.5,
+        "p95": 43,
+        "min": 36,
+        "max": 43
+      },
+      "jsTransferBytes": {
+        "sampleCount": 10,
+        "median": 150,
+        "p95": 1601,
+        "min": 0,
+        "max": 1601
+      },
+      "cssTransferBytes": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "imageTransferBytes": {
+        "sampleCount": 10,
+        "median": 2400,
+        "p95": 2400,
+        "min": 2400,
+        "max": 2400
+      },
+      "fontTransferBytes": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalTransferBytes": {
+        "sampleCount": 10,
+        "median": 2850,
+        "p95": 12225,
+        "min": 2700,
+        "max": 12225
+      },
+      "jsHeapUsedBytes": {
+        "sampleCount": 10,
+        "median": 20437425,
+        "p95": 30243278,
+        "min": 10091246,
+        "max": 30243278
+      }
+    }
+  }
+}

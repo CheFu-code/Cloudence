@@ -1,0 +1,1684 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-08T19:12:58.022Z",
+  "url": "https://cloudence.chefu.co.za/",
+  "environment": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "browser": "Edg/158.0.4370.45",
+    "viewport": {
+      "width": 1365,
+      "height": 768
+    },
+    "cpuThrottling": "1x",
+    "networkThrottling": "none",
+    "runsPerMode": 10,
+    "limitations": [
+      "No authenticated account or production file dataset is used by this public-page script.",
+      "INP requires field data or a defined interaction scenario and is not reported.",
+      "Browser heap size is Chromium-specific and is not a substitute for a memory profile."
+    ]
+  },
+  "cold": {
+    "samples": [
+      {
+        "run": 1,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 492,
+        "domContentLoadedMs": 16859,
+        "loadMs": 24230,
+        "fcpMs": 16920,
+        "lcpMs": 16920,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 213,
+        "resourceCount": 33,
+        "jsTransferBytes": 340487,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 2619,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 398404,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 19695,
+            "transferBytes": 7404
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 19669,
+            "transferBytes": 2967
+          },
+          {
+            "file": "1637-f9dfb35ad417a6e5.js",
+            "initiatorType": "script",
+            "durationMs": 19638,
+            "transferBytes": 5373
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 19600,
+            "transferBytes": 13167
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 19360,
+            "transferBytes": 3631
+          },
+          {
+            "file": "3134-46e5258a9044b018.js",
+            "initiatorType": "script",
+            "durationMs": 19069,
+            "transferBytes": 17391
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 18609,
+            "transferBytes": 9580
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 18571,
+            "transferBytes": 4333
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9302118
+      },
+      {
+        "run": 2,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 633,
+        "domContentLoadedMs": 2122,
+        "loadMs": 4187,
+        "fcpMs": 2120,
+        "lcpMs": 2120,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 454,
+        "resourceCount": 45,
+        "jsTransferBytes": 350786,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 460055,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2952,
+            "transferBytes": 7404
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2950,
+            "transferBytes": 3631
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2925,
+            "transferBytes": 2967
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2921,
+            "transferBytes": 9580
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 2912,
+            "transferBytes": 13167
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 2873,
+            "transferBytes": 4333
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 2845,
+            "transferBytes": 20499
+          },
+          {
+            "file": "1356-349fe29a7adbe417.js",
+            "initiatorType": "script",
+            "durationMs": 2798,
+            "transferBytes": 5918
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9366095
+      },
+      {
+        "run": 3,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 108,
+        "domContentLoadedMs": 583,
+        "loadMs": 1665,
+        "fcpMs": 880,
+        "lcpMs": 880,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 439,
+        "resourceCount": 43,
+        "jsTransferBytes": 350786,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 422897,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 1217,
+            "transferBytes": 7404
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 985,
+            "transferBytes": 8934
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 983,
+            "transferBytes": 874
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 981,
+            "transferBytes": 3631
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 976,
+            "transferBytes": 9580
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 976,
+            "transferBytes": 2967
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 972,
+            "transferBytes": 13167
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 918,
+            "transferBytes": 4333
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9657041
+      },
+      {
+        "run": 4,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 204,
+        "domContentLoadedMs": 688,
+        "loadMs": 3121,
+        "fcpMs": 936,
+        "lcpMs": 936,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 1389,
+        "resourceCount": 41,
+        "jsTransferBytes": 350786,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 422293,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 2331,
+            "transferBytes": 1104
+          },
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2299,
+            "transferBytes": 7404
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2298,
+            "transferBytes": 3631
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2297,
+            "transferBytes": 2967
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 2295,
+            "transferBytes": 4333
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 2278,
+            "transferBytes": 13167
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2274,
+            "transferBytes": 9580
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 2203,
+            "transferBytes": 20499
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9598250
+      },
+      {
+        "run": 5,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 97,
+        "domContentLoadedMs": 1996,
+        "loadMs": 4236,
+        "fcpMs": 2020,
+        "lcpMs": 2020,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 876,
+        "resourceCount": 36,
+        "jsTransferBytes": 340487,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 5264,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 401049,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2924,
+            "transferBytes": 7404
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2923,
+            "transferBytes": 3631
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2679,
+            "transferBytes": 9580
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 2647,
+            "transferBytes": 20499
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2644,
+            "transferBytes": 2967
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 2554,
+            "transferBytes": 13167
+          },
+          {
+            "file": "3134-46e5258a9044b018.js",
+            "initiatorType": "script",
+            "durationMs": 2511,
+            "transferBytes": 17391
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 2451,
+            "transferBytes": 4333
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9519164
+      },
+      {
+        "run": 6,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 725,
+        "domContentLoadedMs": 2299,
+        "loadMs": 3883,
+        "fcpMs": 2276,
+        "lcpMs": 2364,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 850,
+        "resourceCount": 39,
+        "jsTransferBytes": 340487,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 411994,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2620,
+            "transferBytes": 7404
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 2618,
+            "transferBytes": 4333
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2479,
+            "transferBytes": 3631
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2365,
+            "transferBytes": 2967
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 2356,
+            "transferBytes": 13167
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2325,
+            "transferBytes": 9580
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 2310,
+            "transferBytes": 20499
+          },
+          {
+            "file": "1637-f9dfb35ad417a6e5.js",
+            "initiatorType": "script",
+            "durationMs": 2300,
+            "transferBytes": 5373
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9694501
+      },
+      {
+        "run": 7,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 112,
+        "domContentLoadedMs": 941,
+        "loadMs": 2604,
+        "fcpMs": 1492,
+        "lcpMs": 1492,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 954,
+        "resourceCount": 41,
+        "jsTransferBytes": 350786,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 422293,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2078,
+            "transferBytes": 7404
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2076,
+            "transferBytes": 2967
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2076,
+            "transferBytes": 3631
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 1761,
+            "transferBytes": 9580
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 1629,
+            "transferBytes": 4333
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 1614,
+            "transferBytes": 13167
+          },
+          {
+            "file": "1637-f9dfb35ad417a6e5.js",
+            "initiatorType": "script",
+            "durationMs": 1606,
+            "transferBytes": 5373
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 1584,
+            "transferBytes": 20499
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9553084
+      },
+      {
+        "run": 8,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 81,
+        "domContentLoadedMs": 726,
+        "loadMs": 2705,
+        "fcpMs": 1192,
+        "lcpMs": 1192,
+        "cls": 0,
+        "longTaskCount": 5,
+        "longTaskTotalMs": 921,
+        "resourceCount": 39,
+        "jsTransferBytes": 340487,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 411994,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2174,
+            "transferBytes": 9580
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 2055,
+            "transferBytes": 8934
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 2051,
+            "transferBytes": 1104
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 2050,
+            "transferBytes": 1137
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 2050,
+            "transferBytes": 874
+          },
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 1977,
+            "transferBytes": 7404
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 1929,
+            "transferBytes": 3631
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 1671,
+            "transferBytes": 13167
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 12343214
+      },
+      {
+        "run": 9,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 100,
+        "domContentLoadedMs": 1363,
+        "loadMs": 2310,
+        "fcpMs": 1348,
+        "lcpMs": 1348,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 559,
+        "resourceCount": 40,
+        "jsTransferBytes": 340487,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 412296,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 1292,
+            "transferBytes": 7404
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 1282,
+            "transferBytes": 9580
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 1257,
+            "transferBytes": 13167
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 1257,
+            "transferBytes": 2967
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 1253,
+            "transferBytes": 3631
+          },
+          {
+            "file": "1637-f9dfb35ad417a6e5.js",
+            "initiatorType": "script",
+            "durationMs": 1245,
+            "transferBytes": 5373
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 1240,
+            "transferBytes": 4333
+          },
+          {
+            "file": "6596-7acf0391e8f6142b.js",
+            "initiatorType": "script",
+            "durationMs": 1224,
+            "transferBytes": 20499
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9796378
+      },
+      {
+        "run": 10,
+        "cacheMode": "cache-disabled",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 97,
+        "domContentLoadedMs": 1943,
+        "loadMs": 3355,
+        "fcpMs": 1952,
+        "lcpMs": 1952,
+        "cls": 0,
+        "longTaskCount": 4,
+        "longTaskTotalMs": 829,
+        "resourceCount": 43,
+        "jsTransferBytes": 350786,
+        "cssTransferBytes": 19588,
+        "imageTransferBytes": 16209,
+        "fontTransferBytes": 32680,
+        "totalTransferBytes": 422897,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "page-8e83a2fcf435e026.js",
+            "initiatorType": "script",
+            "durationMs": 2645,
+            "transferBytes": 7404
+          },
+          {
+            "file": "1508-dd85d0a4ded5bf00.js",
+            "initiatorType": "script",
+            "durationMs": 2576,
+            "transferBytes": 3631
+          },
+          {
+            "file": "global-error-8024e9dbcddbe1e5.js",
+            "initiatorType": "script",
+            "durationMs": 2575,
+            "transferBytes": 2967
+          },
+          {
+            "file": "layout-f063ca2015e90d20.js",
+            "initiatorType": "script",
+            "durationMs": 2563,
+            "transferBytes": 9580
+          },
+          {
+            "file": "layout-90c445ed2fde8752.js",
+            "initiatorType": "script",
+            "durationMs": 2559,
+            "transferBytes": 13167
+          },
+          {
+            "file": "46-f84f64e9b91c46b4.js",
+            "initiatorType": "script",
+            "durationMs": 2467,
+            "transferBytes": 4333
+          },
+          {
+            "file": "1653-486f48e5dfd8b766.js",
+            "initiatorType": "script",
+            "durationMs": 2457,
+            "transferBytes": 25042
+          },
+          {
+            "file": "1637-f9dfb35ad417a6e5.js",
+            "initiatorType": "script",
+            "durationMs": 2455,
+            "transferBytes": 5373
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 9528923
+      }
+    ],
+    "summary": {
+      "ttfbMs": {
+        "sampleCount": 10,
+        "median": 110,
+        "p95": 725,
+        "min": 81,
+        "max": 725
+      },
+      "domContentLoadedMs": {
+        "sampleCount": 10,
+        "median": 1653,
+        "p95": 16859,
+        "min": 583,
+        "max": 16859
+      },
+      "loadMs": {
+        "sampleCount": 10,
+        "median": 3238,
+        "p95": 24230,
+        "min": 1665,
+        "max": 24230
+      },
+      "fcpMs": {
+        "sampleCount": 10,
+        "median": 1722,
+        "p95": 16920,
+        "min": 880,
+        "max": 16920
+      },
+      "lcpMs": {
+        "sampleCount": 10,
+        "median": 1722,
+        "p95": 16920,
+        "min": 880,
+        "max": 16920
+      },
+      "cls": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "longTaskCount": {
+        "sampleCount": 10,
+        "median": 3.5,
+        "p95": 5,
+        "min": 2,
+        "max": 5
+      },
+      "longTaskTotalMs": {
+        "sampleCount": 10,
+        "median": 839.5,
+        "p95": 1389,
+        "min": 213,
+        "max": 1389
+      },
+      "resourceCount": {
+        "sampleCount": 10,
+        "median": 40.5,
+        "p95": 45,
+        "min": 33,
+        "max": 45
+      },
+      "jsTransferBytes": {
+        "sampleCount": 10,
+        "median": 345636.5,
+        "p95": 350786,
+        "min": 340487,
+        "max": 350786
+      },
+      "cssTransferBytes": {
+        "sampleCount": 10,
+        "median": 19588,
+        "p95": 19588,
+        "min": 19588,
+        "max": 19588
+      },
+      "imageTransferBytes": {
+        "sampleCount": 10,
+        "median": 16209,
+        "p95": 16209,
+        "min": 2619,
+        "max": 16209
+      },
+      "fontTransferBytes": {
+        "sampleCount": 10,
+        "median": 32680,
+        "p95": 32680,
+        "min": 32680,
+        "max": 32680
+      },
+      "totalTransferBytes": {
+        "sampleCount": 10,
+        "median": 417294.5,
+        "p95": 460055,
+        "min": 398404,
+        "max": 460055
+      },
+      "jsHeapUsedBytes": {
+        "sampleCount": 10,
+        "median": 9575667,
+        "p95": 12343214,
+        "min": 9302118,
+        "max": 12343214
+      }
+    }
+  },
+  "warm": {
+    "samples": [
+      {
+        "run": 1,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 297,
+        "domContentLoadedMs": 1727,
+        "loadMs": 1960,
+        "fcpMs": 1424,
+        "lcpMs": 1424,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 153,
+        "resourceCount": 44,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3906,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "monitoring",
+            "initiatorType": "fetch",
+            "durationMs": 591,
+            "transferBytes": 302
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 436,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 436,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 435,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 435,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 434,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 434,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 433,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 12878553
+      },
+      {
+        "run": 2,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 279,
+        "domContentLoadedMs": 1516,
+        "loadMs": 1627,
+        "fcpMs": 1180,
+        "lcpMs": 1180,
+        "cls": 0,
+        "longTaskCount": 1,
+        "longTaskTotalMs": 71,
+        "resourceCount": 46,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 4206,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 399,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 397,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 394,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 394,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 393,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 393,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 392,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 391,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 16294100
+      },
+      {
+        "run": 3,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 367,
+        "domContentLoadedMs": 1618,
+        "loadMs": 1692,
+        "fcpMs": 848,
+        "lcpMs": 848,
+        "cls": 0,
+        "longTaskCount": 1,
+        "longTaskTotalMs": 82,
+        "resourceCount": 40,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 687,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 686,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 684,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 682,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 678,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 676,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 675,
+            "transferBytes": 300
+          },
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 674,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 23510282
+      },
+      {
+        "run": 4,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 2469,
+        "domContentLoadedMs": 3626,
+        "loadMs": 3768,
+        "fcpMs": 3088,
+        "lcpMs": 3124,
+        "cls": 0,
+        "longTaskCount": 1,
+        "longTaskTotalMs": 79,
+        "resourceCount": 40,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 638,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 637,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 636,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 636,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 636,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 635,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 623,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 614,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 23940373
+      },
+      {
+        "run": 5,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 235,
+        "domContentLoadedMs": 4178,
+        "loadMs": 4583,
+        "fcpMs": 4100,
+        "lcpMs": 4100,
+        "cls": 0,
+        "longTaskCount": 1,
+        "longTaskTotalMs": 116,
+        "resourceCount": 46,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 4204,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "monitoring",
+            "initiatorType": "fetch",
+            "durationMs": 695,
+            "transferBytes": 302
+          },
+          {
+            "file": "sign-in",
+            "initiatorType": "fetch",
+            "durationMs": 519,
+            "transferBytes": 300
+          },
+          {
+            "file": "sign-up",
+            "initiatorType": "fetch",
+            "durationMs": 519,
+            "transferBytes": 300
+          },
+          {
+            "file": "monitoring",
+            "initiatorType": "fetch",
+            "durationMs": 497,
+            "transferBytes": 302
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 464,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 461,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 459,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 457,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 30914202
+      },
+      {
+        "run": 6,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 120,
+        "domContentLoadedMs": 1948,
+        "loadMs": 2232,
+        "fcpMs": 1660,
+        "lcpMs": 1744,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 262,
+        "resourceCount": 46,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 4204,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "sign-in",
+            "initiatorType": "fetch",
+            "durationMs": 470,
+            "transferBytes": 300
+          },
+          {
+            "file": "sign-up",
+            "initiatorType": "fetch",
+            "durationMs": 468,
+            "transferBytes": 300
+          },
+          {
+            "file": "monitoring",
+            "initiatorType": "fetch",
+            "durationMs": 454,
+            "transferBytes": 302
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 451,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 448,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 447,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 446,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 445,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 7869488
+      },
+      {
+        "run": 7,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 435,
+        "domContentLoadedMs": 2432,
+        "loadMs": 2506,
+        "fcpMs": 1144,
+        "lcpMs": 1144,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 191,
+        "resourceCount": 41,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3000,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "dashboard.svg",
+            "initiatorType": "img",
+            "durationMs": 1101,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 1100,
+            "transferBytes": 300
+          },
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 1099,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 1097,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 1097,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 1096,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 1095,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 1095,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 15137326
+      },
+      {
+        "run": 8,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 329,
+        "domContentLoadedMs": 1443,
+        "loadMs": 3344,
+        "fcpMs": 1220,
+        "lcpMs": 1504,
+        "cls": 0,
+        "longTaskCount": 2,
+        "longTaskTotalMs": 214,
+        "resourceCount": 42,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3304,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 2058,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 2031,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 2030,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 2028,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 2022,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 2020,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 2019,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 2017,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 23516341
+      },
+      {
+        "run": 9,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 1100,
+        "domContentLoadedMs": 1783,
+        "loadMs": 1858,
+        "fcpMs": 1284,
+        "lcpMs": 1748,
+        "cls": 0,
+        "longTaskCount": 3,
+        "longTaskTotalMs": 553,
+        "resourceCount": 40,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 2700,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 415,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 414,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 412,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 411,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 410,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 409,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 409,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 408,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 8435683
+      },
+      {
+        "run": 10,
+        "cacheMode": "warm-cache",
+        "finalUrl": "https://cloudence.chefu.co.za/",
+        "ttfbMs": 235,
+        "domContentLoadedMs": 1928,
+        "loadMs": 3708,
+        "fcpMs": 1732,
+        "lcpMs": 1732,
+        "cls": 0,
+        "longTaskCount": 1,
+        "longTaskTotalMs": 75,
+        "resourceCount": 43,
+        "jsTransferBytes": 0,
+        "cssTransferBytes": 0,
+        "imageTransferBytes": 2700,
+        "fontTransferBytes": 0,
+        "totalTransferBytes": 3606,
+        "apiRequests": [],
+        "slowestResources": [
+          {
+            "file": "logout.svg",
+            "initiatorType": "img",
+            "durationMs": 2073,
+            "transferBytes": 300
+          },
+          {
+            "file": "others.svg",
+            "initiatorType": "img",
+            "durationMs": 2072,
+            "transferBytes": 300
+          },
+          {
+            "file": "upload.svg",
+            "initiatorType": "img",
+            "durationMs": 2072,
+            "transferBytes": 300
+          },
+          {
+            "file": "search.svg",
+            "initiatorType": "img",
+            "durationMs": 2070,
+            "transferBytes": 300
+          },
+          {
+            "file": "video.svg",
+            "initiatorType": "img",
+            "durationMs": 2069,
+            "transferBytes": 300
+          },
+          {
+            "file": "image",
+            "initiatorType": "img",
+            "durationMs": 2067,
+            "transferBytes": 300
+          },
+          {
+            "file": "images.svg",
+            "initiatorType": "img",
+            "durationMs": 2065,
+            "transferBytes": 300
+          },
+          {
+            "file": "documents.svg",
+            "initiatorType": "img",
+            "durationMs": 2063,
+            "transferBytes": 300
+          }
+        ],
+        "serviceWorkerControlled": false,
+        "jsHeapUsedBytes": 16583793
+      }
+    ],
+    "summary": {
+      "ttfbMs": {
+        "sampleCount": 10,
+        "median": 313,
+        "p95": 2469,
+        "min": 120,
+        "max": 2469
+      },
+      "domContentLoadedMs": {
+        "sampleCount": 10,
+        "median": 1855.5,
+        "p95": 4178,
+        "min": 1443,
+        "max": 4178
+      },
+      "loadMs": {
+        "sampleCount": 10,
+        "median": 2369,
+        "p95": 4583,
+        "min": 1627,
+        "max": 4583
+      },
+      "fcpMs": {
+        "sampleCount": 10,
+        "median": 1354,
+        "p95": 4100,
+        "min": 848,
+        "max": 4100
+      },
+      "lcpMs": {
+        "sampleCount": 10,
+        "median": 1618,
+        "p95": 4100,
+        "min": 848,
+        "max": 4100
+      },
+      "cls": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "longTaskCount": {
+        "sampleCount": 10,
+        "median": 1.5,
+        "p95": 3,
+        "min": 1,
+        "max": 3
+      },
+      "longTaskTotalMs": {
+        "sampleCount": 10,
+        "median": 134.5,
+        "p95": 553,
+        "min": 71,
+        "max": 553
+      },
+      "resourceCount": {
+        "sampleCount": 10,
+        "median": 42.5,
+        "p95": 46,
+        "min": 40,
+        "max": 46
+      },
+      "jsTransferBytes": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cssTransferBytes": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "imageTransferBytes": {
+        "sampleCount": 10,
+        "median": 2700,
+        "p95": 2700,
+        "min": 2700,
+        "max": 2700
+      },
+      "fontTransferBytes": {
+        "sampleCount": 10,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalTransferBytes": {
+        "sampleCount": 10,
+        "median": 3455,
+        "p95": 4206,
+        "min": 2700,
+        "max": 4206
+      },
+      "jsHeapUsedBytes": {
+        "sampleCount": 10,
+        "median": 16438946.5,
+        "p95": 30914202,
+        "min": 7869488,
+        "max": 30914202
+      }
+    }
+  }
+}

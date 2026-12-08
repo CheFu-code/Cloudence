@@ -57,12 +57,12 @@ const Card = ({ file, view = "grid", folders, selection }: CardProps) => {
                         className="file-card-details block group"
                     >
                         <p className="subtitle-2 line-clamp-1 group-hover:text-brand transition-colors">{file.name}</p>
-                        {folders && <p className="caption truncate text-teal-700">{folderName ? `Folder: ${folderName}` : "Unfiled"}</p>}
+                        {folders && <p className={cn("caption truncate text-teal-700", !folderName && "hidden sm:block")}>{folderName ? `Folder: ${folderName}` : "Unfiled"}</p>}
                         <FormattedDateTime
                             date={file.$createdAt}
                             className="body-2 text-light-100"
                         />
-                        <p className="caption line-clamp-1 text-light-200">
+                        <p className="hidden caption line-clamp-1 text-light-200 sm:block">
                             By: {file.owner.fullName}
                         </p>
                     </a>
@@ -88,7 +88,7 @@ const Card = ({ file, view = "grid", folders, selection }: CardProps) => {
                         />
                         <div className="min-w-0">
                             <p className="subtitle-2 truncate text-dark-200 font-medium group-hover:text-brand transition-colors">{file.name}</p>
-                            {folders && <p className="caption truncate text-teal-700">{folderName ? `Folder: ${folderName}` : "Unfiled"}</p>}
+                            {folders && <p className={cn("caption truncate text-teal-700", !folderName && "hidden sm:block")}>{folderName ? `Folder: ${folderName}` : "Unfiled"}</p>}
                         </div>
                     </a>
 

@@ -24,14 +24,6 @@ interface Props {
     nextOffset?: number;
 }
 
-function folderCreatedDate(value: string) {
-    return new Intl.DateTimeFormat("en-ZA", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    }).format(new Date(value));
-}
-
 export default function FolderBrowser({
     section,
     folders,
@@ -133,35 +125,22 @@ export default function FolderBrowser({
                         {displayedFolders.map((folder) => (
                             <article
                                 key={folder.id}
-                                className="flex min-h-24 flex-col rounded-lg border border-slate-200 bg-white p-2.5 transition hover:border-teal-200 hover:shadow-sm"
+                                className="group relative isolate flex min-h-[72px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-100 px-4 transition-colors hover:border-teal-200 hover:bg-slate-200/70"
                             >
-                                <div className="flex items-start justify-between gap-2">
-                                    <Link
-                                        href={location(folder.id)}
-                                        prefetch={false}
-                                        className="flex size-7 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700 transition hover:bg-teal-100"
-                                        aria-label={`Open folder ${folder.name}`}
-                                    >
-                                        <Folder
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                    </Link>
-                                    {folderActions(folder)}
-                                </div>
+                                <Folder
+                                    className="size-6 shrink-0 text-slate-700"
+                                    aria-hidden="true"
+                                />
                                 <Link
                                     href={location(folder.id)}
                                     prefetch={false}
-                                    className="mt-1.5 truncate text-sm font-semibold text-slate-800 hover:text-teal-700"
+                                    className="min-w-0 flex-1 truncate text-base font-medium text-slate-800 after:absolute after:inset-0 after:rounded-2xl group-hover:text-teal-700 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-teal-600 focus-visible:after:ring-offset-2"
                                     aria-label={`Open folder ${folder.name}`}
                                 >
                                     {folder.name}
                                 </Link>
-                                <div className="mt-auto border-t border-slate-100 pt-1.5">
-                                    <p className="text-[11px] text-slate-500">
-                                        Created{" "}
-                                        {folderCreatedDate(folder.createdAt)}
-                                    </p>
+                                <div className="relative z-10 shrink-0">
+                                    {folderActions(folder)}
                                 </div>
                             </article>
                         ))}
@@ -169,11 +148,9 @@ export default function FolderBrowser({
                             type="button"
                             disabled={editor.busy}
                             onClick={() => editor.begin()}
-                            className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-2.5 text-xs font-medium text-teal-700 transition hover:border-teal-500 hover:bg-teal-50/70 disabled:opacity-50"
+                            className="flex min-h-[72px] items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 px-4 text-sm font-medium text-teal-700 transition hover:border-teal-500 hover:bg-teal-50/70 disabled:opacity-50"
                         >
-                            <span className="flex size-7 items-center justify-center rounded-full bg-white text-teal-700">
-                                <Plus className="size-4" aria-hidden="true" />
-                            </span>
+                            <Plus className="size-5" aria-hidden="true" />
                             Create new folder
                         </button>
                     </div>
