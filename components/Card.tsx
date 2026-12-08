@@ -20,7 +20,7 @@ const Card = ({ file, view = "grid", folders, selection }: CardProps) => {
             className={cn(
                 "transition-all w-full",
                 view === "grid" 
-                    ? "file-card" 
+                    ? "file-card min-w-0 !gap-3 !p-3 sm:!gap-4 sm:!p-4"
                     : "grid grid-cols-4 sm:grid-cols-12 items-center gap-4 border-b border-light-100 px-4 py-3 hover:bg-gray-50/70"
             )}
         >
@@ -39,14 +39,14 @@ const Card = ({ file, view = "grid", folders, selection }: CardProps) => {
                                 type={file.type}
                                 extension={file.extension}
                                 url={file.url}
-                                className="!size-20"
-                                imageClassName="!size-11"
+                                className="!size-10 sm:!size-20"
+                                imageClassName="!size-6 sm:!size-11"
                             />
                         </a>
 
-                        <div className="flex flex-col items-end justify-between h-20">
+                        <div className="flex h-14 shrink-0 flex-col items-end justify-between sm:h-20">
                             <ActionDropdown file={file} folders={folders} />
-                            <p className="body-1">{convertFileSize(file.size)}</p>
+                            <p className="text-[10px] sm:text-sm">{convertFileSize(file.size)}</p>
                         </div>
                     </div>
 

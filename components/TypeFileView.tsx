@@ -49,10 +49,10 @@ export default function TypeFileView({
             <section className="w-full">
                 <h1 className="h1 capitalize">{type}</h1>
 
-                <div className="total-size-section flex items-center justify-between mt-4">
-                    <p className="body-1">
+                <div className="mt-3 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <p className="text-left text-sm text-slate-600">
                         Total shown:{" "}
-                        <span className="h5">
+                        <span className="font-semibold text-slate-900">
                             {convertFileSize(
                                 visibleFiles.reduce(
                                     (size, file) => size + file.size,
@@ -62,10 +62,9 @@ export default function TypeFileView({
                         </span>
                     </p>
 
-                    {/* 2. Group the Sort and ViewToggle together */}
-                    <div className="flex items-center gap-4 sm:gap-6">
-                        <div className="sort-container flex items-center gap-2">
-                            <p className="body-1 hidden text-light-200 sm:block">
+                    <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3 lg:w-auto">
+                        <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-none">
+                            <p className="hidden whitespace-nowrap text-sm text-slate-500 xl:block">
                                 Sort this page:
                             </p>
                             <Sort
@@ -74,7 +73,6 @@ export default function TypeFileView({
                             />
                         </div>
 
-                        {/* 3. Insert the ViewToggle */}
                         <ViewToggle
                             view={currentView}
                             onChange={setCurrentView}
@@ -108,7 +106,7 @@ export default function TypeFileView({
                     className={cn(
                         "mt-8 w-full",
                         currentView === "grid"
-                            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" // Grid classes
+                            ? "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4" // Grid classes
                             : "flex flex-col gap-4", // List classes
                     )}
                 >

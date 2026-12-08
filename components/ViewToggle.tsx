@@ -31,7 +31,7 @@ export const ViewToggle = ({
         <TooltipProvider>
             <div
                 className={cn(
-                    "inline-flex items-center rounded-md border border-gray-200 overflow-hidden bg-white shadow-sm",
+                    "inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm",
                     className
                 )}
             >
@@ -45,14 +45,15 @@ export const ViewToggle = ({
                                     onClick={() => onChange(id)}
                                     type="button"
                                     aria-label={`Switch to ${id} view`}
+                                    aria-pressed={isActive}
                                     className={cn(
-                                        "relative flex items-center justify-center px-2 py-1 transition-colors",
+                                        "relative flex w-10 items-center justify-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600",
                                         index !== VIEWS.length - 1 && "border-r border-gray-200",
-                                        isActive ? "bg-[#cceeff]" : "hover:bg-gray-50"
+                                        isActive ? "bg-teal-50 text-teal-800" : "text-slate-500 hover:bg-slate-50"
                                     )}
                                 >
                                     <Icon
-                                        className="w-3.5 h-3.5 text-slate-800"
+                                        className="size-4"
                                         strokeWidth={2}
                                     />
                                 </button>

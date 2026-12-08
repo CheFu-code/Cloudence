@@ -1,53 +1,70 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/actions/user.actions";
+import { ArrowRight, HardDrive, UsersRound } from "lucide-react";
+import { redirect } from "next/navigation";
+import AccountProfile from "@/components/account/AccountProfile";
 
 const links = [
     {
         href: "/pricing",
         title: "Storage plan",
-        description: "Compare plans and check current Google Play pricing.",
+        description: "Find the right amount of space for your files. Explore plans and pricing in Google Play.",
+        action: "Explore storage plans",
+        icon: HardDrive,
+        color: "bg-teal-50 text-teal-700",
     },
     {
         href: "/shared-access",
         title: "Shared access & team",
-        description: "Review files you own that are shared with collaborators.",
+        description: "Keep track of the files you share and manage who can access them.",
+        action: "Manage shared access",
+        icon: UsersRound,
+        color: "bg-blue-50 text-blue-700",
     },
-    
-    
 ];
 
 export default async function AccountPage() {
     const user = await getCurrentUser();
+    if (!user) redirect("/sign-in");
 
     return (
-        <div className="page-container">
-            <section className="w-full">
-                <h1 className="h1">Account &amp; Workspace</h1>
-                <p className="mt-2 text-sm text-light-200">
-                    Manage your profile, and storage plan settings.
+        <div className="mx-auto w-full max-w-5xl pb-6">
+            <header className="mb-8 sm:mb-10">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-teal-700">
+                    Account overview
                 </p>
-            </section>
-            <section className="mt-6 w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-900">
-                    {user?.fullName ?? "Cloudence account"}
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">{user?.email}</p>
-            </section>
-            <section className="mt-6 grid w-full gap-3 sm:grid-cols-2">
-                {links.map((item) => (
-                    <Link
-                        key={item.href}
-                        href={item.href}
-                        className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-teal-500 hover:shadow-sm"
-                    >
-                        <h2 className="font-semibold text-slate-900">
-                            {item.title}
-                        </h2>
-                        <p className="mt-1 text-sm text-slate-600">
-                            {item.description}
-                        </p>
-                    </Link>
-                ))}
+                <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Your account</h1>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+                    Your personal details, storage, and the people you share with.
+                </p>
+            </header>
+
+            <AccountProfile fullName={user.fullName} email={user.email} avatar={user.avatar} />
+
+            <section aria-labelledby="workspace-heading" className="mt-9 sm:mt-10">
+                <div className="mb-4">
+                    <h2 id="workspace-heading" className="text-lg font-semibold tracking-tight text-slate-900">Your workspace</h2>
+                    <p className="mt-1 text-sm text-slate-600">Manage your storage and collaboration in Cloudence.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                    {links.map(({ href, title, description, action, icon: Icon, color }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-teal-300 hover:bg-teal-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:p-6"
+                        >
+                            <span className={`mb-5 flex size-11 items-center justify-center rounded-xl ${color}`}>
+                                <Icon aria-hidden="true" className="size-5" />
+                            </span>
+                            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+                            <p className="mb-6 mt-2 max-w-sm text-sm leading-6 text-slate-600">{description}</p>
+                            <span className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm font-semibold text-teal-800">
+                                {action}
+                                <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />
+                            </span>
+                        </Link>
+                    ))}
+                </div>
             </section>
         </div>
     );

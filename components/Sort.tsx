@@ -37,7 +37,10 @@ const Sort = ({ value, onSortChange }: SortProps = {}) => {
       onValueChange={handleSort}
       value={selectedValue}
     >
-      <SelectTrigger className="sort-select">
+      <SelectTrigger
+        aria-label="Sort files"
+        className="h-11 min-w-0 gap-2 rounded-lg border-slate-200 bg-white text-left text-xs shadow-sm focus:ring-teal-600 sm:w-[210px] sm:text-sm [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0"
+      >
         <SelectValue placeholder={sortTypes[0].value} />
       </SelectTrigger>
       <SelectContent className="sort-select-content">
