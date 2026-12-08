@@ -2,6 +2,7 @@
 
 import { sessionHeaders } from "@/lib/session-headers";
 import { normalizeFile } from "@/lib/cloudence-file";
+import { invalidateWorkspaceCache } from "@/lib/workspace-cache";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
@@ -105,6 +106,7 @@ async function request<T>(
       { status: response.status },
     );
   }
+  if (init.method && init.method !== "GET") await invalidateWorkspaceCache();
   return data as T;
 }
 

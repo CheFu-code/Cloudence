@@ -1,0 +1,32 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const ts = require('typescript');
+
+module.exports = function load(relative, mocks = {}) {
+  const adapters = {
+    '@/lib/cache/client-resources': { cachedFileSearch: (input, fallback) => fallback(input), navigateWorkspace: (href, fallback) => fallback(href) },
+    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace() {}, clearBrowserWorkspace() {} },
+    '@/lib/workspace-cache': {
+      cachedWorkspaceRead: (_url, _headers, loader) => loader(),
+      invalidateWorkspaceCache: async () => {},
+    },
+    ...mocks,
+  };
+  const filename = path.resolve(__dirname, '../..', relative);
+  const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+      jsx: ts.JsxEmit.ReactJSX,
+      esModuleInterop: true,
+    },
+  });
+  const module = { exports: {} };
+  const localRequire = createRequire(filename);
+  vm.runInThisContext(`(function(require,module,exports){${outputText}\n})`, { filename })(
+    (name) => Object.hasOwn(adapters, name) ? adapters[name] : localRequire(name), module, module.exports,
+  );
+  return module.exports;
+};

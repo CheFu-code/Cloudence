@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { saveFolder, cleanupFolderPlacements } from "@/lib/actions/file.actions";
 import { folderHref } from "@/lib/folder-view";
 import { useToast } from "@/hooks/use-toast";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 
 export function useFolders(section: string, currentFolderId?: string) {
   const [editing, setEditing] = useState<{ folder?: CloudenceFolder; remove?: boolean } | null>(null);
@@ -30,6 +31,7 @@ export function useFolders(section: string, currentFolderId?: string) {
       const leavingDeletedFolder = Boolean(editing.remove && editing.folder?.id === currentFolderId);
       const result = await saveFolder({ section, name: name.trim(), id: editing.folder?.id, remove: editing.remove, refresh: !leavingDeletedFolder });
       if ("error" in result) throw new Error(result.error);
+      invalidateBrowserWorkspace();
       toast({ title: editing.remove ? "Folder deleted" : editing.folder ? "Folder renamed" : "Folder created" });
       setEditing(null);
       if (leavingDeletedFolder) router.replace(folderHref(section, query.toString()));
@@ -45,6 +47,7 @@ export function useFolders(section: string, currentFolderId?: string) {
     try {
       const result = await cleanupFolderPlacements(`/${section}`);
       if ("error" in result) throw new Error(result.error);
+      invalidateBrowserWorkspace();
       setCleanupRemaining(result.remaining);
       toast({ title: "Folder cleanup complete", description: `${result.cleaned} obsolete placements removed. ${result.remaining ? `${result.remaining} remaining to check; click cleanup again to continue.` : "This pass is finished."}` });
     } catch (cause) {

@@ -27,6 +27,8 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
 
             <a
                 href="https://myaccount.chefu.co.za"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="sidebar-user-info"
             >
                 <Image

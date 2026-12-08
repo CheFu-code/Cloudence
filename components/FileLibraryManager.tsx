@@ -13,6 +13,8 @@ import {
   type RetainedFile,
 } from "@/lib/actions/library.actions";
 import { uploadFile } from "@/lib/client-api";
+import { refreshWorkspace } from "@/lib/actions/file.actions";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 import { convertFileSize } from "@/lib/utils";
 import { useWorkspaceFeatures } from "./WorkspacePlanProvider";
 
@@ -58,6 +60,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
     setMessage("");
     try {
       await operation();
+      invalidateBrowserWorkspace();
       setMessage(successMessage);
       await load();
     } catch (requestError) {
@@ -76,6 +79,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
     }
     await run(async () => {
       await uploadFile(selected, { versionOf: file.$id });
+      await refreshWorkspace();
     }, "New version uploaded.");
   };
 

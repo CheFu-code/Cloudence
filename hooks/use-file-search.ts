@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getFiles } from "@/lib/actions/file.actions";
 import { useDebounce } from "use-debounce";
+import { cachedFileSearch, navigateWorkspace } from "@/lib/cache/client-resources";
 export function useFileSearch() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("query") || "";
@@ -23,11 +24,11 @@ export function useFileSearch() {
       }
 
       try {
-        const files = await getFiles({
+        const files = await cachedFileSearch({
           types: [],
           searchText: debouncedQuery,
           limit: 8,
-        });
+        }, getFiles);
         if (isCurrent) {
           setResults(files.documents);
           setOpen(true);
@@ -53,7 +54,7 @@ export function useFileSearch() {
       params.delete("query");
       params.delete("offset");
       const remaining = params.toString();
-      router.push(remaining ? `${path}?${remaining}` : path);
+      navigateWorkspace(remaining ? `${path}?${remaining}` : path, router.push);
     }
   }, [debouncedQuery, path, router, searchParams]);
 
@@ -69,7 +70,7 @@ export function useFileSearch() {
       file.type === "video" || file.type === "audio"
         ? "media"
         : `${file.type}s`;
-    router.push(`/${routeType}?query=${encodeURIComponent(query)}`);
+    navigateWorkspace(`/${routeType}?query=${encodeURIComponent(query)}`, router.push);
   };
 
   return { query, setQuery, results, open, handleClickItem };

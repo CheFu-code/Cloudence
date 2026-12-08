@@ -3,9 +3,10 @@
   "version": "1.0.8",
   "private": true,
   "scripts": {
-    "test:file-actions": "node --test tests/file-actions.test.cjs",
+    "test:file-actions": "node --test tests/file-actions.test.cjs tests/upload-actions.test.cjs tests/workspace-cache.test.cjs tests/browser-workspace-cache.test.cjs tests/workspace-revalidation.test.cjs",
     "test:seo": "node --test tests/seo.test.cjs",
     "test:folders:browser": "node --test tests/folders.browser.test.cjs",
+    "test:cache:browser": "node --test tests/workspace.browser.test.cjs",
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",

@@ -122,4 +122,4 @@ const Card = ({ file, view = "grid", folders, selection }: CardProps) => {
     );
 };
 
-export default Card;
+export default Card;

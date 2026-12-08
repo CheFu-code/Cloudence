@@ -1,0 +1,20 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+import SectionFileView from "./SectionFileView";
+import CachedDashboard from "./CachedDashboard";
+
+export default function WorkspaceContent({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const query = useSearchParams();
+  if (pathname === "/dashboard") return <CachedDashboard />;
+  const type = pathname.slice(1);
+  if (["documents", "images", "media", "others"].includes(type)) {
+    const offset = Number(query.get("offset") || 0);
+    return <SectionFileView type={type} searchText={query.get("query") || ""}
+      sort={query.get("sort") || "$createdAt-desc"} folderId={query.get("folder") || undefined}
+      offset={Number.isSafeInteger(offset) && offset >= 0 ? offset : 0} />;
+  }
+  return children;
+}

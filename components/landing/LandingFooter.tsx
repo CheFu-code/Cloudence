@@ -9,10 +9,7 @@ export function LandingFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5 lg:gap-10">
           <div className="col-span-2">
             <BrandLogo className="text-white" />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">
-              A home for your documents, photos, and media. Available on the web
-              and Android, from CHEFU TECHNOLOGIES (Pty) Ltd.
-            </p>
+           
           </div>
           <div>
             <h2 className="mb-4 text-sm font-semibold text-white">Explore</h2>

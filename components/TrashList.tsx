@@ -9,6 +9,7 @@ import {
   type RetainedFile,
 } from "@/lib/actions/library.actions";
 import { convertFileSize } from "@/lib/utils";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 
 export default function TrashList({
   initialFiles,
@@ -48,6 +49,7 @@ export default function TrashList({
     try {
       if (action === "restore") await restoreTrash(file.id);
       else await purgeTrash(file.id);
+      invalidateBrowserWorkspace();
       setFiles((current) => current.filter((item) => item.id !== file.id));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "The file could not be updated.");

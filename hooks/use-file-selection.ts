@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { moveFilesToFolder } from "@/lib/actions/file.actions";
 import { MAX_BULK_MOVE } from "@/lib/folder-view";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 
 export function useFileSelection(files: CloudenceFile[], scope: string) {
   const [selection, setSelection] = useState<string[]>([]);
@@ -28,6 +29,7 @@ export function useFileSelection(files: CloudenceFile[], scope: string) {
     try {
       const result = await moveFilesToFolder({ fileIds: selected, folderId: destination || null, path });
       if ("error" in result) throw new Error(result.error);
+      invalidateBrowserWorkspace();
       setSelection([]);
       toast({ title: `${result.moved} files moved` });
     } catch (error) {

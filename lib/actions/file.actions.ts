@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sessionHeaders } from "@/lib/session-headers";
 import { normalizeFile } from "@/lib/cloudence-file";
 import { normalizeEmails, renameFilename } from "@/lib/file-input";
+import { cachedWorkspaceRead, invalidateWorkspaceCache } from "@/lib/workspace-cache";
 
 const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
@@ -16,27 +17,35 @@ function apiUrl(path: string) {
 async function request<T>(
     path: string,
     init: RequestInit = {},
+    cached = false,
 ): Promise<T> {
     const authHeaders = await sessionHeaders();
+    const load = async () => {
+        const response = await fetch(apiUrl(path), {
+            ...init,
+            cache: "no-store",
+            headers: {
+                ...authHeaders,
+                "Content-Type": "application/json",
+                ...(init.headers || {}),
+            },
+        });
+        const data = (await response.json().catch(() => null)) as
+            | (T & { message?: string; error?: string })
+            | null;
 
-    const response = await fetch(apiUrl(path), {
-        ...init,
-        cache: "no-store",
-        headers: {
-            ...authHeaders,
-            "Content-Type": "application/json",
-            ...(init.headers || {}),
-        },
-    });
-    const data = (await response.json().catch(() => null)) as
-        | (T & { message?: string; error?: string })
-        | null;
+        if (!response.ok) {
+            throw Object.assign(new Error(data?.message || data?.error || "Cloudence file request failed."), { status: response.status });
+        }
 
-    if (!response.ok) {
-        throw Object.assign(new Error(data?.message || data?.error || "Cloudence file request failed."), { status: response.status });
+        return data as T;
+    };
+    if (cached && (!init.method || init.method === "GET")) {
+        return cachedWorkspaceRead(apiUrl(path), authHeaders, load);
     }
-
-    return data as T;
+    const data = await load();
+    if (init.method && init.method !== "GET") await invalidateWorkspaceCache();
+    return data;
 }
 /** Like `request` but never throws — returns `{ error }` on failure so the
  *  message survives Next.js server-action serialisation in production. */
@@ -59,7 +68,7 @@ export async function getFiles({
     section,
     folderId,
     offset,
-}: GetFilesProps) {
+}: GetFilesProps, fresh = false) {
     const params = new URLSearchParams();
     if (types.length === 1) {
         params.set("type", types[0]);
@@ -78,7 +87,7 @@ export async function getFiles({
         documents: Record<string, unknown>[];
         folders?: CloudenceFolder[];
         nextOffset?: number;
-    }>(`/cloudence/files?${params.toString()}`);
+    }>(`/cloudence/files?${params.toString()}`, {}, !fresh);
 
     return {
         total: result.total,
@@ -88,7 +97,7 @@ export async function getFiles({
     };
 }
 
-export async function getTotalSpaceUsed() {
+export async function getTotalSpaceUsed(fresh = false) {
     return request<{
         image: { size: number; latestDate: string };
         document: { size: number; latestDate: string };
@@ -99,7 +108,7 @@ export async function getTotalSpaceUsed() {
         all: number;
         plan?: string;
         expiresAt?: string | null;
-    }>("/cloudence/files/usage");
+    }>("/cloudence/files/usage", {}, !fresh);
 }
 
 export async function getUploadPlan(): Promise<"free" | "50gb" | "100gb"> {
@@ -111,7 +120,7 @@ export async function getUploadPlan(): Promise<"free" | "50gb" | "100gb"> {
 }
 
 
-export async function getDashboardData() {
+export async function getDashboardData(fresh = false) {
     const result = await request<{
         recentFiles: Record<string, unknown>[];
         quota: {
@@ -123,7 +132,7 @@ export async function getDashboardData() {
             used: number;
             all: number;
         };
-    }>("/cloudence/files/dashboard");
+    }>("/cloudence/files/dashboard", {}, !fresh);
 
     return {
         recentFiles: result.recentFiles.map(normalizeFile),
@@ -210,5 +219,11 @@ export async function cleanupFolderPlacements(path: string) {
     if ("error" in result) return result;
     revalidatePath(path);
     return result;
+}
+
+/** Direct browser uploads bypass server actions, so invalidate once per batch. */
+export async function refreshWorkspace() {
+    await invalidateWorkspaceCache();
+    revalidatePath("/", "layout");
 }
 

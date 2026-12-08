@@ -6,7 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 import { uploadFile, UploadError } from "@/lib/client-api";
 import { MAX_UPLOAD_FILES, runUploadQueue } from "@/lib/upload-queue";
 import { validateUploadFile } from "@/lib/upload-validation";
-import { getUploadPlan } from "@/lib/actions/file.actions";
+import { getUploadPlan, refreshWorkspace } from "@/lib/actions/file.actions";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 
 interface UploadEntry {
   id: string;
@@ -149,6 +150,14 @@ export function useFileUploader() {
           }
         });
       } finally {
+        if (results.uploaded) {
+          invalidateBrowserWorkspace();
+          try {
+            await refreshWorkspace();
+          } catch {
+            firstError ||= "Files uploaded, but the workspace could not refresh. Please reload shortly.";
+          }
+        }
         busy.current = false;
         setIsUploading(false);
         if (mounted.current) {

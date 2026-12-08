@@ -22,15 +22,7 @@ export function CTASection({ user = null }: { user?: LandingUser | null }) {
           >
             {user ? "Open your workspace" : "Create a free account"}
           </Link>
-          <a
-            href={PLAY_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center px-3 text-sm font-medium text-teal-900 underline underline-offset-4 hover:text-teal-700"
-          >
-            Get the Android app
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          
         </div>
       </div>
     </section>

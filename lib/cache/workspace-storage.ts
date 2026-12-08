@@ -1,0 +1,70 @@
+const PREFIX = "cloudence.workspace.v1:";
+export const MAX_CACHE_AGE = 30 * 24 * 60 * 60_000;
+const MAX_ENTRIES = 100;
+const ACCOUNT_KEY = "cloudence.workspace.account.v1";
+
+export function storageKey(account: string, key: string) {
+  return `${PREFIX}${encodeURIComponent(account)}:${encodeURIComponent(key)}`;
+}
+
+function storage() {
+  try { return typeof window === "undefined" ? null : window.sessionStorage; }
+  catch { return null; }
+}
+
+export function readStored(account: string, key: string) {
+  try {
+    const value = storage()?.getItem(storageKey(account, key));
+    if (!value) return null;
+    const entry = JSON.parse(value);
+    const age = Date.now() - entry.cachedAt;
+    if (typeof entry.cachedAt === "number" && age >= 0 && age < MAX_CACHE_AGE) return entry;
+    storage()?.removeItem(storageKey(account, key));
+  } catch { /* Malformed or disabled storage falls back to the API. */ }
+  return null;
+}
+
+export function writeStored(account: string, key: string, data: unknown, cachedAt: number) {
+  try {
+    const store = storage();
+    if (!store) return;
+    store.setItem(storageKey(account, key), JSON.stringify({ data, cachedAt }));
+    const keys = Object.keys(store).filter((item) => item.startsWith(PREFIX));
+    keys.sort((a, b) => (JSON.parse(store.getItem(b)!).cachedAt || 0) - (JSON.parse(store.getItem(a)!).cachedAt || 0));
+    keys.slice(MAX_ENTRIES).forEach((item) => store.removeItem(item));
+  } catch { /* Keep the memory cache when storage is unavailable or full. */ }
+}
+
+export function clearStored(account?: string) {
+  try {
+    const store = storage();
+    if (!store) return;
+    const prefix = account ? `${PREFIX}${encodeURIComponent(account)}:` : PREFIX;
+    Object.keys(store).filter((key) => key.startsWith(prefix)).forEach((key) => store.removeItem(key));
+    if (!account) store.removeItem(ACCOUNT_KEY);
+  } catch { /* Storage may be disabled. */ }
+}
+
+export function prepareStoredAccount(account: string) {
+  try {
+    const previous = storage()?.getItem(ACCOUNT_KEY);
+    if (previous && previous !== account) clearStored();
+    storage()?.setItem(ACCOUNT_KEY, account);
+  } catch { /* In-memory isolation still applies when storage is unavailable. */ }
+}
+
+/** Persist metadata only; signed download and preview URLs are never saved. */
+export function safeMetadata<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data, (key, value) => {
+    if (["signedUrl", "downloadUrl", "token", "password"].includes(key)) return undefined;
+    if (key === "url" && typeof value === "string") {
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
+      try {
+        const url = new URL(value, base);
+        return url.origin === new URL(base).origin && /^\/cloudence\/files\/[^/]+\/content$/.test(url.pathname)
+          ? `${url.origin}${url.pathname}` : "";
+      } catch { return ""; }
+    }
+    return value;
+  }));
+}

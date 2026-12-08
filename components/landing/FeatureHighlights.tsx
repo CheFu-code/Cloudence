@@ -42,15 +42,7 @@ export function FeatureHighlights() {
           >
             Make space for the way you work.
           </h2>
-          <a
-            href={PLAY_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950"
-          >
-            Get Cloudence for Android
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          
         </div>
         <div className="grid gap-x-16 sm:grid-cols-2">
           {features.map((feature) => (

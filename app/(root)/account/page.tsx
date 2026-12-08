@@ -12,16 +12,8 @@ const links = [
         title: "Shared access & team",
         description: "Review files you own that are shared with collaborators.",
     },
-    {
-        href: "/notifications",
-        title: "Notifications",
-        description: "Manage storage and collaborator alert preferences.",
-    },
-    {
-        href: "/settings",
-        title: "Workspace preferences",
-        description: "Choose your default file layout on this browser.",
-    },
+    
+    
 ];
 
 export default async function AccountPage() {
@@ -32,7 +24,7 @@ export default async function AccountPage() {
             <section className="w-full">
                 <h1 className="h1">Account &amp; Workspace</h1>
                 <p className="mt-2 text-sm text-light-200">
-                    Manage your profile, storage plan and workspace settings.
+                    Manage your profile, and storage plan settings.
                 </p>
             </section>
             <section className="mt-6 w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 import {
   deleteFile,
   getFileDownloadUrl,
@@ -97,6 +98,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
       }
 
       if (result) {
+        invalidateBrowserWorkspace();
         toast({
           title: `${action.label} complete`,
           description: `${file.name} was updated successfully.`,
@@ -135,6 +137,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
         return;
       }
 
+      invalidateBrowserWorkspace();
       toast({
         title: "Share settings updated",
         description: `${email} was removed.`,

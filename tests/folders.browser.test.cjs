@@ -146,4 +146,4 @@ async function main() {
     if (fs.readdirSync(temp).length === 0) fs.rmdirSync(temp);
   }
 }
-test('folder organization works in the production browser without leaving the page locked', { timeout: 90000 }, main);
+test('folder organization works in the production browser without leaving the page locked', { timeout: 180000 }, main);

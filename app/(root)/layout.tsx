@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { getWorkspaceEntitlement } from "@/lib/server-workspace-entitlement";
 import { WorkspacePlanProvider } from "@/components/WorkspacePlanProvider";
 import type { Metadata } from "next";
+import { WorkspaceCacheProvider } from "@/components/WorkspaceCacheProvider";
+import WorkspaceContent from "@/components/WorkspaceContent";
 
 export const metadata: Metadata = {
   robots: {
@@ -25,6 +27,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   const entitlement = await getWorkspaceEntitlement();
 
   return (
+    <WorkspaceCacheProvider accountId={currentUser.$id}>
     <WorkspacePlanProvider entitlement={entitlement}>
     <div className="flex h-screen">
       <a
@@ -40,11 +43,12 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
         <MobileNavigation {...currentUser} />
         <Header />
         <main id="main-content" className="main-content" role="main">
-          {children}
+          <WorkspaceContent>{children}</WorkspaceContent>
         </main>
       </section>
     </div>
     </WorkspacePlanProvider>
+    </WorkspaceCacheProvider>
   );
 };
 export default Layout;

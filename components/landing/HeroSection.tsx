@@ -36,9 +36,7 @@ export async function HeroSection({
                 <ArrowDown aria-hidden="true" className="size-4" />
               </a>
             </div>
-            <p className="mt-5 text-sm leading-6 text-slate-600">
-              Get started free. Use the same account on web and Android.
-            </p>
+           
           </div>
         </div>
       </div>
