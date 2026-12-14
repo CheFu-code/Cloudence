@@ -146,8 +146,8 @@ export default function FolderBrowser({
 
       {!folderId && folders.length > 0 && (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="mr-auto text-xs font-medium text-slate-500">
+          <div className="flex items-center gap-2">
+            <h2 className="mr-auto hidden text-xs font-medium text-slate-500 sm:block">
               Folders{" "}
               <span className="ml-1 rounded bg-slate-200/60 px-1.5 py-0.5 text-[10px]">
                 {folders.length}
@@ -158,7 +158,7 @@ export default function FolderBrowser({
               placeholder="Find a folder"
               value={folderQuery}
               onChange={(event) => setFolderQuery(event.target.value)}
-              className="h-8 w-28 rounded-md border border-slate-200 bg-white px-2 text-xs"
+              className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-xs sm:w-28 sm:flex-none"
             />
             <select
               aria-label="Sort folders"

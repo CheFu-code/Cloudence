@@ -56,19 +56,32 @@ export default function TypeFileView({
         className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-3"
         aria-label="File controls"
       >
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-            {type.charAt(0).toUpperCase() + type.slice(1)}
-          </h1>
+        <div className="w-full min-w-0 sm:w-auto">
+          <div className="flex items-baseline justify-between gap-3">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              {type.charAt(0).toUpperCase() + type.slice(1)}
+            </h1>
+            <p className="shrink-0 text-xs text-slate-500 sm:hidden">
+              {convertFileSize(
+                visibleFiles.reduce((size, file) => size + file.size, 0),
+              )}{" "}
+              shown
+            </p>
+          </div>
           <p className="mt-1 text-xs text-slate-500">
             {visibleFiles.length} {visibleFiles.length === 1 ? "file" : "files"}
-            <span aria-hidden="true" className="mx-2">
+            <span
+              aria-hidden="true"
+              className="mx-2 hidden sm:inline"
+            >
               ·
             </span>
-            {convertFileSize(
-              visibleFiles.reduce((size, file) => size + file.size, 0),
-            )}{" "}
-            shown
+            <span className="hidden sm:inline">
+              {convertFileSize(
+                visibleFiles.reduce((size, file) => size + file.size, 0),
+              )}{" "}
+              shown
+            </span>
           </p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">

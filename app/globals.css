@@ -1329,6 +1329,9 @@
 .workspace-file-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; font-size: 13px; line-height: 20px; font-weight: 600; }
 .workspace-file-size { margin-top: 4px; font-size: 12px; line-height: 16px; color: #64748b; }
 .workspace-file-meta { display: flex; min-width: 0; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+.workspace-files[data-view="grid"] .workspace-file { height: 100%; }
+.workspace-files[data-view="grid"] .workspace-file-main { flex: 1; align-items: flex-start; }
+.workspace-files[data-view="grid"] .workspace-file-meta { margin-top: auto; }
 .workspace-file-date { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px !important; line-height: 16px !important; color: #64748b !important; }
 .workspace-file-location { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #0f766e; }
 .workspace-file-own, .workspace-file-meta-size { display: none; }
