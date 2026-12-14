@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, HTMLAttributes } from "react";
 import Thumbnail from "@/components/Thumbnail";
 import { convertFileSize } from "@/lib/utils";
 import FormattedDateTime from "@/components/FormattedDateTime";
@@ -7,13 +7,15 @@ interface CardProps {
   file: CloudenceFile;
   selection?: ReactNode;
   actions?: ReactNode;
+  drag?: Pick<HTMLAttributes<HTMLElement>, "draggable" | "onDragStart" | "onDragEnd">;
 }
 
-export default function Card({ file, selection, actions }: CardProps) {
+export default function Card({ file, selection, actions, drag }: CardProps) {
   // Layout comes from the parent's data-view. A view switch keeps every preview,
   // selection and menu mounted and does not re-render all the cards.
   return (
     <article
+      {...drag}
       aria-busy={file.pending || undefined}
       data-file-id={file.$id}
       className="workspace-file group"
@@ -36,6 +38,7 @@ export default function Card({ file, selection, actions }: CardProps) {
           type={file.type}
           extension={file.extension}
           url={file.url}
+          previewName={file.pending ? undefined : file.name}
           className="workspace-file-thumbnail"
           imageClassName="workspace-file-icon"
         />

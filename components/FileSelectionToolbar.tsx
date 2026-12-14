@@ -65,9 +65,10 @@ export default function FileSelectionToolbar({
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                         <Button
+                            variant="ghost"
                             size="icon"
                             disabled={selection.busy}
-                            className="size-9 rounded-lg bg-teal-700 p-0 text-white hover:bg-teal-800"
+                            className="size-9 rounded-lg bg-transparent p-0 text-teal-800 shadow-none hover:bg-teal-50 focus-visible:ring-teal-600"
                             aria-label="Selected file actions"
                             title="Selected file actions"
                         >

@@ -14,12 +14,56 @@ function apiUrl(path: string) {
     return `${API_BASE_URL.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function getDevelopmentWorkspaceMock(path: string): unknown | undefined {
+    if (process.env.NODE_ENV !== "development") return undefined;
+
+    if (path.startsWith("/cloudence/files/dashboard")) {
+        return {
+            recentFiles: [],
+            quota: {
+                image: { size: 0, latestDate: "" },
+                document: { size: 0, latestDate: "" },
+                video: { size: 0, latestDate: "" },
+                audio: { size: 0, latestDate: "" },
+                other: { size: 0, latestDate: "" },
+                used: 0,
+                all: 0,
+            },
+        };
+    }
+
+    if (path.startsWith("/cloudence/files/usage")) {
+        return {
+            image: { size: 0, latestDate: "" },
+            document: { size: 0, latestDate: "" },
+            video: { size: 0, latestDate: "" },
+            audio: { size: 0, latestDate: "" },
+            other: { size: 0, latestDate: "" },
+            used: 0,
+            all: 0,
+            plan: "free",
+            expiresAt: null,
+        };
+    }
+
+    if (path.startsWith("/cloudence/files?")) {
+        return { total: 0, documents: [], folders: [] };
+    }
+
+    return undefined;
+}
+
 /** JSON fetch — adds Content-Type automatically. */
 async function request<T>(
     path: string,
     init: RequestInit = {},
     cached = false,
 ): Promise<T> {
+    const developmentMock = getDevelopmentWorkspaceMock(path);
+    if (developmentMock !== undefined) {
+        return developmentMock as T;
+    }
+
     const authHeaders = await sessionHeaders();
     const load = async () => {
         const response = await fetch(apiUrl(path), {

@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import type { FileDropTargets } from "@/hooks/use-file-drag-drop";
 
 const FolderEditor = dynamic(() => import("./FolderEditor"), { ssr: false });
 
@@ -22,6 +23,7 @@ interface Props {
   folderId?: string;
   offset: number;
   nextOffset?: number;
+  fileDrop?: FileDropTargets;
 }
 
 export default function FolderBrowser({
@@ -30,6 +32,7 @@ export default function FolderBrowser({
   folderId,
   offset,
   nextOffset,
+  fileDrop,
 }: Props) {
   const activeFolder = folders.find((folder) => folder.id === folderId);
   const editor = useFolders(section, folderId);
@@ -91,6 +94,10 @@ export default function FolderBrowser({
           <span aria-hidden="true">/</span>
           <Link
             href={root}
+            {...fileDrop?.getDropProps("")}
+            data-folder-drop-id=""
+            data-folder-drop-name={section}
+            data-folder-drop-section={section}
             prefetch={false}
             className="capitalize text-teal-700 hover:underline"
           >
@@ -121,7 +128,7 @@ export default function FolderBrowser({
             <span>New folder</span>
           </button>
         )}
-        {!folderId && (
+        {!folderId && folders.length > 0 && (
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button
@@ -175,6 +182,11 @@ export default function FolderBrowser({
             {displayedFolders.map((folder) => (
               <article
                 key={folder.id}
+                {...fileDrop?.getDropProps(folder.id, folder.pending)}
+                data-folder-drop-id={folder.id}
+                data-folder-drop-name={folder.name}
+                data-folder-drop-section={section}
+                data-folder-drop-disabled={folder.pending || undefined}
                 aria-busy={folder.pending || undefined}
                 className="workspace-folder group relative isolate flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 hover:border-teal-200 hover:bg-teal-50/60"
               >

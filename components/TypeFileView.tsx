@@ -10,7 +10,9 @@ import FolderBrowser from "@/components/FolderBrowser";
 import { useFileSelection } from "@/hooks/use-file-selection";
 import { MAX_BULK_MOVE } from "@/lib/folder-view";
 import FileSelectionToolbar from "@/components/FileSelectionToolbar";
-import { FolderInput } from "lucide-react";
+import { CloudUpload, FolderInput } from "lucide-react";
+import WorkspaceUploadLink from "@/components/WorkspaceUploadLink";
+import { useFileDragDrop } from "@/hooks/use-file-drag-drop";
 
 interface TypeFileViewProps {
   type: string;
@@ -50,6 +52,14 @@ export default function TypeFileView({
     `${type}:${folderId || "root"}:${offset}`,
     folders,
   );
+  const fileDrop = useFileDragDrop({
+    section: type,
+    files: visibleFiles,
+    selected: selection.selected,
+    busy: selection.busy,
+    onMove: selection.move,
+    onSelect: selection.selectOnly,
+  });
 
   return (
     <>
@@ -91,6 +101,7 @@ export default function TypeFileView({
       </section>
 
       <FolderBrowser
+        fileDrop={fileDrop}
         section={type}
         folders={folders}
         folderId={folderId}
@@ -136,6 +147,10 @@ export default function TypeFileView({
                 file={file}
                 folders={folders}
                 selected={selection.selected.includes(file.$id)}
+                hideActions={selection.selected.length > 1 || selection.busy}
+                dragDisabled={selection.busy}
+                onDragStart={fileDrop.onDragStart}
+                onDragEnd={fileDrop.onDragEnd}
                 selectionDisabled={
                   selection.busy ||
                   (!selection.selected.includes(file.$id) &&
@@ -146,20 +161,48 @@ export default function TypeFileView({
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-10 text-center">
-            <FolderInput
-              className="mx-auto mb-3 size-7 text-teal-600/60"
-              aria-hidden="true"
-            />
+          <div
+            className="rounded-xl border-2 border-dashed border-teal-200 bg-white/70 px-4 py-10 text-center"
+            role="region"
+            aria-label="File upload drop area"
+            data-folder-drop-id={folderId || ""}
+            data-folder-drop-name={
+              folders.find((folder) => folder.id === folderId)?.name || type
+            }
+            data-folder-drop-section={type}
+          >
+            {folderId ? (
+              <FolderInput
+                className="mx-auto mb-3 size-8 text-teal-600"
+                aria-hidden="true"
+              />
+            ) : (
+              <CloudUpload
+                className="mx-auto mb-3 size-8 text-teal-600"
+                aria-hidden="true"
+              />
+            )}
             <p className="text-sm font-medium text-slate-700">
-              {folderId
-                ? "A little room to organize"
-                : "Space for your next idea"}
+              Drag and drop files here
             </p>
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              {folderId
-                ? "Move files here or upload something new."
-                : "Upload files, or open a folder to see what’s inside."}
+              {folderId ? (
+                <>
+                  Or{" "}
+                  <WorkspaceUploadLink>
+                    upload something new
+                  </WorkspaceUploadLink>
+                  .
+                </>
+              ) : (
+                <>
+                  Or{" "}
+                  <WorkspaceUploadLink>
+                    choose files to upload
+                  </WorkspaceUploadLink>
+                  .
+                </>
+              )}
             </p>
           </div>
         )}

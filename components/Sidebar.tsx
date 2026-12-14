@@ -2,6 +2,7 @@ import { WorkspaceNav } from "./WorkspaceNav";
 import Image from "next/image";
 import { avatarPlaceholderUrl } from "@/constants";
 import { BrandLogo } from "@/components/landing/BrandLogo";
+import { accountProfileUrl } from "@/lib/account-app";
 
 interface Props {
     fullName: string;
@@ -26,7 +27,7 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
             </div>
 
             <a
-                href="https://myaccount.chefu.co.za/?utm_source=cloudence.chefu.co.za&utm_medium=web_app&utm_campaign=account_navigation&utm_content=sidebar_profile&utm_term=manage_account"
+                href={accountProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sidebar-user-info"

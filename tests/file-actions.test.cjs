@@ -489,6 +489,8 @@ test('the section hides filed files and calculates totals and selection from the
     '@/components/Sort': 'Sort', '@/components/SelectableFileCard': 'Card', '@/components/ViewToggle': { ViewToggle: 'Toggle' },
     '@/components/FolderBrowser': 'Folders', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: (bytes) => `${bytes} bytes` },
     '@/components/FileSelectionToolbar': 'SelectionToolbar',
+    '@/components/WorkspaceUploadLink': 'UploadLink',
+    '@/hooks/use-file-drag-drop': { useFileDragDrop: () => ({}) },
     '@/components/ui/button': { Button: 'Button' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';

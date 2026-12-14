@@ -63,13 +63,24 @@ const fetchCurrentUserInternal = cache(async (cookieHeader: string) => {
       user.displayName ||
       user.name ||
       (user.email ? user.email.split("@")[0] : "Cloudence User"),
-    avatar: user.photoURL || "/assets/images/avatar-placeholder.svg",
+    avatar: user.photoURL || "/assets/images/avatar.png",
     email: user.email || "",
     uid: user.uid || user.email || "cloudence-user",
   };
 });
 
 export async function getCurrentUser() {
+  if (process.env.NODE_ENV === "development") {
+    return {
+      $id: "dev-user",
+      accountId: "dev-user",
+      fullName: "Development User",
+      avatar: "/assets/images/avatar.png",
+      email: "dev@cloudence.local",
+      uid: "dev-user",
+    };
+  }
+
   try {
     const cookieHeader = await getChefuCookieHeader();
 

@@ -30,6 +30,7 @@ module.exports = function load(relative, mocks = {}) {
     (name) => Object.hasOwn(adapters, name) ? adapters[name]
       : name === '@/lib/map-concurrent' ? load('lib/map-concurrent.ts')
       : name === '@/lib/folder-view' ? load('lib/folder-view.ts')
+      : name === '@/lib/workspace-upload' ? load('lib/workspace-upload.ts')
       : localRequire(name), module, module.exports,
   );
   return module.exports;

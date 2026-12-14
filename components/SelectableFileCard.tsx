@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import type { DragEventHandler, DragEvent } from "react";
 import Card from "./Card";
 import LazyFileActions from "./LazyFileActions";
 
@@ -9,6 +10,10 @@ interface Props {
   folders?: CloudenceFolder[];
   selected?: boolean;
   selectionDisabled?: boolean;
+  hideActions?: boolean;
+  dragDisabled?: boolean;
+  onDragStart?: (event: DragEvent<HTMLElement>, id: string) => void;
+  onDragEnd?: DragEventHandler<HTMLElement>;
   onSelect: (id: string) => void;
 }
 
@@ -17,11 +22,16 @@ function SelectableFileCard({
   folders,
   selected = false,
   selectionDisabled,
+  hideActions = false,
+  dragDisabled,
+  onDragStart,
+  onDragEnd,
   onSelect,
 }: Props) {
   return (
     <Card
       file={file}
+      drag={{ draggable: Boolean(onDragStart) && !dragDisabled && !file.pending, onDragStart: (event) => onDragStart?.(event, file.$id), onDragEnd }}
       selection={
         <input
           type="checkbox"
@@ -32,7 +42,7 @@ function SelectableFileCard({
           className="size-3.5 shrink-0 rounded accent-teal-700"
         />
       }
-      actions={<LazyFileActions file={file} folders={folders} />}
+      actions={hideActions ? undefined : <LazyFileActions file={file} folders={folders} />}
     />
   );
 }

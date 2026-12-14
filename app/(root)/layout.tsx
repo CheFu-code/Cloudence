@@ -9,6 +9,7 @@ import { WorkspacePlanProvider } from "@/components/WorkspacePlanProvider";
 import type { Metadata } from "next";
 import { WorkspaceCacheProvider } from "@/components/WorkspaceCacheProvider";
 import WorkspaceContent from "@/components/WorkspaceContent";
+import WorkspaceFileDrop from "@/components/WorkspaceFileDrop";
 
 export const metadata: Metadata = {
   robots: {
@@ -29,6 +30,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   return (
     <WorkspaceCacheProvider accountId={currentUser.$id}>
     <WorkspacePlanProvider entitlement={entitlement}>
+    <WorkspaceFileDrop />
     <div className="workspace-shell flex h-dvh overflow-hidden">
       <a
         href="#main-content"

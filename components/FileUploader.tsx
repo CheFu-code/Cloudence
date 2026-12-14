@@ -5,18 +5,21 @@ import { cn, getFileType } from "@/lib/utils";
 import Image from "next/image";
 import Thumbnail from "@/components/Thumbnail";
 import { useFileUploader } from "@/hooks/use-file-uploader";
+import { registerWorkspaceUploader } from "@/lib/workspace-upload";
 
 interface Props {
   className?: string;
 }
 const FileUploader = ({ className }: Props) => {
-  const { files, isUploading, getRootProps, getInputProps, handleCancel } =
+  const { files, isUploading, getRootProps, getInputProps, handleCancel, rootRef, uploadFiles } =
     useFileUploader();
+  React.useEffect(() => registerWorkspaceUploader({ element: () => rootRef.current, busy: () => isUploading, upload: uploadFiles }), [rootRef, isUploading, uploadFiles]);
   return (
     <div {...getRootProps()} className="cursor-pointer">
       <input {...getInputProps()} />
       <Button
         type="button"
+        data-workspace-upload-trigger
         disabled={isUploading}
         className={cn("uploader-button", className)}
       >

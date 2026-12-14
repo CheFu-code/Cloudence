@@ -1320,6 +1320,10 @@
 .workspace-shell .modal-cancel-button { height: 40px !important; border-radius: 10px !important; }
 .workspace-folder { transition: border-color 170ms ease, background-color 170ms ease; }
 .workspace-file[aria-busy="true"] { border-color: #99d5ce; background: #fbfefd; }
+.workspace-file[draggable="true"] { cursor: grab; }
+.workspace-file[data-dragging="true"] { opacity: .55; }
+[data-folder-drop-id][data-upload-over="true"], [data-folder-drop-id][data-file-drop-over="true"] { outline: 2px solid #0d9488; outline-offset: 2px; background-color: #ccfbf1; }
+.workspace-upload-drop { animation: workspace-item-in 255ms cubic-bezier(.23, 1, .32, 1); }
 .workspace-folder[aria-busy="true"] { opacity: .65; }
 .workspace-file { display: flex; flex-direction: column; gap: 12px; min-width: 0; width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; content-visibility: auto; contain-intrinsic-block-size: auto 160px; animation: workspace-item-in 255ms cubic-bezier(.23, 1, .32, 1); }
 .workspace-file-controls { display: flex; align-items: center; gap: 8px; }

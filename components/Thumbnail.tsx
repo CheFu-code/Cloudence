@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import ImageHoverPreview from "@/components/ImageHoverPreview";
 import { cn, getFileIcon, getOptimizedThumbnailUrl } from "@/lib/utils";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
     url?: string;
     imageClassName?: string;
     className?: string;
+    previewName?: string;
 }
 
 export const Thumbnail = ({
@@ -16,6 +18,7 @@ export const Thumbnail = ({
     url = "",
     imageClassName,
     className,
+    previewName,
 }: Props) => {
     // Determine if it's a standard image or a PDF that needs a thumbnail
     const isImage = type === "image" && extension !== "svg";
@@ -30,7 +33,7 @@ export const Thumbnail = ({
 
     const altText = extension ? `${extension.toUpperCase()} file preview` : "File preview";
 
-    return (
+    const thumbnail = (
         <figure className={cn("thumbnail flex !min-w-0 shrink-0 items-center justify-center overflow-hidden", className)}>
             <Image
                 src={imageSrc}
@@ -47,6 +50,12 @@ export const Thumbnail = ({
             />
         </figure>
     );
+
+    return isImage && url && previewName ? (
+        <ImageHoverPreview src={url} name={previewName}>
+            {thumbnail}
+        </ImageHoverPreview>
+    ) : thumbnail;
 
 };
 export default Thumbnail;

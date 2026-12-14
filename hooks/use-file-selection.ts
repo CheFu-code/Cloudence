@@ -43,7 +43,7 @@ export function useFileSelection(
     setSelection([]);
   }, [scope]);
   const ids = useMemo(() => new Set(files.map((file) => file.$id)), [files]);
-  const selected = selection.filter((id) => ids.has(id));
+  const selected = useMemo(() => selection.filter((id) => ids.has(id)), [selection, ids]);
   const selectedFiles = files.filter((file) => selected.includes(file.$id));
   const destinations = moveDestinations(folders, selectedFiles);
   const canDelete =
@@ -71,6 +71,7 @@ export function useFileSelection(
           .map((file) => file.$id),
       );
   };
+  const selectOnly = useCallback((id: string) => { if (!busy && ids.has(id)) setSelection([id]); }, [busy, ids]);
   const clear = () => {
     if (!busy) setSelection([]);
   };
@@ -150,10 +151,11 @@ export function useFileSelection(
       setBusy(false);
     }
   };
-  const move = async (destination: string) => {
-    if (busy || !destinations.some((folder) => folder.id === destination))
+  const move = async (destination: string, fileIds = selected) => {
+    const candidates = files.filter((file) => fileIds.includes(file.$id));
+    if (busy || !moveDestinations(folders, candidates).some((folder) => folder.id === destination))
       return;
-    const moving = selectedFiles.filter((file) =>
+    const moving = candidates.filter((file) =>
       canMoveFile(file, destination),
     );
     if (!moving.length) return;
@@ -313,6 +315,7 @@ export function useFileSelection(
     busy,
     toggle,
     selectPage,
+    selectOnly,
     clear,
     move,
     createAndMove,

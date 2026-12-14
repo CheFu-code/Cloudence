@@ -95,7 +95,7 @@ export default function PricingPlans({
                                     </p>
                                 </div>
                                 {current && (
-                                    <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+                                    <span className="whitespace-nowrap rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
                                         Current plan
                                     </span>
                                 )}

@@ -10,6 +10,7 @@ import { getUploadPlan, refreshWorkspace } from "@/lib/actions/file.actions";
 import { activeWorkspaceAccount, beginWorkspaceMutation, invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
 import { getFileType } from "@/lib/utils";
+import type { UploadDestination } from "@/lib/workspace-upload";
 
 interface UploadEntry {
   id: string;
@@ -42,8 +43,8 @@ export function useFileUploader() {
     };
   }, []);
 
-  const onDrop = useCallback(
-    async (acceptedFiles: File[]) => {
+  const uploadFiles = useCallback(
+    async (acceptedFiles: File[], destination?: UploadDestination) => {
       if (busy.current || acceptedFiles.length === 0) return;
       if (acceptedFiles.length > MAX_UPLOAD_FILES) {
         toast({
@@ -55,6 +56,11 @@ export function useFileUploader() {
       }
       busy.current = true;
       setIsUploading(true);
+      // Capture before checking the plan: navigating during that request must
+      // not change the destination of files already dropped or selected.
+      const currentUrl = typeof window !== "undefined" && window.location?.href ? new URL(window.location.href) : undefined;
+      const folderId = destination ? destination.folderId || undefined : currentUrl?.searchParams.get("folder") || undefined;
+      const section = destination?.section || currentUrl?.pathname.split("/")[1];
       let uploadPlan: "free" | "50gb" | "100gb";
       try {
         uploadPlan = await getUploadPlan();
@@ -71,9 +77,6 @@ export function useFileUploader() {
         });
         return;
       }
-      // Capture the destination once so navigation during a batch cannot move later uploads.
-      const folderId = typeof window !== "undefined" && window.location?.href
-        ? new URL(window.location.href).searchParams.get("folder") || undefined : undefined;
       const entries = acceptedFiles.map((file) => ({
         id: crypto.randomUUID(),
         file,
@@ -108,6 +111,12 @@ export function useFileUploader() {
             }
 
             const { type, extension } = getFileType(file.name);
+            const fileSection = ({ document: "documents", image: "images", video: "media", audio: "media", other: "others" } as Record<string, string>)[type];
+            if (folderId && section && fileSection !== section) {
+              results.failed++;
+              firstError ||= `${file.name} does not belong in this ${section} folder. Upload it in its own section.`;
+              return;
+            }
             const preview: CloudenceFile = { $id: `upload-${entry.id}`, name: file.name, type: type as FileType, extension, size: file.size, url: entry.url, folderId,
               isOwner: true, owner: { id: activeWorkspaceAccount() || "", fullName: "You", email: "" }, users: [], $createdAt: new Date().toISOString(), $updatedAt: new Date().toISOString() };
             const transaction = beginWorkspaceMutation(changeWorkspaceFiles([{ file: preview, insert: true }]), [`upload:${entry.id}`]);
@@ -183,8 +192,8 @@ export function useFileUploader() {
     [router, toast],
   );
 
-  const { getRootProps, getInputProps } = useDropzone({
-    onDrop,
+  const { getRootProps, getInputProps, rootRef } = useDropzone({
+    onDrop: (acceptedFiles) => uploadFiles(acceptedFiles),
     maxFiles: MAX_UPLOAD_FILES,
     disabled: isUploading,
     onDropRejected: () =>
@@ -205,5 +214,5 @@ export function useFileUploader() {
       setFiles((previous) => previous.filter((item) => item.id !== entry.id));
   };
 
-  return { files, isUploading, getRootProps, getInputProps, handleCancel };
+  return { files, isUploading, getRootProps, getInputProps, handleCancel, rootRef, uploadFiles };
 }

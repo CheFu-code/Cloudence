@@ -44,5 +44,12 @@ export function useSharedAccess(initialFiles: CloudenceFile[]) {
     () => new Set(files.flatMap((file) => file.users)).size,
     [files],
   );
-  return { files, query, setQuery, filtered, collaborators };
+  return {
+    files,
+    query,
+    setQuery,
+    filtered,
+    collaborators,
+    showLimitNotice: files.length === 100,
+  };
 }
