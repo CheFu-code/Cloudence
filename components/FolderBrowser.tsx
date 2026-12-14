@@ -68,7 +68,7 @@ export default function FolderBrowser({
           {zip.preparing ? <Loader2 className="workspace-spinner" aria-hidden="true" /> : <FileArchive aria-hidden="true" />}
           Download folder as ZIP
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={!bookmarks.data || bookmarks.pending.has(`pinned:${folder.id}`)} onSelect={() => bookmarks.toggle("pinned", folder)}>
+        <DropdownMenuItem data-ui-sound={bookmarks.data?.pinned.includes(folder.id) ? "unstar" : "star"} disabled={!bookmarks.data || bookmarks.pending.has(`pinned:${folder.id}`)} onSelect={() => bookmarks.toggle("pinned", folder)}>
           {bookmarks.data?.pinned.includes(folder.id) ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
           {bookmarks.data?.pinned.includes(folder.id) ? "Unpin folder" : "Pin folder"}
         </DropdownMenuItem>
@@ -190,7 +190,7 @@ export default function FolderBrowser({
               <option value="newest">Newest</option>
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,14rem)]">
             {displayedFolders.map((folder) => (
               <article
                 key={folder.id}

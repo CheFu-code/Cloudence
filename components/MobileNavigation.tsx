@@ -6,6 +6,7 @@ import { WorkspaceNav } from "./WorkspaceNav";
 import FileUploader from "./FileUploader";
 import { LogoutButton } from "./LogoutButton";
 import Search from './Search';
+import { SoundToggle } from "./SoundToggle";
 interface Props {
   fullName: string;
   avatar: string;
@@ -37,6 +38,7 @@ export default function MobileNavigation({ fullName, avatar, email }: Props) {
           </>
         }
       >
+        <div className="flex items-center justify-between px-3 pb-2 text-xs text-slate-500"><span>Sound effects</span><SoundToggle /></div>
         <WorkspaceNav mobile />
         <hr className="my-5 border-light-200/20" />
         <div className="flex flex-col justify-between gap-5 pb-5">

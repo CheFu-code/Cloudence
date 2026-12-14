@@ -46,6 +46,7 @@ export const ViewToggle = ({
                                     type="button"
                                     aria-label={`Switch to ${id} view`}
                                     aria-pressed={isActive}
+                                    data-ui-sound={isActive ? "none" : "select"}
                                     className={cn(
                                         "relative flex w-10 items-center justify-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600",
                                         index !== VIEWS.length - 1 && "border-r border-gray-200",

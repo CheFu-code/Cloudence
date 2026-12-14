@@ -7,6 +7,7 @@ export default function FileStarButton({ file }: { file: CloudenceFile }) {
   const bookmarks = useBookmarks();
   const starred = bookmarks.data?.starred.includes(file.$id) || false;
   return <button type="button" aria-label={`${starred ? 'Unstar' : 'Star'} ${file.name}`} aria-pressed={starred}
+    data-ui-sound={starred ? "unstar" : "star"}
     title={bookmarks.error ? 'Saved items unavailable. Open Starred to retry.' : starred ? 'Remove star' : 'Star file'}
     disabled={!bookmarks.data || file.pending || bookmarks.pending.has(`starred:${file.$id}`)}
     onClick={() => bookmarks.toggle('starred', file)}

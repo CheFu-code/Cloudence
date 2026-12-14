@@ -243,7 +243,7 @@ const ActionDropdown = ({
                         {file.name}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem disabled={!bookmarks.data || file.pending || bookmarks.pending.has(`starred:${file.$id}`)} onSelect={() => bookmarks.toggle("starred", file)}>
+                    <DropdownMenuItem data-ui-sound={starred ? "unstar" : "star"} disabled={!bookmarks.data || file.pending || bookmarks.pending.has(`starred:${file.$id}`)} onSelect={() => bookmarks.toggle("starred", file)}>
                         <Star className={`size-4 ${starred ? "fill-amber-400 text-amber-500" : ""}`} aria-hidden="true" />
                         {starred ? "Remove star" : "Star file"}
                     </DropdownMenuItem>

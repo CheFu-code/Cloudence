@@ -3,6 +3,7 @@ import Image from "next/image";
 import { avatarPlaceholderUrl } from "@/constants";
 import { BrandLogo } from "@/components/landing/BrandLogo";
 import { accountProfileUrl } from "@/lib/account-app";
+import { SidebarTip } from "./SidebarTip";
 
 interface Props {
     fullName: string;
@@ -17,14 +18,15 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
 
             <WorkspaceNav />
 
-            <div className="hidden rounded-xl border border-teal-100 bg-teal-50/70 p-3 lg:block">
+            <SidebarTip title={
                 <p className="text-xs font-medium text-teal-900">
                     A little more headspace.
                 </p>
+            }>
                 <p className="mt-1 text-[11px] leading-5 text-teal-700/80">
                     Your files, right where you need them.
                 </p>
-            </div>
+            </SidebarTip>
 
             <a
                 href={accountProfileUrl}

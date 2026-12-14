@@ -20,6 +20,7 @@ const FileUploader = ({ className }: Props) => {
       <Button
         type="button"
         data-workspace-upload-trigger
+        data-ui-sound="open"
         disabled={isUploading}
         className={cn("uploader-button", className)}
       >

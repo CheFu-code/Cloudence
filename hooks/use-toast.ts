@@ -2,6 +2,7 @@
 
 // Inspired by react-hot-toast library
 import * as React from "react"
+import { playSound } from "@/lib/interaction-sounds"
 
 import type {
   ToastActionElement,
@@ -135,14 +136,22 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
+function soundForToast(props: Partial<ToasterToast>) {
+  if (props.variant === "destructive" || props.className?.includes("error-toast")) playSound("error")
+  else if (props.title && props.duration !== Infinity) playSound("success")
+}
+
 function toast({ ...props }: Toast) {
   const id = genId()
+  soundForToast(props)
 
-  const update = (props: Partial<ToasterToast>) =>
+  const update = (props: Partial<ToasterToast>) => {
+    soundForToast(props)
     dispatch({
       type: "UPDATE_TOAST",
       toast: { ...props, id },
     })
+  }
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
 
   dispatch({
