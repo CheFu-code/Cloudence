@@ -175,14 +175,28 @@ test('permission failures remove cached listings and expired sessions clear the 
   assert.deepEqual(redirects, ['/sign-in']);
 });
 
-test('storage expires old metadata and never persists signed links', (t) => {
+test('storage preserves only authenticated file URLs and never persists signed links', (t) => {
   const { storage } = harness(t);
   const safe = storage.safeMetadata({
-    documents: [{ url: 'https://api.chefu.co.za/cloudence/files/one/content?token=private', signedUrl: 'secret', downloadUrl: 'secret' }],
+    documents: [
+      { url: 'https://api.chefu.co.za/cloudence/files/one/content?token=private', signedUrl: 'secret', downloadUrl: 'secret' },
+      { url: 'https://files.chefu.co.za/cloudence/files/two/content?download=1', token: 'secret', password: 'secret' },
+      { url: 'https://evil.example/cloudence/files/three/content' },
+      { url: 'https://files.chefu.co.za.evil.example/cloudence/files/four/content' },
+      { url: 'https://files.chefu.co.za/not-cloudence/five/content' },
+      { url: 'http://files.chefu.co.za/cloudence/files/six/content' },
+    ],
   });
   assert.equal(safe.documents[0].url, 'https://api.chefu.co.za/cloudence/files/one/content');
   assert.equal(safe.documents[0].signedUrl, undefined);
   assert.equal(safe.documents[0].downloadUrl, undefined);
+  assert.equal(safe.documents[1].url, 'https://files.chefu.co.za/cloudence/files/two/content');
+  assert.equal(safe.documents[1].token, undefined);
+  assert.equal(safe.documents[1].password, undefined);
+  assert.equal(safe.documents[2].url, '');
+  assert.equal(safe.documents[3].url, '');
+  assert.equal(safe.documents[4].url, '');
+  assert.equal(safe.documents[5].url, '');
   storage.writeStored('alice', 'files', safe, Date.now() - storage.MAX_CACHE_AGE - 1);
   assert.equal(storage.readStored('alice', 'files'), null);
   window.sessionStorage.setItem(storage.storageKey('alice', 'files'), '{broken');

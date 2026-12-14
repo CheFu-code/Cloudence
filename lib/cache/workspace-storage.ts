@@ -61,8 +61,18 @@ export function safeMetadata<T>(data: T): T {
       const base = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
       try {
         const url = new URL(value, base);
-        return url.origin === new URL(base).origin && /^\/cloudence\/files\/[^/]+\/content$/.test(url.pathname)
-          ? `${url.origin}${url.pathname}` : "";
+        const allowedOrigins = new Set([
+          new URL(base).origin,
+          "https://files.chefu.co.za",
+        ]);
+        const validPath = /^\/cloudence\/files\/[A-Za-z0-9_-]+\/content$/.test(url.pathname);
+        return url.protocol === "https:" &&
+          !url.username &&
+          !url.password &&
+          allowedOrigins.has(url.origin) &&
+          validPath
+          ? `${url.origin}${url.pathname}`
+          : "";
       } catch { return ""; }
     }
     return value;
