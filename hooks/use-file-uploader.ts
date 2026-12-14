@@ -11,6 +11,7 @@ import { activeWorkspaceAccount, beginWorkspaceMutation, invalidateBrowserWorksp
 import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
 import { getFileType } from "@/lib/utils";
 import type { UploadDestination } from "@/lib/workspace-upload";
+import { indexUploadedFile } from "@/lib/ocr/upload-events";
 
 interface UploadEntry {
   id: string;
@@ -138,6 +139,7 @@ export function useFileUploader() {
               });
               transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]));
               results.uploaded++;
+              if (uploadPlan !== 'free' && uploaded?.$id) indexUploadedFile(uploaded);
 
               setFiles((prevFiles) =>
                 prevFiles.filter((item) => item.id !== entry.id),

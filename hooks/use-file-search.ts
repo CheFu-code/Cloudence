@@ -4,12 +4,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getFiles } from "@/lib/actions/file.actions";
 import { useDebounce } from "use-debounce";
 import { cachedFileSearch, navigateWorkspace } from "@/lib/cache/client-resources";
-export function useFileSearch() {
+export function useFileSearch(enabled = true) {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("query") || "";
   const [query, setQuery] = useState(searchQuery);
   const [results, setResults] = useState<CloudenceFile[]>([]);
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const router = useRouter();
   const path = usePathname();
   const [debouncedQuery] = useDebounce(query, 300);
@@ -17,12 +19,16 @@ export function useFileSearch() {
   useEffect(() => {
     let isCurrent = true;
     const fetchFiles = async () => {
-      if (debouncedQuery.length === 0) {
+      if (!enabled || debouncedQuery.trim().length === 0) {
         setResults([]);
         setOpen(false);
+        setLoading(false);
+        setError(false);
         return;
       }
 
+      setLoading(true);
+      setError(false);
       try {
         const files = await cachedFileSearch({
           types: [],
@@ -36,8 +42,11 @@ export function useFileSearch() {
       } catch {
         if (isCurrent) {
           setResults([]);
-          setOpen(false);
+          setOpen(true);
+          setError(true);
         }
+      } finally {
+        if (isCurrent) setLoading(false);
       }
     };
 
@@ -45,11 +54,11 @@ export function useFileSearch() {
     return () => {
       isCurrent = false;
     };
-  }, [debouncedQuery, path]);
+  }, [debouncedQuery, path, enabled]);
 
   // URL-only filters and sort changes must not refetch the same search results.
   useEffect(() => {
-    if (debouncedQuery.length === 0 && searchParams.has("query")) {
+    if (debouncedQuery.trim().length === 0 && searchParams.has("query")) {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("query");
       params.delete("offset");
@@ -73,5 +82,8 @@ export function useFileSearch() {
     navigateWorkspace(`/${routeType}?query=${encodeURIComponent(query)}`, router.push);
   };
 
-  return { query, setQuery, results, open, handleClickItem };
+  const searching = enabled && query.trim().length > 0 &&
+    (debouncedQuery !== query || loading);
+
+  return { query, setQuery, results, open, loading: searching, error, handleClickItem };
 }

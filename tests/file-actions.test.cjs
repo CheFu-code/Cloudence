@@ -457,6 +457,20 @@ test('changing local file filters or sort does not refetch an unchanged search q
   assert.equal(requests.length, 1);
 });
 
+test('search history trims entries, deduplicates case-insensitively, and stays bounded', () => {
+  const { normalizeSearchHistory, addSearchToHistory } = load('hooks/use-search-history.ts', {
+    react: { useCallback() {}, useEffect() {}, useState() {} },
+    '@/components/WorkspaceCacheProvider': { useWorkspaceAccount: () => 'test-user' },
+  });
+
+  assert.deepEqual(normalizeSearchHistory([' Reports ', 'reports', '', null, 'Invoices']), [
+    'Reports',
+    'Invoices',
+  ]);
+  assert.deepEqual(addSearchToHistory(['one', 'two'], ' ONE '), ['ONE', 'two']);
+  assert.equal(normalizeSearchHistory(Array.from({ length: 12 }, (_, index) => `q${index}`)).length, 10);
+});
+
 test('compact file cards show file size instead of a folder label', () => {
   const jsx = (type, props) => ({ type, props });
   const { default: Card } = load('components/Card.tsx', {

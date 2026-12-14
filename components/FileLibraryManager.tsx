@@ -13,6 +13,7 @@ import {
   type RetainedFile,
 } from "@/lib/actions/library.actions";
 import { uploadFile } from "@/lib/client-api";
+import { indexUploadedFile } from '@/lib/ocr/upload-events';
 import { refreshWorkspace } from "@/lib/actions/file.actions";
 import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 import { convertFileSize } from "@/lib/utils";
@@ -84,7 +85,8 @@ export default function FileLibraryManager({ file, mode }: Props) {
       return;
     }
     await run(async () => {
-      await uploadFile(selected, { versionOf: file.$id });
+      const uploaded = await uploadFile(selected, { versionOf: file.$id });
+      indexUploadedFile(uploaded);
       await refreshWorkspace();
     }, "New version uploaded.");
   };
@@ -182,7 +184,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
                     <>
                       <button type="button" disabled={busy} onClick={() => {
                         if (window.confirm("Restore this version? The current contents will be retained in its place.")) {
-                          run(() => restoreFileVersion(file.$id, version.id).then(() => undefined), "Version restored.");
+                          run(() => restoreFileVersion(file.$id, version.id).then(() => { indexUploadedFile(file); }), "Version restored.");
                         }
                       }} className="rounded border border-teal-700 px-3 py-1.5 text-xs font-semibold text-teal-800 disabled:opacity-50">Restore</button>
                       <button type="button" disabled={busy} onClick={() => downloadVersion(version)} className="rounded border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50">Download</button>
