@@ -42,6 +42,7 @@ export const Thumbnail = ({
                 height={100}
                 sizes="80px"
                 unoptimized={isProtected || url.startsWith('blob:')}
+                crossOrigin={isProtected ? "use-credentials" : undefined}
                 className={cn(
                     shouldGeneratePreview
                         ? "thumbnail-image"

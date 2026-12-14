@@ -54,6 +54,7 @@ export default function ImageHoverPreview({
                 fill
                 sizes="420px"
                 unoptimized
+                crossOrigin="use-credentials"
                 draggable={false}
                 className="object-contain"
                 onError={() => setFailed(true)}
