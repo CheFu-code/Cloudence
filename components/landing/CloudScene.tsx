@@ -99,39 +99,41 @@ export function CloudScene() {
       <SceneStage active={running}>
         <div className={styles.orbit} />
         <div className={styles.folderShadow} />
-        <div className={styles.folderAssembly}>
-          <div className={styles.folderBack} />
-          <div className={styles.folderPaper}>
-            <span />
-            <span />
-            <span />
-            <i />
-          </div>
-          <div className={styles.folderPaperSecond} />
-          <div className={styles.folderFront}>
-            <span className={styles.folderCloud}>
-              <svg viewBox="0 0 100 70" fill="none">
-                <path
-                  d="M28 57H76C89 57 92 36 79 32C80 10 49 4 40 24C19 16 8 47 28 57Z"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M51 30V47M44 40L51 47L58 40"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <div>
-              <span>Good things, kept together.</span>
-              <strong>
-                My little universe <ArrowUpRight size={17} />
-              </strong>
+        <div className={styles.folderFloat}>
+          <div className={styles.folderAssembly}>
+            <div className={styles.folderBack} />
+            <div className={styles.folderPaper}>
+              <span />
+              <span />
+              <span />
+              <i />
             </div>
-            <span className={styles.folderEdge} />
+            <div className={styles.folderPaperSecond} />
+            <div className={styles.folderFront}>
+              <span className={styles.folderCloud}>
+                <svg viewBox="0 0 100 70" fill="none">
+                  <path
+                    d="M28 57H76C89 57 92 36 79 32C80 10 49 4 40 24C19 16 8 47 28 57Z"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  />
+                  <path
+                    d="M51 30V47M44 40L51 47L58 40"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <span>Good things, kept together.</span>
+                <strong>
+                  My little universe <ArrowUpRight size={17} />
+                </strong>
+              </div>
+              <span className={styles.folderEdge} />
+            </div>
           </div>
         </div>
         <div className={`${styles.floatingFile} ${styles.photoFile}`}>

@@ -278,15 +278,25 @@
   top: 375px;
   transform: rotate(-15deg);
 }
-.folderAssembly {
+.folderFloat {
   position: absolute;
   top: 139px;
   left: 95px;
   width: 295px;
   height: 230px;
+  perspective: 1000px;
+  animation: folderFloat 7s ease-in-out infinite;
+}
+.scene[data-paused="false"] .folderFloat {
+  will-change: transform;
+}
+.folderAssembly {
+  position: absolute;
+  inset: 0;
+  width: 295px;
+  height: 230px;
   transform: rotateX(-12deg) rotateY(-22deg) rotateZ(-12deg);
   transform-style: preserve-3d;
-  animation: folderFloat 7s ease-in-out infinite;
 }
 .folderBack {
   position: absolute;
@@ -571,18 +581,16 @@
 .scene[data-paused="true"] * {
   animation-play-state: paused;
 }
-.scene[data-motion="static"] .folderAssembly {
+.scene[data-motion="static"] .folderFloat {
   animation: none;
 }
 @keyframes folderFloat {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) rotateX(-12deg) rotateY(-22deg)
-      rotateZ(-12deg);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -8px, 0) rotateX(-12deg) rotateY(-22deg)
-      rotateZ(-12deg);
+    transform: translate3d(0, -8px, 0);
   }
 }
 .section {
