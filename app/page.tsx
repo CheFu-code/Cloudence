@@ -135,15 +135,17 @@ export default function HomePage() {
             <PersonalizedHero user={currentUser} />
           </Suspense>
 
-          <InteractiveWorkspaceDemo />
-
           <FeatureHighlights />
+
+          <InteractiveWorkspaceDemo />
 
           <StorageBreakdownSection />
 
-          <Suspense fallback={<PricingPlans sectionId="pricing" />}>
-            <PersonalizedPlans user={currentUser} />
-          </Suspense>
+          <div className={styles.pricingSection}>
+            <Suspense fallback={<PricingPlans sectionId="pricing" />}>
+              <PersonalizedPlans user={currentUser} />
+            </Suspense>
+          </div>
 
           <SecurityArchitecture />
 

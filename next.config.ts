@@ -2,6 +2,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep verification builds separate from a running development server.
+  distDir: process.env.CLOUDENCE_BUILD_DIR || ".next",
   compress: true,
   poweredByHeader: false,
   experimental: {

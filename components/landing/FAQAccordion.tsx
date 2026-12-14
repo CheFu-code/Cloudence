@@ -1,12 +1,13 @@
 import { ChevronDown } from "lucide-react";
 import { FAQS } from "@/lib/landing-content";
+import styles from "./landing.module.css";
 
 export function FAQAccordion() {
   return (
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="bg-white py-16 sm:py-24"
+      className={styles.faqSection}
     >
       <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-6 lg:grid-cols-12 lg:gap-20 lg:px-8">
         <div className="lg:col-span-4">
@@ -19,7 +20,6 @@ export function FAQAccordion() {
           <p className="mt-5 max-w-sm text-base leading-7 text-slate-600">
             Accounts, storage, sharing, and what to expect when you get started.
           </p>
-          
         </div>
         <div className="min-w-0 border-t border-slate-200 lg:col-span-8">
           {FAQS.map((faq, index) => (

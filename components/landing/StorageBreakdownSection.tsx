@@ -1,11 +1,12 @@
 import { FILE_SIZE_LIMITS } from "@/lib/landing-content";
+import styles from "./landing.module.css";
 
 export function StorageBreakdownSection() {
   return (
     <section
       id="storage"
       aria-labelledby="storage-heading"
-      className="border-y border-slate-200 bg-slate-50 py-16 sm:py-24"
+      className={styles.storageSection}
     >
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div className="lg:col-span-4">
@@ -13,7 +14,9 @@ export function StorageBreakdownSection() {
             id="storage-heading"
             className="font-poppins text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl"
           >
-            Know what fits.
+            A little space.
+            <br />
+            Or a lot.
           </h2>
           <p className="mt-5 text-base leading-7 text-slate-600">
             Choose the storage plan that fits your files. Your dashboard shows
@@ -24,7 +27,11 @@ export function StorageBreakdownSection() {
             recovery and retained versions continue to use storage until they
             are permanently removed.
           </p>
-          
+          <div className={styles.storageMeter} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
         </div>
         <div className="min-w-0 lg:col-span-8">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
@@ -78,7 +85,6 @@ export function StorageBreakdownSection() {
               ))}
             </tbody>
           </table>
-          
         </div>
       </div>
     </section>

@@ -1,112 +1,97 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { PLAY_STORE_URL } from "@/lib/landing-content";
+import styles from "./landing.module.css";
 
 export function LandingFooter() {
   return (
-    <footer className="bg-slate-950 py-14 text-sm text-slate-300 sm:py-16">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5 lg:gap-10">
-          <div className="col-span-2">
-            <BrandLogo className="text-white" />
-           
+    <footer className={styles.footer}>
+      <div className={styles.footerInner}>
+        <div className={styles.footerGrid}>
+          <div className={styles.footerBrand}>
+            <BrandLogo />
+            <p>
+              A little less scattered.
+              <br />A little more space to be you.
+            </p>
           </div>
           <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">Explore</h2>
-            <ul className="space-y-3">
+            <h2>Explore</h2>
+            <ul>
               <li>
-                <Link href="/#interactive-demo" className="hover:text-white">
-                  Workspace demo
-                </Link>
+                <Link href="/#interactive-demo">Workspace demo</Link>
               </li>
               <li>
-                <Link href="/#features" className="hover:text-white">
-                  Features
-                </Link>
+                <Link href="/#features">Features</Link>
               </li>
               <li>
-                <Link href="/#storage" className="hover:text-white">
-                  Storage and file limits
-                </Link>
+                <Link href="/#storage">Storage and file limits</Link>
               </li>
               <li>
-                <Link href="/#pricing" className="hover:text-white">
-                  Storage plans
-                </Link>
+                <Link href="/#pricing">Storage plans</Link>
               </li>
               <li>
-                <Link href="/#security" className="hover:text-white">
-                  Security
-                </Link>
+                <Link href="/#security">Security</Link>
               </li>
               <li>
-                <Link href="/#faq" className="hover:text-white">
-                  Questions and answers
-                </Link>
+                <Link href="/#faq">Questions and answers</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">
-              Your workspace
-            </h2>
-            <ul className="space-y-3">
+            <h2>Your workspace</h2>
+            <ul>
               <li>
-                <Link href="/sign-in" className="hover:text-white">
-                  Sign in
-                </Link>
+                <Link href="/sign-in">Sign in</Link>
               </li>
               <li>
-                <Link href="/sign-up" className="hover:text-white">
-                  Create an account
-                </Link>
+                <Link href="/sign-up">Create an account</Link>
               </li>
               <li>
-                <Link href="/dashboard" className="hover:text-white">
-                  Dashboard
-                </Link>
+                <Link href="/dashboard">Dashboard</Link>
               </li>
               <li>
                 <a
                   href={PLAY_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white"
                 >
-                  Cloudence for Android
+                  Cloudence for Android{" "}
+                  <ArrowUpRight
+                    size={11}
+                    className="inline"
+                    aria-hidden="true"
+                  />
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             </ul>
           </div>
           <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">Company</h2>
-            <ul className="space-y-3">
+            <h2>Made with care</h2>
+            <ul>
               <li>
-                <a
-                  href="https://www.chefu.co.za?utm_source=cloudence&utm_medium=referral"
-                  className="hover:text-white"
-                >
+                <a href="https://www.chefu.co.za?utm_source=cloudence&utm_medium=referral">
                   Chefu Technologies
                 </a>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-white">
-                  Privacy policy
-                </Link>
+                <Link href="/privacy">Privacy policy</Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-white">
-                  Terms of service
-                </Link>
+                <Link href="/terms">Terms of service</Link>
               </li>
             </ul>
           </div>
         </div>
-        <p className="mt-12 border-t border-slate-800 pt-7 text-xs leading-6 text-slate-400">
-          © {new Date().getFullYear()} CHEFU TECHNOLOGIES (Pty) Ltd. All rights
-          reserved.
-        </p>
+        <div className={styles.footerWordmark} aria-hidden="true">
+          Cloudence.
+        </div>
+        <div className={styles.footerBottom}>
+          <p>© {new Date().getFullYear()} Cloudence. All rights reserved.</p>
+          <span>A calmer corner of the internet. Made in South Africa.</span>
+        </div>
       </div>
     </footer>
   );

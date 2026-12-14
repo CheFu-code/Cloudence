@@ -22,7 +22,7 @@ export function LandingMobileMenu({ children }: { children: ReactNode }) {
         type="button"
         ref={trigger}
         onClick={() => setOpen(!open)}
-        className="absolute right-4 top-2.5 inline-flex size-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 sm:top-[18px]"
+        className="absolute right-4 top-3.5 inline-flex size-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:top-[22px]"
         aria-label={open ? "Close navigation" : "Open navigation"}
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"

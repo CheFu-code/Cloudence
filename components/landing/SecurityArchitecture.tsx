@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import styles from "./landing.module.css";
 
 const protections = [
   {
@@ -22,45 +24,37 @@ const protections = [
       "Review recipients, set access expiry dates, and revoke sharing when you need to. Pro Plus adds password-protected links with expiry dates and download limits.",
   },
 ];
-
 export function SecurityArchitecture() {
   return (
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="bg-slate-900 py-16 text-white sm:py-24"
+      className={styles.security}
     >
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:gap-20 lg:px-8">
-        <div className="lg:col-span-5">
-          <h2
-            id="security-heading"
-            className="max-w-md font-poppins text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
-          >
-            Your files deserve clear boundaries.
+      <div className={styles.securityInner}>
+        <div className={styles.securityIntro}>
+          <h2 id="security-heading">
+            Your space.
+            <br />
+            Your boundaries.
           </h2>
-          <p className="mt-5 max-w-md text-base leading-8 text-slate-300">
-            From the files you add to the people you invite, Cloudence gives you
-            practical controls over your workspace.
+          <p>
+            Some things are meant to stay yours. Practical upload checks and
+            sharing controls help you look after what matters.
           </p>
-          <Link
-            href="/privacy"
-            className="mt-7 inline-flex min-h-11 items-center text-sm font-medium text-teal-200 underline underline-offset-4 hover:text-white"
-          >
-            Read our privacy policy
+          <Link href="/privacy">
+            Read our privacy policy{" "}
+            <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
+          <div className={styles.shieldVisual} aria-hidden="true">
+            <ShieldCheck />
+          </div>
         </div>
-        <div className="lg:col-span-7">
+        <div>
           {protections.map((protection) => (
-            <article
-              key={protection.title}
-              className="border-t border-slate-700 py-6 first:pt-6 last:pb-0"
-            >
-              <h3 className="font-poppins text-lg font-medium text-white">
-                {protection.title}
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-7 text-slate-300">
-                {protection.description}
-              </p>
+            <article key={protection.title}>
+              <h3>{protection.title}</h3>
+              <p>{protection.description}</p>
             </article>
           ))}
         </div>
