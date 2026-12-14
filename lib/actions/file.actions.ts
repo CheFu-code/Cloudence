@@ -5,6 +5,7 @@ import { sessionHeaders } from "@/lib/session-headers";
 import { normalizeFile } from "@/lib/cloudence-file";
 import { normalizeEmails, renameFilename } from "@/lib/file-input";
 import { cachedWorkspaceRead, invalidateWorkspaceCache } from "@/lib/workspace-cache";
+import { mapConcurrent } from "@/lib/map-concurrent";
 
 const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
@@ -175,6 +176,18 @@ export async function deleteFile({ fileId, path }: DeleteFileProps) {
     return { status: "success" };
 }
 
+export async function deleteFiles({ fileIds, path }: { fileIds: string[]; path: string }) {
+    const ids = [...new Set(fileIds)];
+    if (!ids.length || ids.length > 50) return { error: "Select between 1 and 50 files." };
+    const results = await mapConcurrent(ids, async (id) => {
+        const result = await safeRequest(`/cloudence/files/${encodeURIComponent(id)}`, { method: "DELETE" });
+        return "error" in result ? { id, error: String(result.error) } : { id };
+    });
+    const deletedIds = results.filter((item) => !item.error).map((item) => item.id);
+    if (deletedIds.length) revalidatePath(path);
+    return { deletedIds, failed: results.filter((item) => item.error) };
+}
+
 export async function getFileDownloadUrl(fileId: string) {
     return safeRequest<{
         downloadUrl: string;
@@ -182,6 +195,13 @@ export async function getFileDownloadUrl(fileId: string) {
         sha256?: string;
         size: number;
     }>(`/cloudence/files/${fileId}/download?json=true`);
+}
+
+/** Signed links are generated on demand and never enter the workspace cache. */
+export async function getFileDownloadUrls(fileIds: string[]) {
+    const ids = [...new Set(fileIds)];
+    if (!ids.length || ids.length > 50) return { error: "Select between 1 and 50 files." };
+    return { downloads: await mapConcurrent(ids, async (id) => ({ id, ...await getFileDownloadUrl(id) })) };
 }
 
 export async function saveFolder(input: { section: string; name?: string; id?: string; remove?: boolean; refresh?: boolean }) {

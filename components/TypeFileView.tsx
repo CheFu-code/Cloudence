@@ -9,8 +9,8 @@ import { cn, convertFileSize } from "@/lib/utils";
 import FolderBrowser from "@/components/FolderBrowser";
 import { useFileSelection } from "@/hooks/use-file-selection";
 import { MAX_BULK_MOVE } from "@/lib/folder-view";
-import { Button } from "@/components/ui/button";
-import { FolderInput, X } from "lucide-react";
+import FileSelectionToolbar from "@/components/FileSelectionToolbar";
+import { FolderInput } from "lucide-react";
 
 interface TypeFileViewProps {
   type: string;
@@ -47,7 +47,8 @@ export default function TypeFileView({
   );
   const selection = useFileSelection(
     visibleFiles,
-    `${folderId || "root"}:${offset}`,
+    `${type}:${folderId || "root"}:${offset}`,
+    folders,
   );
 
   return (
@@ -70,10 +71,7 @@ export default function TypeFileView({
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {visibleFiles.length} {visibleFiles.length === 1 ? "file" : "files"}
-            <span
-              aria-hidden="true"
-              className="mx-2 hidden sm:inline"
-            >
+            <span aria-hidden="true" className="mx-2 hidden sm:inline">
               ·
             </span>
             <span className="hidden sm:inline">
@@ -120,59 +118,14 @@ export default function TypeFileView({
               disabled={selection.busy}
               className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-white hover:text-teal-700"
             >
-              {selection.selected.length ? "Clear selection" : "Select files"}
+              {selection.selected.length
+                ? "Clear selection"
+                : "Select all files"}
             </button>
           )}
         </div>
         {selection.selected.length > 0 && (
-          <div
-            className="selection-toolbar mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 p-2"
-            role="region"
-            aria-label="Selected files"
-          >
-            <span
-              className="mr-auto pl-2 text-xs font-medium text-teal-900"
-              role="status"
-            >
-              {selection.selected.length} selected
-            </span>
-            <select
-              aria-label="Move selected files to"
-              value={selection.destination}
-              onChange={(event) => selection.setDestination(event.target.value)}
-              disabled={selection.busy}
-              className="h-9 min-w-0 max-w-[180px] rounded-lg border border-teal-200 bg-white px-2 text-xs"
-            >
-              <option value="">Outside folders</option>
-              {folders
-                .filter((folder) => !folder.pending)
-                .map((folder) => (
-                  <option key={folder.id} value={folder.id}>
-                    {folder.name}
-                  </option>
-                ))}
-            </select>
-            <Button
-              size="sm"
-              className="h-9 bg-teal-700 text-white hover:bg-teal-800"
-              disabled={
-                selection.busy || selection.destination === (folderId || "")
-              }
-              onClick={selection.move}
-            >
-              <FolderInput />
-              {selection.busy ? "Moving…" : "Move"}
-            </Button>
-            <button
-              type="button"
-              aria-label="Clear selection"
-              onClick={selection.clear}
-              disabled={selection.busy}
-              className="flex size-9 items-center justify-center rounded-lg text-teal-800 hover:bg-teal-100"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
+          <FileSelectionToolbar selection={selection} />
         )}
         {visibleFiles.length ? (
           <div

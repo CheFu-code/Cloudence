@@ -152,6 +152,51 @@ test('shared recipients can organize files in personal folders and move them bac
   assert.equal(root.updates[0].folderId, null);
 });
 
+test('move destinations exclude the current folder and the action rejects a same-folder move', async () => {
+  const folders = [{ id: 'current', name: 'Current' }, { id: 'other', name: 'Other' }, { id: 'pending', name: 'Saving', pending: true }];
+  const file = files.normalizeFile({ ...example, folderId: 'current' });
+  assert.deepEqual(folderView.moveDestinations(folders, [file]).map(item => item.id), ['', 'other']);
+  assert.deepEqual(folderView.moveDestinations(folders, [{ ...file, folderId: null }]).map(item => item.id), ['current', 'other']);
+  assert.deepEqual(folderView.moveDestinations(folders, []).map(item => item.id), []);
+  const h = actionHarness({ folderId: 'current', folders });
+  h.find(h.render(), node => node.type === 'DropdownMenuItem' && node.key === 'move').props.onClick();
+  const select = h.find(h.render(), node => node.type === 'select');
+  assert.equal(select.props.value, folderView.NO_MOVE_DESTINATION);
+  assert.equal(h.find(select, node => node.type === 'option' && node.props.value === 'current'), undefined);
+  select.props.onChange({ target: { value: 'current' } });
+  const submit = h.find(h.render(), node => node.props?.className === 'modal-submit-button');
+  assert.equal(submit.props.disabled, true);
+  await submit.props.onClick();
+  assert.deepEqual(h.updates, []);
+});
+
+test('bulk delete bounds concurrency, deduplicates IDs, and returns partial failures without losing successes', async t => {
+  let running = 0, peak = 0;
+  const refreshed = [];
+  const requested = [];
+  t.mock.method(global, 'fetch', async (url, init) => {
+    assert.equal(init.method, 'DELETE');
+    running++; peak = Math.max(peak, running); requested.push(url);
+    await new Promise(resolve => setTimeout(resolve, 5));
+    running--;
+    return new Response(JSON.stringify(url.endsWith('/bad') ? { message: 'Permission denied' } : { status: 'success' }), { status: url.endsWith('/bad') ? 403 : 200 });
+  });
+  const actions = load('lib/actions/file.actions.ts', {
+    'next/cache': { revalidatePath: value => refreshed.push(value) },
+    '@/lib/session-headers': { sessionHeaders: async () => ({}) },
+    '@/lib/cloudence-file': files, '@/lib/file-input': input,
+  });
+  const result = await actions.deleteFiles({ fileIds: ['one', 'two', 'bad', 'four', 'five', 'one'], path: '/documents' });
+  assert.equal(peak, 3);
+  assert.equal(requested.length, 5);
+  assert.deepEqual(result.deletedIds, ['one', 'two', 'four', 'five']);
+  assert.deepEqual(result.failed, [{ id: 'bad', error: 'Permission denied' }]);
+  assert.deepEqual(refreshed, ['/documents']);
+  assert.match((await actions.deleteFiles({ fileIds: [], path: '/documents' })).error, /between 1 and 50/);
+  assert.match((await actions.deleteFiles({ fileIds: Array.from({ length: 51 }, (_, i) => `${i}`), path: '/documents' })).error, /between 1 and 50/);
+  assert.equal(requested.length, 5);
+});
+
 test('folder actions send scoped endpoints and refresh only after successful changes', async (t) => {
   const requests = [];
   const refreshed = [];
@@ -209,13 +254,15 @@ test('bulk selection caps at 50 and makes one move request for visible files', a
     '@/hooks/use-toast': { useToast: () => ({ toast: (toast) => toasts.push(toast) }) },
     '@/lib/actions/file.actions': { moveFilesToFolder: async (input) => { requests.push(input); return { moved: input.fileIds.length }; } },
   });
-  const render = (visible = sample) => { cursor = 0; return useFileSelection(visible, 'root'); };
+  const render = (visible = sample) => { cursor = 0; return useFileSelection(visible, 'root', [{ id: 'folder-1', name: 'Work' }]); };
   render().selectPage();
   assert.equal(render().selected.length, 50);
   render().toggle('file-59');
   assert.equal(render().selected.length, 50);
-  render().setDestination('folder-1');
-  await render(sample.slice(0, 3)).move();
+  await render().move('');
+  await render().move('missing-folder');
+  assert.equal(requests.length, 0, 'same-folder and unavailable moves must not send requests');
+  await render(sample.slice(0, 3)).move('folder-1');
   assert.equal(requests.length, 1);
   assert.deepEqual(requests[0].fileIds, ['file-0', 'file-1', 'file-2']);
   assert.equal(requests[0].folderId, 'folder-1');
@@ -382,7 +429,7 @@ test('changing local file filters or sort does not refetch an unchanged search q
   assert.equal(requests.length, 1);
 });
 
-test('compact file cards show folder names and omit redundant unfiled labels', () => {
+test('compact file cards show file size instead of a folder label', () => {
   const jsx = (type, props) => ({ type, props });
   const { default: Card } = load('components/Card.tsx', {
     react: { memo: (component) => component },
@@ -392,7 +439,9 @@ test('compact file cards show folder names and omit redundant unfiled labels', (
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';
   for (const view of ['grid', 'list']) {
-    assert.match(text(Card({ file: files.normalizeFile({ ...example, folderId: 'folder-1' }), view, folders: [{ id: 'folder-1', name: 'Work' }] })), /Work/);
+    const content = text(Card({ file: files.normalizeFile({ ...example, folderId: 'folder-1' }), view, folders: [{ id: 'folder-1', name: 'Work' }] }));
+    assert.doesNotMatch(content, /Work/);
+    assert.match(content, /123 bytes/);
     assert.doesNotMatch(text(Card({ file: files.normalizeFile(example), view, folders: [] })), /Unfiled/);
   }
 });
@@ -411,6 +460,7 @@ test('the section hides filed files and calculates totals and selection from the
     '@/lib/folder-view': folderView,
     '@/components/Sort': 'Sort', '@/components/SelectableFileCard': 'Card', '@/components/ViewToggle': { ViewToggle: 'Toggle' },
     '@/components/FolderBrowser': 'Folders', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: (bytes) => `${bytes} bytes` },
+    '@/components/FileSelectionToolbar': 'SelectionToolbar',
     '@/components/ui/button': { Button: 'Button' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';

@@ -1,6 +1,38 @@
 export const MAX_BULK_MOVE = 50;
+export const NO_MOVE_DESTINATION = "__select_destination__";
 
-export function folderHref(section: string, currentQuery: string, folderId?: string, offset = 0) {
+export function canMoveFile(
+  file: Pick<CloudenceFile, "folderId" | "pending">,
+  destination: string | null,
+) {
+  return (
+    !file.pending &&
+    destination !== NO_MOVE_DESTINATION &&
+    (file.folderId || null) !== (destination || null)
+  );
+}
+
+/** Omit destinations where every selected file already lives, including root. */
+export function moveDestinations(
+  folders: CloudenceFolder[],
+  files: CloudenceFile[],
+) {
+  return [
+    { id: "", name: "Outside folders" },
+    ...folders
+      .filter((folder) => !folder.pending)
+      .map(({ id, name }) => ({ id, name })),
+  ].filter((destination) =>
+    files.some((file) => canMoveFile(file, destination.id)),
+  );
+}
+
+export function folderHref(
+  section: string,
+  currentQuery: string,
+  folderId?: string,
+  offset = 0,
+) {
   const query = new URLSearchParams(currentQuery);
   if (folderId) query.set("folder", folderId);
   else query.delete("folder");
@@ -10,10 +42,22 @@ export function folderHref(section: string, currentQuery: string, folderId?: str
   return `/${section}${query.size ? `?${query}` : ""}`;
 }
 
-export function visibleFolders(folders: CloudenceFolder[], query: string, order: string) {
+export function visibleFolders(
+  folders: CloudenceFolder[],
+  query: string,
+  order: string,
+) {
   const search = query.trim().toLowerCase();
-  const filtered = folders.filter((folder) => folder.name.toLowerCase().includes(search));
-  return filtered.sort((a, b) => order === "newest"
-    ? b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)
-    : (order === "name-desc" ? -1 : 1) * (a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }) || a.id.localeCompare(b.id)));
+  const filtered = folders.filter((folder) =>
+    folder.name.toLowerCase().includes(search),
+  );
+  return filtered.sort((a, b) =>
+    order === "newest"
+      ? b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)
+      : (order === "name-desc" ? -1 : 1) *
+        (a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }) || a.id.localeCompare(b.id)),
+  );
 }

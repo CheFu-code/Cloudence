@@ -32,7 +32,7 @@ function harness(t) {
   return { cache, storage, redirects, createStore };
 }
 
-test('browser cache deduplicates reads and reuses fresh persisted results after remounting', async (t) => {
+test('browser cache deduplicates navigation reads, restores immediately, and revalidates on a full reload', async (t) => {
   const { cache, createStore } = harness(t);
   let calls = 0;
   let resolve;
@@ -48,9 +48,11 @@ test('browser cache deduplicates reads and reuses fresh persisted results after 
   const restored = createStore();
   restored.activateWorkspace('alice');
   restored.hydrateWorkspace('alice', 'documents', (value) => value?.value === 1);
-  await restored.loadWorkspace('alice', 'documents', loader);
-  assert.equal(calls, 1);
   assert.deepEqual(restored.workspaceSnapshot('alice', 'documents').data, { value: 1 });
+  assert.equal(restored.workspaceSnapshot('alice', 'documents').cachedAt, 0);
+  await restored.loadWorkspace('alice', 'documents', async () => { calls++; return { value: 2 }; });
+  assert.equal(calls, 2);
+  assert.equal(restored.workspaceSnapshot('alice', 'documents').data.value, 2);
   assert.equal(restored.workspaceSnapshot('bob', 'documents').data, undefined);
 });
 
@@ -61,7 +63,7 @@ test('stale data stays visible during refresh and network failures; offline read
   await cache.loadWorkspace('alice', 'documents', async () => ({ value: 1 }));
   now += 61_000;
   let reject;
-  const request = cache.loadWorkspace('alice', 'documents', () => new Promise((_resolve, fail) => { reject = fail; }));
+  const request = cache.loadWorkspace('alice', 'documents', () => new Promise((_resolve, fail) => { reject = fail; }), true);
   assert.equal(cache.workspaceSnapshot('alice', 'documents').data.value, 1);
   assert.equal(cache.workspaceSnapshot('alice', 'documents').refreshing, true);
   await Promise.resolve();
@@ -75,6 +77,49 @@ test('stale data stays visible during refresh and network failures; offline read
   navigator.onLine = true;
   await cache.loadWorkspace('alice', 'documents', async () => ({ value: 2 }));
   assert.equal(cache.workspaceSnapshot('alice', 'documents').data.value, 2);
+});
+
+test('navigation keeps confirmed memory data until explicitly invalidated, even after a long session', async t => {
+  const { cache } = harness(t);
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  let reads = 0;
+  const loader = async () => ({ value: ++reads });
+  await cache.loadWorkspace('alice', 'documents', loader);
+  now += 24 * 60 * 60_000;
+  await cache.loadWorkspace('alice', 'documents', loader);
+  assert.equal(reads, 1);
+  cache.invalidateBrowserWorkspace();
+  await cache.loadWorkspace('alice', 'documents', loader);
+  assert.equal(reads, 2);
+});
+
+test('partial bulk deletion restores only failed files across cached copies', async t => {
+  const { cache } = harness(t);
+  const one = file('one'), two = file('two');
+  await cache.loadWorkspace('alice', section(), async () => listing([one, two]));
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([one, two].map(file => ({ file, remove: true }))), ['file:one', 'file:two']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents.length, 0);
+  edit.commit(optimistic.changeWorkspaceFiles([{ file: one, remove: true }]));
+  assert.deepEqual(cache.workspaceSnapshot('alice', section()).data.documents.map(item => item.$id), ['two']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].pending, undefined);
+});
+
+test('renames update cached search matches and leave unrelated listings untouched', async t => {
+  const { cache } = harness(t);
+  const one = file('one');
+  const key = 'search:' + JSON.stringify({ types: ['document'], searchText: 'one', limit: 5 });
+  const unrelated = listing([{ ...file('photo'), type: 'image' }]);
+  await cache.loadWorkspace('alice', key, async () => listing([one]));
+  const patch = optimistic.changeWorkspaceFiles([{ file: one, changes: { name: 'one updated.pdf' } }]);
+  assert.equal(patch(section('images'), unrelated, true), unrelated);
+  const edit = cache.beginWorkspaceMutation(patch, ['file:one']);
+  assert.equal(cache.workspaceSnapshot('alice', key).data.documents[0].name, 'one updated.pdf');
+  edit.commit();
+  const leaving = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: one, changes: { name: 'report.pdf' } }]), ['file:one']);
+  assert.equal(cache.workspaceSnapshot('alice', key).data.documents.length, 0);
+  leaving.rollback();
+  assert.equal(cache.workspaceSnapshot('alice', key).data.documents[0].name, 'one updated.pdf');
 });
 
 test('mutations invalidate persisted results and prevent an earlier response from overwriting fresh data', async (t) => {

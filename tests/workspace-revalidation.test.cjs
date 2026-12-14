@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = require('./helpers/load-typescript.cjs');
 
-test('visible tabs revalidate on timer, focus, and reconnect, while manual refresh forces a read', (t) => {
+test('cached navigation has no polling or focus reads; reconnect checks the cache and explicit refresh forces a read', (t) => {
   const previous = ['window', 'navigator', 'document'].map((name) => [name, Object.getOwnPropertyDescriptor(global, name)]);
   const win = new EventTarget();
   const doc = new EventTarget();
@@ -16,10 +16,7 @@ test('visible tabs revalidate on timer, focus, and reconnect, while manual refre
   }));
   const cleanups = [];
   const reads = [];
-  let tick;
-  let cleared = false;
-  t.mock.method(global, 'setInterval', (callback, interval) => { assert.equal(interval, 60_000); tick = callback; return 42; });
-  t.mock.method(global, 'clearInterval', (id) => { assert.equal(id, 42); cleared = true; });
+  t.mock.method(global, 'setInterval', () => { throw new Error('Workspace queries must not poll'); });
   const hook = load('hooks/use-workspace-query.ts', {
     react: {
       useCallback: (callback) => callback,
@@ -29,7 +26,6 @@ test('visible tabs revalidate on timer, focus, and reconnect, while manual refre
     },
     '@/components/WorkspaceCacheProvider': { useWorkspaceAccount: () => 'alice' },
     '@/lib/cache/browser-workspace': {
-      FRESH_MS: 60_000,
       workspaceSnapshot: () => ({ cachedAt: 123, refreshing: false, data: { value: 1 } }),
       hydrateWorkspace: () => {},
       loadWorkspace: async (account, key, _loader, force) => reads.push({ account, key, force }),
@@ -37,24 +33,21 @@ test('visible tabs revalidate on timer, focus, and reconnect, while manual refre
   });
   const query = hook.useWorkspaceQuery('documents', async () => ({ value: 1 }), () => true);
   const start = reads.length;
-  tick();
   win.dispatchEvent(new Event('focus'));
   doc.dispatchEvent(new Event('visibilitychange'));
-  assert.equal(reads.length, start + 3);
+  assert.equal(reads.length, start);
   doc.visibilityState = 'hidden';
-  tick();
-  assert.equal(reads.length, start + 3, 'hidden tabs must skip periodic reads');
+  assert.equal(reads.length, start);
   navigator.onLine = false;
   win.dispatchEvent(new Event('offline'));
-  assert.equal(reads.length, start + 3);
+  assert.equal(reads.length, start);
   navigator.onLine = true;
   win.dispatchEvent(new Event('online'));
-  assert.equal(reads.length, start + 4);
+  assert.equal(reads.length, start + 1);
   query.refresh();
   assert.equal(reads.at(-1).force, true);
   assert.ok(reads.slice(0, -1).every((read) => read.force === false));
   cleanups.forEach((cleanup) => cleanup?.());
-  assert.equal(cleared, true);
   const end = reads.length;
   win.dispatchEvent(new Event('focus'));
   win.dispatchEvent(new Event('online'));

@@ -27,7 +27,10 @@ module.exports = function load(relative, mocks = {}) {
   const module = { exports: {} };
   const localRequire = createRequire(filename);
   vm.runInThisContext(`(function(require,module,exports){${outputText}\n})`, { filename })(
-    (name) => Object.hasOwn(adapters, name) ? adapters[name] : localRequire(name), module, module.exports,
+    (name) => Object.hasOwn(adapters, name) ? adapters[name]
+      : name === '@/lib/map-concurrent' ? load('lib/map-concurrent.ts')
+      : name === '@/lib/folder-view' ? load('lib/folder-view.ts')
+      : localRequire(name), module, module.exports,
   );
   return module.exports;
 };

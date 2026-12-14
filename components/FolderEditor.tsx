@@ -136,7 +136,7 @@ export default function FolderEditor({
                             }
                             className={
                                 removing
-                                    ? "bg-red text-white hover:bg-red/90"
+                                    ? "bg-rose-600 text-white hover:bg-rose-700"
                                     : "bg-teal-700 text-white hover:bg-teal-800"
                             }
                         >

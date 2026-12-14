@@ -80,7 +80,11 @@ global.fetch = async (input, init = {}) => {
       else request.abort();
     });
     const stats = () => JSON.parse(fs.readFileSync(statsPath, 'utf8'));
-    const ready = () => page.waitForFunction(() => !document.querySelector('[aria-label="Loading workspace"],[aria-busy="true"]') && Object.keys(sessionStorage).some(key => key.startsWith('cloudence.workspace.v1:') && JSON.parse(sessionStorage.getItem(key)).cachedAt > Date.now() - 60000));
+    const ready = () => page.waitForFunction(() => {
+      const params = new URLSearchParams(location.search);
+      const queryKey = JSON.stringify(['section', location.pathname.slice(1), params.get('query') || '', params.get('folder') || 'root', Number(params.get('offset') || 0)]);
+      return !document.querySelector('[aria-label="Loading workspace"],[aria-busy="true"]') && Object.keys(sessionStorage).some(key => key.startsWith('cloudence.workspace.v1:') && decodeURIComponent(key).endsWith(queryKey) && JSON.parse(sessionStorage.getItem(key)).cachedAt > performance.timeOrigin);
+    });
     await page.setCookie({ name: '__session', value: 'mock-session', url: base });
     await page.goto(`${base}/documents`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
@@ -98,7 +102,9 @@ global.fetch = async (input, init = {}) => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
     await ready();
-    assert.equal(stats().reads, firstReads + 1, 'session cache must survive a reload');
+    await page.waitForFunction(()=>!document.querySelector('[aria-label="Loading workspace"]'));
+    await page.waitForFunction(() => Object.keys(sessionStorage).some(key => key.startsWith('cloudence.workspace.v1:') && decodeURIComponent(key).endsWith('["section","documents","","root",0]') && JSON.parse(sessionStorage.getItem(key)).cachedAt > performance.timeOrigin));
+    assert.equal(stats().reads, firstReads + 2, 'reload must revalidate restored metadata once');
 
     await page.setOfflineMode(true);
     await page.click('a[aria-label="Open folder Invoices"]');
@@ -106,13 +112,13 @@ global.fetch = async (input, init = {}) => {
     assert.ok(await page.$('button[aria-label="Folder actions for Invoices"]'), 'saved folders remain available offline');
     await page.click('nav[aria-label="Folder breadcrumb"] a[href^="/documents"]');
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
-    assert.equal(stats().reads, firstReads + 1);
+    assert.equal(stats().reads, firstReads + 2);
     await page.setOfflineMode(false);
     await ready();
 
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await ready();
-    assert.equal(stats().reads, firstReads + 1, 'focus must reuse fresh cached data');
+    assert.equal(stats().reads, firstReads + 2, 'reconnect and focus must reuse the confirmed current listing');
 
     await page.click('button[aria-label="Create new folder"]');
     await page.waitForSelector('#folder-name');

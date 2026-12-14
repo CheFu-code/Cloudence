@@ -22,7 +22,6 @@ function SelectableFileCard({
   return (
     <Card
       file={file}
-      folders={folders}
       selection={
         <input
           type="checkbox"

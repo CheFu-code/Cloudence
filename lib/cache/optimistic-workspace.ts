@@ -26,6 +26,11 @@ const sectionFor = (type: FileType) =>
     other: "others",
   })[type];
 
+function searchInput(key: string): GetFilesProps | null {
+  if (!key.startsWith("search:")) return null;
+  try { return JSON.parse(key.slice(7)); } catch { return null; }
+}
+
 /** Update every cached copy, including search results and previously opened folders. */
 export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
   return (key, data, pending) => {
@@ -33,7 +38,9 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
     const dashboard = isDashboard(data);
     if (!listing && !dashboard) return data;
     const scope = sectionKey(key);
-    let documents = listing ? data.documents : data.recentFiles;
+    const search = searchInput(key);
+    const original = listing ? data.documents : data.recentFiles;
+    let documents = original;
     for (const change of changes) {
       const existing = documents.find((file) => file.$id === change.file.$id);
       const updated = {
@@ -41,12 +48,17 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
         ...change.changes,
         pending: pending || undefined,
       };
-      const matches =
-        scope &&
+      const matches = scope ? (
         scope[1] === sectionFor(updated.type) &&
         (!scope[2] ||
           updated.name.toLowerCase().includes(scope[2].toLowerCase())) &&
-        (scope[3] === "root" || updated.folderId === scope[3]);
+        (scope[3] === "root" || updated.folderId === scope[3]))
+        : search ? (
+          (!search.types?.length || search.types.includes(updated.type)) &&
+          (!search.section || search.section === sectionFor(updated.type)) &&
+          (!search.folderId || search.folderId === updated.folderId) &&
+          (!search.searchText || updated.name.toLowerCase().includes(search.searchText.toLowerCase()))
+        ) : Boolean(existing);
       const shared = key === "shared-access";
       const include =
         !change.remove &&
@@ -54,14 +66,16 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
           ? Boolean(existing) || change.insert
           : shared
             ? updated.isOwner && updated.users.length > 0
-            : matches && (Boolean(existing) || scope?.[4] === 0));
+            : matches && (Boolean(existing) || scope?.[4] === 0 || (search && !search.offset)));
       const index = documents.findIndex((file) => file.$id === updated.$id);
+      if (index < 0 && !include) continue;
       documents = documents.filter((file) => file.$id !== updated.$id);
       if (include) {
         documents = [...documents];
         documents.splice(index < 0 ? 0 : index, 0, updated);
       }
     }
+    if (documents === original) return data;
     documents = documents.slice(0, dashboard ? 10 : 100);
     return listing
       ? {

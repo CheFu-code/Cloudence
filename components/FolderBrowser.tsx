@@ -63,7 +63,7 @@ export default function FolderBrowser({
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => editor.begin(folder, true)}
-          className="text-red focus:text-red"
+          className="text-rose-600 focus:bg-rose-50 focus:text-rose-700"
         >
           <Trash2 aria-hidden="true" />
           Delete
@@ -155,7 +155,7 @@ export default function FolderBrowser({
             </h2>
             <input
               aria-label="Search folders"
-              placeholder="Find a folder"
+              placeholder="Find a folder..."
               value={folderQuery}
               onChange={(event) => setFolderQuery(event.target.value)}
               className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-xs sm:w-28 sm:flex-none"

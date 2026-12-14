@@ -7,7 +7,6 @@ import {
   writeStored,
 } from "./workspace-storage";
 
-export const FRESH_MS = 60_000;
 export type Snapshot<T = unknown> = {
   data?: T;
   cachedAt: number;
@@ -99,7 +98,8 @@ export function hydrateWorkspace<T>(
   if (stored && valid(stored.data))
     put(account, key, {
       data: stored.data,
-      cachedAt: stored.cachedAt,
+      // Restore immediately, then check once in this document (including reload).
+      cachedAt: 0,
       refreshing: false,
     });
   else if (initialData !== undefined && valid(initialData))
@@ -250,8 +250,9 @@ export function loadWorkspace<T>(
     return Promise.resolve();
   const id = storageKey(account, key);
   const current = workspaceSnapshot<T>(account, key);
-  const age = Date.now() - current.cachedAt;
-  if (!force && current.data !== undefined && age >= 0 && age < FRESH_MS)
+  // Navigation reuses confirmed data until a mutation, cross-tab invalidation,
+  // explicit refresh or full page reload asks for new data. No polling.
+  if (!force && !current.error && current.data !== undefined && current.cachedAt > 0)
     return Promise.resolve();
   const running = pending.get(id);
   if (running) {

@@ -26,8 +26,40 @@ import { useFileActions } from "@/hooks/use-file-actions";
 import { localDateTime } from "@/lib/file-input";
 import FileLibraryManager from "@/components/FileLibraryManager";
 import { useWorkspaceFeatures } from "@/components/WorkspacePlanProvider";
+import {
+  Download,
+  FolderInput,
+  History,
+  Info,
+  Link2,
+  MoreHorizontal,
+  Pencil,
+  Share2,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
+import { moveDestinations, NO_MOVE_DESTINATION } from "@/lib/folder-view";
 
-const ActionDropdown = ({ file, folders, initialOpen = false }: { file: CloudenceFile; folders?: CloudenceFolder[]; initialOpen?: boolean }) => {
+const actionIcons: Record<string, LucideIcon> = {
+  rename: Pencil,
+  details: Info,
+  share: Share2,
+  download: Download,
+  delete: Trash2,
+  versions: History,
+  "protected-links": Link2,
+  move: FolderInput,
+};
+
+const ActionDropdown = ({
+  file,
+  folders,
+  initialOpen = false,
+}: {
+  file: CloudenceFile;
+  folders?: CloudenceFolder[];
+  initialOpen?: boolean;
+}) => {
   const features = useWorkspaceFeatures();
   const {
     isModalOpen,
@@ -45,6 +77,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
     emailError,
     expiryError,
     canShare,
+    canMove,
     folderId,
     setFolderId,
     closeAllModals,
@@ -52,9 +85,15 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
     handleRemoveUser,
     handleDownload,
   } = useFileActions(file, initialOpen);
+  const destinations = moveDestinations(folders || [], [file]);
 
   const renderDialogContent = () => {
-    if (!action || (action.value === "versions" && !features.versionHistory) || (action.value === "protected-links" && !features.protectedLinks)) return null;
+    if (
+      !action ||
+      (action.value === "versions" && !features.versionHistory) ||
+      (action.value === "protected-links" && !features.protectedLinks)
+    )
+      return null;
 
     const { value, label } = action;
 
@@ -79,9 +118,21 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
           {value === "move" && (
             <label className="flex flex-col gap-2 text-sm">
               Destination
-              <select className="rounded-md border p-3" value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={isLoading}>
-                <option value="">Section root</option>
-                {folders?.filter((folder) => !folder.pending).map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
+              <select
+                aria-label="Move file to"
+                className="h-10 rounded-lg border px-3"
+                value={folderId}
+                onChange={(event) => setFolderId(event.target.value)}
+                disabled={isLoading}
+              >
+                <option value={NO_MOVE_DESTINATION} disabled>
+                  Choose a destination
+                </option>
+                {destinations.map((folder) => (
+                  <option key={folder.id} value={folder.id}>
+                    {folder.name}
+                  </option>
+                ))}
               </select>
             </label>
           )}
@@ -104,7 +155,8 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
             </p>
           )}
         </DialogHeader>
-        {((value === "versions" && features.versionHistory) || (value === "protected-links" && features.protectedLinks)) && (
+        {((value === "versions" && features.versionHistory) ||
+          (value === "protected-links" && features.protectedLinks)) && (
           <FileLibraryManager
             file={file}
             mode={value === "versions" ? "versions" : "links"}
@@ -123,7 +175,8 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
               disabled={
                 isLoading ||
                 (value === "share" && !canShare) ||
-                (value === "rename" && !name.trim())
+                (value === "rename" && !name.trim()) ||
+                (value === "move" && !canMove)
               }
               onClick={handleAction}
               className={
@@ -132,6 +185,9 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
                   : "modal-submit-button"
               }
             >
+              {value === "delete" && (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
               <p className="capitalize">{value}</p>
               {isLoading && (
                 <Image
@@ -157,13 +213,19 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
         if (!open) closeAllModals();
       }}
     >
-      <DropdownMenu modal={false} open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-        <DropdownMenuTrigger disabled={isLoading || file.pending} className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600" aria-label={`Actions for ${file.name}`}>
-          <Image
-            src="/assets/icons/dots.svg"
-            alt=""
-            width={24}
-            height={24}
+      <DropdownMenu
+        modal={false}
+        open={isDropdownOpen}
+        onOpenChange={setIsDropdownOpen}
+      >
+        <DropdownMenuTrigger
+          disabled={isLoading || file.pending}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+          aria-label={`Actions for ${file.name}`}
+        >
+          <MoreHorizontal
+            className="size-4 text-slate-400"
+            aria-hidden="true"
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
@@ -173,62 +235,72 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
           <DropdownMenuSeparator />
           {[
             ...actionsDropdownItems,
-            ...(features.versionHistory ? [{ value: "versions", label: "Version history", icon: "/assets/icons/info.svg" }] : []),
-            ...(features.protectedLinks ? [{ value: "protected-links", label: "Protected links", icon: "/assets/icons/share.svg" }] : []),
-            ...(folders ? [{ value: "move", label: "Move to folder", icon: "/assets/icons/file-other.svg" }] : []),
+            ...(features.versionHistory
+              ? [
+                  {
+                    value: "versions",
+                    label: "Version history",
+                    icon: "/assets/icons/info.svg",
+                  },
+                ]
+              : []),
+            ...(features.protectedLinks
+              ? [
+                  {
+                    value: "protected-links",
+                    label: "Protected links",
+                    icon: "/assets/icons/share.svg",
+                  },
+                ]
+              : []),
+            ...(folders && destinations.length
+              ? [{ value: "move", label: "Move to folder", icon: "" }]
+              : []),
           ]
             .filter(
               (item) =>
-                file.isOwner || ["details", "download", "move"].includes(item.value),
+                file.isOwner ||
+                ["details", "download", "move"].includes(item.value),
             )
-            .map((actionItem) => (
-              <DropdownMenuItem
-                key={actionItem.value}
-                className="shad-dropdown-item"
-                onClick={() => {
-                  setAction(actionItem);
-                  if (actionItem.value === "rename") setName(file.name);
-                  if (actionItem.value === "move") setFolderId(file.folderId || "");
-                  if (actionItem.value === "share") {
-                    setEmails([]);
-                    setExpiry(localDateTime(file.shareExpiresAt));
+            .map((actionItem) => {
+              const Icon = actionIcons[actionItem.value] || Info;
+              return (
+                <DropdownMenuItem
+                  key={actionItem.value}
+                  className={
+                    actionItem.value === "delete"
+                      ? "text-rose-600 focus:bg-rose-50 focus:text-rose-700"
+                      : "text-slate-700"
                   }
+                  onClick={(event) => {
+                    if (actionItem.value === "download") {
+                      handleDownload(event);
+                      return;
+                    }
+                    setAction(actionItem);
+                    if (actionItem.value === "rename") setName(file.name);
+                    if (actionItem.value === "move")
+                      setFolderId(NO_MOVE_DESTINATION);
+                    if (actionItem.value === "share") {
+                      setEmails([]);
+                      setExpiry(localDateTime(file.shareExpiresAt));
+                    }
 
-                  if (
-                    ["rename", "share", "delete", "details", "move"].includes(
-                      actionItem.value,
-                    ) || ["versions", "protected-links"].includes(actionItem.value)
-                  ) {
-                    setIsModalOpen(true);
-                  }
-                }}
-              >
-                {actionItem.value === "download" ? (
-                  <div
-                    onClick={handleDownload}
-                    className="flex w-full cursor-pointer items-center gap-2"
-                  >
-                    <Image
-                      src={actionItem.icon}
-                      alt={actionItem.label}
-                      width={30}
-                      height={30}
-                    />
-                    {actionItem.label}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Image
-                      src={actionItem.icon}
-                      alt={actionItem.label}
-                      width={30}
-                      height={30}
-                    />
-                    {actionItem.label}
-                  </div>
-                )}
-              </DropdownMenuItem>
-            ))}
+                    if (
+                      ["rename", "share", "delete", "details", "move"].includes(
+                        actionItem.value,
+                      ) ||
+                      ["versions", "protected-links"].includes(actionItem.value)
+                    ) {
+                      setIsModalOpen(true);
+                    }
+                  }}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {actionItem.label}
+                </DropdownMenuItem>
+              );
+            })}
         </DropdownMenuContent>
       </DropdownMenu>
 

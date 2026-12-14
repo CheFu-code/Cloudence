@@ -45,7 +45,10 @@ global.fetch = async (input, init = {}) => {
   } else if (url.pathname.startsWith('/cloudence/files/photo-') && method === 'PATCH') {
     if (body.name.startsWith('fail')) { status = 500; data = { message: 'Rename could not be saved' }; }
     else { const file = files.find(file => file.id === url.pathname.split('/').pop()); Object.assign(file, body); data = file; }
-  } else if (url.pathname.startsWith('/cloudence/files/photo-') && method === 'DELETE') { status = 500; data = { message: 'Delete could not be saved' }; }
+  } else if (url.pathname.startsWith('/cloudence/files/photo-') && method === 'DELETE') {
+    if (url.pathname.endsWith('/photo-2')) { files = files.filter(file => file.id !== 'photo-2'); data = { status: 'success' }; }
+    else { status = 500; data = { message: 'Delete could not be saved' }; }
+  }
   else throw new Error('Unexpected API request ' + method + ' ' + url.pathname);
   if (method !== 'GET') { stats.done++; write(); }
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -148,6 +151,29 @@ global.fetch = async (input, init = {}) => {
     assert.equal(stats().done, 3, 'new folder must appear before saving');
     await page.waitForFunction(() => !document.querySelector('a[aria-label="Open folder Fail folder"]'));
     await settled();
+
+    // A partial batch failure restores only the unsuccessful file.
+    await page.click('input[aria-label="Select Project snapshot 02.jpg"]');
+    await page.click('input[aria-label="Select Project snapshot 03.jpg"]');
+    await page.click('button[aria-label="Selected file actions"]');
+    const deletionStyle = await page.evaluate(() => {
+      const item = Array.from(document.querySelectorAll('[role="menuitem"]')).find(node => node.textContent.trim() === 'Delete selected');
+      return { color: getComputedStyle(item).color, icon: getComputedStyle(item.querySelector('svg')).width };
+    });
+    assert.equal(deletionStyle.color, 'rgb(225, 29, 72)');
+    assert.equal(deletionStyle.icon, '16px');
+    await clickText('Delete selected');
+    await page.waitForSelector('[role="dialog"]');
+    await page.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"] button')).find(node => node.textContent.trim() === 'Delete selected').click());
+    await page.waitForFunction(() => !document.querySelector('[data-file-id="photo-1"]') && !document.querySelector('[data-file-id="photo-2"]'));
+    assert.equal(stats().done, 4, 'bulk deletion must hide files before the API completes');
+    await page.waitForSelector('[data-file-id="photo-1"]');
+    await page.waitForFunction(() => document.body.innerText.includes('1 deleted, 1 failed'));
+    await settled();
+    assert.equal(await page.$('[data-file-id="photo-2"]'), null);
+    assert.equal(await page.$eval('input[aria-label="Select Project snapshot 02.jpg"]', node => node.checked), true);
+    await page.click('button[aria-label="Clear selection"]');
+    await page.waitForFunction(() => document.querySelectorAll('[role="dialog"],[role="menu"]').length === 0 && getComputedStyle(document.body).pointerEvents !== 'none');
 
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.evaluate(() => { window.__cloudencePreview = document.querySelector('[data-file-id="photo-0"] img'); });

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { beginWorkspaceMutation } from "@/lib/cache/browser-workspace";
 import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
+import { canMoveFile, NO_MOVE_DESTINATION } from "@/lib/folder-view";
 import {
   deleteFile,
   getFileDownloadUrl,
@@ -28,7 +29,8 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
   const [isLoading, setIsLoading] = useState(false);
   const [emails, setEmails] = useState<string[]>([]);
   const [expiry, setExpiry] = useState(localDateTime(file.shareExpiresAt));
-  const [folderId, setFolderId] = useState(file.folderId || "");
+  const [folderId, setFolderId] = useState(NO_MOVE_DESTINATION);
+  const canMove = canMoveFile(file, folderId);
   const invalid = invalidEmails(emails);
   const emailError = invalid.length
     ? `Check these email addresses: ${invalid.join(", ")}`
@@ -53,7 +55,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
     setName(file.name);
     setEmails([]);
     setExpiry(localDateTime(file.shareExpiresAt));
-    setFolderId(file.folderId || "");
+    setFolderId(NO_MOVE_DESTINATION);
   };
 
   const handleAction = async () => {
@@ -63,7 +65,8 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
       file.pending ||
       (!file.isOwner && action.value !== "move") ||
       (action.value === "share" && !canShare) ||
-      (action.value === "rename" && !name.trim())
+      (action.value === "rename" && !name.trim()) ||
+      (action.value === "move" && !canMove)
     )
       return;
     const actions = {
@@ -115,9 +118,15 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
     if (!transaction) return;
     setIsLoading(true);
     closeAllModals();
-    if ((action.value === "delete" || action.value === "move") && typeof window !== "undefined") {
+    if (
+      (action.value === "delete" || action.value === "move") &&
+      typeof window !== "undefined"
+    ) {
       window.requestAnimationFrame?.(() => {
-        if (window.location.pathname === path) document.querySelector<HTMLElement>("[data-files-heading]")?.focus({ preventScroll: true });
+        if (window.location.pathname === path)
+          document
+            .querySelector<HTMLElement>("[data-files-heading]")
+            ?.focus({ preventScroll: true });
       });
     }
 
@@ -230,6 +239,8 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
   const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isLoading || file.pending) return;
+    setIsLoading(true);
     setIsDropdownOpen(false);
 
     try {
@@ -254,7 +265,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
           title: "Download started",
           description: `Downloading ${file.name}...`,
         });
-      }
+      } else throw new Error("A download link could not be created. Please try again.");
     } catch (error) {
       toast({
         title: "Download failed",
@@ -264,6 +275,8 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
             : "Could not download file. Please try again.",
         className: "error-toast",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -285,6 +298,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
     expiryError,
     canShare,
     folderId,
+    canMove,
     setFolderId,
     closeAllModals,
     handleAction,

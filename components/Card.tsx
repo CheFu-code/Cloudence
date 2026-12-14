@@ -1,20 +1,15 @@
 import type { ReactNode } from "react";
 import Thumbnail from "@/components/Thumbnail";
-import { convertFileSize, cn } from "@/lib/utils";
+import { convertFileSize } from "@/lib/utils";
 import FormattedDateTime from "@/components/FormattedDateTime";
 
 interface CardProps {
   file: CloudenceFile;
-  folders?: CloudenceFolder[];
   selection?: ReactNode;
   actions?: ReactNode;
 }
 
-export default function Card({ file, folders, selection, actions }: CardProps) {
-  const folderName = folders?.find(
-    (folder) => folder.id === file.folderId,
-  )?.name;
-  const location = folderName || (file.isOwner ? "You" : file.owner.fullName);
+export default function Card({ file, selection, actions }: CardProps) {
   // Layout comes from the parent's data-view. A view switch keeps every preview,
   // selection and menu mounted and does not re-render all the cards.
   return (
@@ -61,15 +56,6 @@ export default function Card({ file, folders, selection, actions }: CardProps) {
           date={file.$createdAt}
           className="workspace-file-date"
         />
-        <span
-          title={location}
-          className={cn(
-            "workspace-file-location",
-            !folderName && file.isOwner && "workspace-file-own",
-          )}
-        >
-          {location}
-        </span>
         <span className="workspace-file-meta-size">
           {file.pending ? "Saving…" : convertFileSize(file.size)}
         </span>
