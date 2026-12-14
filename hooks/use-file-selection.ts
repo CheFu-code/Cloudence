@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import {
   deleteFiles,
+  createFolderAndMoveFiles,
   getFileDownloadUrls,
   moveFilesToFolder,
 } from "@/lib/actions/file.actions";
@@ -14,7 +15,11 @@ import {
   moveDestinations,
 } from "@/lib/folder-view";
 import { beginWorkspaceMutation } from "@/lib/cache/browser-workspace";
-import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
+import {
+  changeWorkspaceFiles,
+  changeWorkspaceFolder,
+} from "@/lib/cache/optimistic-workspace";
+import type { WorkspacePatch } from "@/lib/cache/browser-workspace";
 
 function focusFiles() {
   if (typeof window !== "undefined")
@@ -68,6 +73,82 @@ export function useFileSelection(
   };
   const clear = () => {
     if (!busy) setSelection([]);
+  };
+  const createAndMove = async (name: string) => {
+    const trimmed = name.trim();
+    if (
+      busy ||
+      !selectedFiles.length ||
+      selectedFiles.some((file) => file.pending) ||
+      !trimmed ||
+      trimmed.length > 80
+    )
+      return;
+    const section = path.split("/")[1] as CloudenceFolder["section"];
+    const draft: CloudenceFolder = {
+      id: `pending-${crypto.randomUUID()}`,
+      name: trimmed,
+      section,
+      createdAt: new Date().toISOString(),
+    };
+    const patchFor = (folder: CloudenceFolder): WorkspacePatch => {
+      const folderPatch = changeWorkspaceFolder(section, draft.id, folder);
+      const filePatch = changeWorkspaceFiles(
+        selectedFiles.map((file) => ({
+          file,
+          changes: { folderId: folder.id },
+        })),
+      );
+      return (key, data, pending) =>
+        filePatch(key, folderPatch(key, data, pending), pending);
+    };
+    const transaction = beginWorkspaceMutation(patchFor(draft), [
+      `folders:${section}`,
+      ...selected.map((id) => `file:${id}`),
+    ]);
+    if (!transaction) return;
+    setBusy(true);
+    focusFiles();
+    try {
+      const result = await createFolderAndMoveFiles({
+        section,
+        name: trimmed,
+        fileIds: selected,
+        path,
+      });
+      if ("error" in result) {
+        // Creation can succeed while the move fails. Keep the real empty folder
+        // and restore the files; never delete a folder another tab could use.
+        if (result.folder)
+          transaction.commit(
+            changeWorkspaceFolder(section, draft.id, result.folder),
+          );
+        else transaction.rollback();
+        toast({
+          title: result.folder
+            ? "Folder created, move failed"
+            : "Create and move failed",
+          description: `${result.error} Your files stayed in their previous locations.`,
+          variant: "destructive",
+        });
+        return;
+      }
+      transaction.commit(patchFor(result.folder));
+      setSelection([]);
+      toast({
+        title: `${result.moved} ${result.moved === 1 ? "file" : "files"} moved`,
+        description: `Moved to ${result.folder.name}.`,
+      });
+    } catch (error) {
+      transaction.rollback();
+      toast({
+        title: "Create and move failed",
+        description: `${error instanceof Error ? error.message : "Please try again."} Your files were restored.`,
+        variant: "destructive",
+      });
+    } finally {
+      setBusy(false);
+    }
   };
   const move = async (destination: string) => {
     if (busy || !destinations.some((folder) => folder.id === destination))
@@ -234,6 +315,7 @@ export function useFileSelection(
     selectPage,
     clear,
     move,
+    createAndMove,
     remove,
     download,
     copyNames,

@@ -197,6 +197,34 @@ test('bulk delete bounds concurrency, deduplicates IDs, and returns partial fail
   assert.equal(requested.length, 5);
 });
 
+test('new-folder moves work without existing folders and preserve creation when the move fails', async t => {
+  const folder = { id: 'new-folder', name: 'Project files', section: 'images' };
+  const requests = [], refreshed = [];
+  let failCreate = false, failMove = false;
+  t.mock.method(global, 'fetch', async (url, init) => {
+    requests.push({ url, method: init.method, body: JSON.parse(init.body) });
+    if (url.endsWith('/folders')) return new Response(JSON.stringify(failCreate ? { message: 'Folder already exists' } : { status: 'success', folders: [folder] }), { status: failCreate ? 400 : 200 });
+    return new Response(JSON.stringify(failMove ? { message: 'Move was rejected' } : { status: 'success', moved: 2 }), { status: failMove ? 403 : 200 });
+  });
+  const actions = load('lib/actions/file.actions.ts', {
+    'next/cache': { revalidatePath: value => refreshed.push(value) },
+    '@/lib/session-headers': { sessionHeaders: async () => ({}) },
+    '@/lib/cloudence-file': files, '@/lib/file-input': input,
+  });
+  const args = { section: 'images', name: ' Project files ', fileIds: ['one', 'two', 'one'], path: '/images' };
+  assert.deepEqual(await actions.createFolderAndMoveFiles(args), { folder, moved: 2 });
+  assert.equal(requests.length, 2, 'creation supplies the destination without an extra listing request');
+  assert.deepEqual(requests[1].body, { fileIds: ['one', 'two'], folderId: folder.id });
+  assert.deepEqual(refreshed, ['/images']);
+  failMove = true;
+  assert.deepEqual(await actions.createFolderAndMoveFiles(args), { folder, error: 'Move was rejected' });
+  failCreate = true;
+  const before = requests.length;
+  assert.deepEqual(await actions.createFolderAndMoveFiles(args), { error: 'Folder already exists' });
+  assert.equal(requests.length, before + 1, 'failed creation must never send a move');
+  assert.deepEqual(folderView.moveDestinations([], [{ ...example, folderId: null }]), []);
+});
+
 test('folder actions send scoped endpoints and refresh only after successful changes', async (t) => {
   const requests = [];
   const refreshed = [];

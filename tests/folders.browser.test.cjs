@@ -113,8 +113,8 @@ async function main() {
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
     await page.click('input[aria-label="Select notes.pdf"]');
     await page.click('button[aria-label="Selected file actions"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder'));
-    const moveItem = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder'));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
+    const moveItem = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
     await moveItem.hover();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Invoices'));
     assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Outside folders')), false);
@@ -126,9 +126,10 @@ async function main() {
     assert.equal(await page.$eval('[data-file-id] .workspace-file-meta-size',node=>node.textContent), '123 Bytes');
     await page.evaluate(()=>document.querySelectorAll('button[aria-label="Dismiss notification"]').forEach(button=>button.click()));
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
+    await page.waitForSelector('input[aria-label="Select report.pdf"]:not(:disabled)');
     await page.click('input[aria-label="Select report.pdf"]');
     await page.click('button[aria-label="Selected file actions"]');
-    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder').focus());
+    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0).focus());
     await page.keyboard.press('ArrowRight');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Outside folders'));
     assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Invoices')),false);
@@ -145,8 +146,11 @@ async function main() {
       await page.screenshot({path:path.join(temp,'failure.png'),fullPage:true});
       throw error;
     }
-    await page.$eval('input[placeholder="e.g. Invoices"]',e=>{e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));});
-    await page.click('input[placeholder="e.g. Invoices"]',{clickCount:3});
+    await page.focus('input[placeholder="e.g. Invoices"]');
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyA');
+    await page.keyboard.up('Control');
+    await page.keyboard.press('Backspace');
     await page.type('input[placeholder="e.g. Invoices"]','Work');
     await clickText('Save changes');
     await page.waitForSelector('button[aria-label="Folder actions for Work"]');
@@ -165,11 +169,11 @@ async function main() {
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
     await page.tap('input[aria-label="Select report.pdf"]');
     await page.tap('button[aria-label="Selected file actions"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder'));
-    const touchMove = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder'));
-    const touchBounds = await touchMove.boundingBox();
-    await page.touchscreen.tap(touchBounds.x+touchBounds.width/2,touchBounds.y+touchBounds.height/2);
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Archive'));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
+    await clickText('Move to folder');
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="dialog"] button')).some(item=>item.textContent.trim()==='Archive'));
+    const pickerBounds = await page.$eval('[role="dialog"]', node => { const rect = node.getBoundingClientRect(); return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}; });
+    assert.ok(pickerBounds.left >= 0 && pickerBounds.right <= 375 && pickerBounds.top >= 0 && pickerBounds.bottom <= 812, 'mobile folder picker must stay inside the viewport');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     const pictures = process.env.TEST_SCREENSHOTS_DIR || path.join(os.tmpdir(),'cloudence-ui-review');
     fs.mkdirSync(pictures,{recursive:true});

@@ -234,6 +234,28 @@ export async function moveFilesToFolder({ fileIds, folderId, path }: { fileIds: 
     return result;
 }
 
+export async function createFolderAndMoveFiles({ section, name, fileIds, path }: { section: string; name: string; fileIds: string[]; path: string }): Promise<{ folder: CloudenceFolder; moved: number } | { error: string; folder?: CloudenceFolder }> {
+    const trimmed = name.trim();
+    const ids = [...new Set(fileIds)];
+    if (!ids.length || ids.length > 50) return { error: "Select between 1 and 50 files." };
+    if (!trimmed || trimmed.length > 80) return { error: "Choose a folder name between 1 and 80 characters." };
+    const created = await saveFolder({ section, name: trimmed, refresh: false });
+    if ("error" in created) return created;
+    let folder: CloudenceFolder | undefined;
+    try {
+        // Current API returns folders with creation; only legacy responses need a read.
+        const folders = created.folders || (await getFiles({ types: [], section, limit: 1 }, true)).folders;
+        folder = folders.find((item) => item.section === section && item.name === trimmed);
+        if (!folder) return { error: "The folder was created but its destination could not be resolved. Refresh and try moving again." };
+        const moved = await moveFilesToFolder({ fileIds: ids, folderId: folder.id, path });
+        if ("error" in moved) { revalidatePath(path); return { error: moved.error, folder }; }
+        return { folder, moved: moved.moved };
+    } catch (error) {
+        revalidatePath(path);
+        return { error: error instanceof Error ? error.message : "Please refresh and try again.", folder };
+    }
+}
+
 export async function cleanupFolderPlacements(path: string) {
     const result = await safeRequest<{ status: string; cleaned: number; checked: number; remaining: number }>("/cloudence/files/folders/cleanup", { method: "POST" });
     if ("error" in result) return result;

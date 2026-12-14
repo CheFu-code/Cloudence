@@ -99,7 +99,7 @@ export default function TypeFileView({
       />
 
       <section className="w-full" aria-label="Files">
-        <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+        <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
           <h2
             tabIndex={-1}
             data-files-heading
@@ -107,26 +107,19 @@ export default function TypeFileView({
           >
             {folderId ? "Folder files" : "All files"}
           </h2>
-          {visibleFiles.length > 0 && (
+          {selection.selected.length > 0 ? (
+            <FileSelectionToolbar selection={selection} />
+          ) : visibleFiles.length > 0 ? (
             <button
               type="button"
-              onClick={
-                selection.selected.length
-                  ? selection.clear
-                  : selection.selectPage
-              }
+              onClick={selection.selectPage}
               disabled={selection.busy}
               className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-white hover:text-teal-700"
             >
-              {selection.selected.length
-                ? "Clear selection"
-                : "Select all files"}
+              Select all files
             </button>
-          )}
+          ) : null}
         </div>
-        {selection.selected.length > 0 && (
-          <FileSelectionToolbar selection={selection} />
-        )}
         {visibleFiles.length ? (
           <div
             data-view={currentView}
