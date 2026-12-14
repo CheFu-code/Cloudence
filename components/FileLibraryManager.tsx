@@ -17,11 +17,13 @@ import { refreshWorkspace } from "@/lib/actions/file.actions";
 import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
 import { convertFileSize } from "@/lib/utils";
 import { useWorkspaceFeatures } from "./WorkspacePlanProvider";
+import { useToast } from "@/hooks/use-toast";
 
 type Props = { file: CloudenceFile; mode: "versions" | "links" };
 
 export default function FileLibraryManager({ file, mode }: Props) {
   const features = useWorkspaceFeatures();
+  const { toast } = useToast();
   const [versions, setVersions] = useState<RetainedFile[]>([]);
   const [links, setLinks] = useState<ProtectedLink[]>([]);
   const [canRestore, setCanRestore] = useState(false);
@@ -53,18 +55,22 @@ export default function FileLibraryManager({ file, mode }: Props) {
     load().then(() => undefined);
   }, [load]);
 
-  const run = async (operation: () => Promise<void>, successMessage: string) => {
+  const run = async (operation: () => Promise<void>, successMessage: string, optimistic?: () => () => void) => {
     if (busy) return;
     setBusy(true);
     setError("");
     setMessage("");
+    const rollback = optimistic?.();
     try {
       await operation();
       invalidateBrowserWorkspace();
       setMessage(successMessage);
+      toast({ title: successMessage });
       await load();
     } catch (requestError) {
+      rollback?.();
       setError(requestError instanceof Error ? requestError.message : "The request could not be completed.");
+      toast({ title: "Could not complete action", description: requestError instanceof Error ? requestError.message : "Please try again.", variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -123,8 +129,10 @@ export default function FileLibraryManager({ file, mode }: Props) {
     try {
       await navigator.clipboard.writeText(createdUrl);
       setMessage("Link copied. Send the password separately.");
+      toast({ title: "Link copied", description: "Send the password separately." });
     } catch {
       setError("Could not copy the link. Select and copy it manually.");
+      toast({ title: "Could not copy link", description: "Select and copy it manually.", variant: "destructive" });
     }
   };
 
@@ -182,7 +190,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
                   )}
                   <button type="button" disabled={busy} onClick={() => {
                     if (window.confirm("Permanently remove this version? This cannot be undone.")) {
-                      run(() => removeFileVersion(file.$id, version.id).then(() => undefined), "Version removed.");
+                      run(() => removeFileVersion(file.$id, version.id).then(() => undefined), "Version removed.", () => { const previous = versions; setVersions((items) => items.filter((item) => item.id !== version.id)); return () => setVersions(previous); });
                     }
                   }} className="rounded border border-error/30 px-3 py-1.5 text-xs font-semibold text-error disabled:opacity-50">Delete</button>
                 </div>
@@ -242,8 +250,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
               {!link.revoked && (
                 <button type="button" disabled={busy} onClick={() => {
                   if (window.confirm("Revoke this protected link? Anyone using it will immediately lose access.")) {
-                    run(() => revokeProtectedLink(file.$id, link.id).then(() => undefined), "Protected link revoked.");
-                    setCreatedUrl("");
+                    run(() => revokeProtectedLink(file.$id, link.id).then(() => undefined), "Protected link revoked.", () => { const previous = links; const previousUrl = createdUrl; setCreatedUrl(""); setLinks((items) => items.map((item) => item.id === link.id ? { ...item, revoked: true } : item)); return () => { setLinks(previous); setCreatedUrl(previousUrl); }; });
                   }
                 }} className="rounded border border-error/30 px-3 py-1.5 text-xs font-semibold text-error disabled:opacity-50">Revoke</button>
               )}

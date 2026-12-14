@@ -203,7 +203,7 @@ test('bulk selection caps at 50 and makes one move request for visible files', a
       const position = cursor++;
       if (!(position in slots)) slots[position] = value;
       return [slots[position], (next) => { slots[position] = typeof next === 'function' ? next(slots[position]) : next; }];
-    }, useEffect: () => {} },
+    }, useEffect: () => {}, useMemo: (fn) => fn(), useCallback: (fn) => fn },
     'next/navigation': { usePathname: () => '/documents' },
     '@/lib/folder-view': folderView,
     '@/hooks/use-toast': { useToast: () => ({ toast: (toast) => toasts.push(toast) }) },
@@ -382,17 +382,18 @@ test('changing local file filters or sort does not refetch an unchanged search q
   assert.equal(requests.length, 1);
 });
 
-test('folder placement labels appear in grid and list views, including Unfiled', () => {
+test('compact file cards show folder names and omit redundant unfiled labels', () => {
   const jsx = (type, props) => ({ type, props });
   const { default: Card } = load('components/Card.tsx', {
+    react: { memo: (component) => component },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '@/components/Thumbnail': 'Thumbnail', '@/components/FormattedDateTime': 'Date',
     '@/components/LazyFileActions': 'Actions', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: () => '123 bytes' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';
   for (const view of ['grid', 'list']) {
-    assert.match(text(Card({ file: files.normalizeFile({ ...example, folderId: 'folder-1' }), view, folders: [{ id: 'folder-1', name: 'Work' }] })), /Folder: Work/);
-    assert.match(text(Card({ file: files.normalizeFile(example), view, folders: [] })), /Unfiled/);
+    assert.match(text(Card({ file: files.normalizeFile({ ...example, folderId: 'folder-1' }), view, folders: [{ id: 'folder-1', name: 'Work' }] })), /Work/);
+    assert.doesNotMatch(text(Card({ file: files.normalizeFile(example), view, folders: [] })), /Unfiled/);
   }
 });
 
@@ -404,12 +405,13 @@ test('the section hides filed files and calculates totals and selection from the
     { ...files.normalizeFile(example), $id: 'filed', folderId: 'folder-1', size: 456 },
   ];
   const { default: View } = load('components/TypeFileView.tsx', {
-    react: {}, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    react: { useMemo: (fn) => fn() }, 'react/jsx-runtime': { jsx, jsxs: jsx },
     '@/hooks/use-file-view': { useFileView: () => ({ sortedFiles: sample, currentSort: 'name-asc', currentView: 'grid' }) },
     '@/hooks/use-file-selection': { useFileSelection: (items) => { selectionFiles = items; return { selected: [], busy: false }; } },
     '@/lib/folder-view': folderView,
-    '@/components/Sort': 'Sort', '@/components/Card': 'Card', '@/components/ViewToggle': { ViewToggle: 'Toggle' },
+    '@/components/Sort': 'Sort', '@/components/SelectableFileCard': 'Card', '@/components/ViewToggle': { ViewToggle: 'Toggle' },
     '@/components/FolderBrowser': 'Folders', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: (bytes) => `${bytes} bytes` },
+    '@/components/ui/button': { Button: 'Button' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';
   const root = View({ type: 'documents', files: sample, totalSize: 579 });

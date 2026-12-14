@@ -31,7 +31,7 @@ export const ViewToggle = ({
         <TooltipProvider>
             <div
                 className={cn(
-                    "inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm",
+                    "inline-flex h-10 shrink-0 items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white sm:h-9",
                     className
                 )}
             >

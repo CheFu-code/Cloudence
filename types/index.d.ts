@@ -67,6 +67,7 @@ declare interface ThumbnailProps {
 }
 
 declare interface CloudenceFile {
+  pending?: boolean;
   folderId?: string | null;
   isOwner: boolean;
   $id: string;
@@ -89,6 +90,7 @@ declare interface ShareInputProps {
 }
 
 declare interface CloudenceFolder {
+  pending?: boolean;
   id: string;
   name: string;
   section: "documents" | "images" | "media" | "others";

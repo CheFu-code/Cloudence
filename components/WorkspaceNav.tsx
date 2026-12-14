@@ -14,7 +14,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
       className={mobile ? "mobile-nav" : "sidebar-nav"}
       aria-label="Workspace"
     >
-      <ul className={mobile ? "mobile-nav-list" : "flex flex-1 flex-col gap-6"}>
+      <ul className={mobile ? "mobile-nav-list" : "flex flex-1 flex-col gap-1.5"}>
         {navItems.map(({ url, name, icon }) => (
           <li key={url}>
             <Link

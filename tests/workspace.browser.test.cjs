@@ -80,7 +80,7 @@ global.fetch = async (input, init = {}) => {
       else request.abort();
     });
     const stats = () => JSON.parse(fs.readFileSync(statsPath, 'utf8'));
-    const ready = () => page.waitForFunction(() => Array.from(document.querySelectorAll('button')).some((button) => button.textContent === 'Refresh' && !button.disabled));
+    const ready = () => page.waitForFunction(() => !document.querySelector('[aria-label="Loading workspace"],[aria-busy="true"]') && Object.keys(sessionStorage).some(key => key.startsWith('cloudence.workspace.v1:') && JSON.parse(sessionStorage.getItem(key)).cachedAt > Date.now() - 60000));
     await page.setCookie({ name: '__session', value: 'mock-session', url: base });
     await page.goto(`${base}/documents`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
@@ -103,25 +103,26 @@ global.fetch = async (input, init = {}) => {
     await page.setOfflineMode(true);
     await page.click('a[aria-label="Open folder Invoices"]');
     await page.waitForSelector('button[aria-label="Folder actions for Invoices"]');
-    await page.waitForFunction(() => document.body.innerText.includes("You're offline. Showing saved files."));
+    assert.ok(await page.$('button[aria-label="Folder actions for Invoices"]'), 'saved folders remain available offline');
     await page.click('nav[aria-label="Folder breadcrumb"] a[href^="/documents"]');
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
     assert.equal(stats().reads, firstReads + 1);
     await page.setOfflineMode(false);
     await ready();
 
-    await page.evaluate(() => Array.from(document.querySelectorAll('button')).find((button) => button.textContent === 'Refresh').click());
-    await page.waitForFunction(() => !document.body.innerText.includes('Updating…'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await ready();
-    assert.equal(stats().reads, firstReads + 2, 'manual refresh must bypass fresh data');
+    assert.equal(stats().reads, firstReads + 1, 'focus must reuse fresh cached data');
 
-    await page.evaluate(() => Array.from(document.querySelectorAll('button')).find((button) => button.textContent.trim() === 'Create new folder').click());
+    await page.click('button[aria-label="Create new folder"]');
     await page.waitForSelector('#folder-name');
     await page.type('#folder-name', 'Archive');
     await page.evaluate(() => Array.from(document.querySelectorAll('button')).find((button) => button.textContent === 'Create folder').click());
     await page.waitForSelector('a[aria-label="Open folder Archive"]');
+    await ready();
+    await page.waitForSelector('a[aria-label="Open folder Archive"]:not([aria-disabled="true"])');
     assert.equal(stats().writes, 1);
-    assert.ok(stats().reads > firstReads + 2, 'mutations must refresh the listing');
+    assert.ok(stats().reads > firstReads + 1, 'mutations must refresh the listing');
 
     const beforeStale = stats().reads;
     await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('cloudence.workspace.v1:')).forEach((key) => {

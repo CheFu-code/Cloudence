@@ -12,18 +12,14 @@ interface Props {
 const Sidebar = ({ fullName, avatar, email }: Props) => {
     return (
         <aside className="sidebar">
-            <BrandLogo className="text-light-100" />
+            <BrandLogo href="/dashboard" className="text-light-100" />
 
             <WorkspaceNav />
 
-            <Image
-                src="/assets/images/files-2.png"
-                alt="logo"
-                width={506}
-                height={418}
-                className="mx-auto w-3/4"
-                priority
-            />
+            <div className="hidden rounded-xl border border-teal-100 bg-teal-50/70 p-3 lg:block">
+                <p className="text-xs font-medium text-teal-900">A little more headspace.</p>
+                <p className="mt-1 text-[11px] leading-5 text-teal-700/80">Your files, right where you need them.</p>
+            </div>
 
             <a
                 href="https://myaccount.chefu.co.za"
@@ -38,8 +34,8 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
                     height={44}
                     className="sidebar-user-avatar"
                 />
-                <div className="hidden lg:block min-w-0">
-                    <p className="subtitle-2 capitalize truncate">{fullName}</p>
+                <div className="hidden min-w-0 lg:block">
+                    <p className="subtitle-2 truncate capitalize">{fullName}</p>
                     <p className="caption truncate">{email}</p>
                 </div>
             </a>

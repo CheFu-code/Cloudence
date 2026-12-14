@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
+import { beginWorkspaceMutation } from "@/lib/cache/browser-workspace";
+import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
 import {
   deleteFile,
   getFileDownloadUrl,
@@ -14,6 +15,9 @@ import {
   invalidEmails,
   localDateTime,
   normalizeEmails,
+  renameFilename,
+  addRecipients,
+  removeRecipient,
 } from "@/lib/file-input";
 
 export function useFileActions(file: CloudenceFile, initialOpen = false) {
@@ -56,12 +60,12 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
     if (
       !action ||
       isLoading ||
+      file.pending ||
       (!file.isOwner && action.value !== "move") ||
-      (action.value === "share" && !canShare)
+      (action.value === "share" && !canShare) ||
+      (action.value === "rename" && !name.trim())
     )
       return;
-    setIsLoading(true);
-
     const actions = {
       rename: () =>
         renameFile({ fileId: file.$id, name, extension: file.extension, path }),
@@ -80,36 +84,87 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
                 : "",
         }),
       delete: () => deleteFile({ fileId: file.$id, path }),
-      move: () => moveFileToFolder({ fileId: file.$id, folderId: folderId || null, path }),
+      move: () =>
+        moveFileToFolder({
+          fileId: file.$id,
+          folderId: folderId || null,
+          path,
+        }),
     };
+
+    if (!(action.value in actions)) return;
+    const changes =
+      action.value === "rename"
+        ? { name: renameFilename(name, file.extension) }
+        : action.value === "move"
+          ? { folderId: folderId || null }
+          : action.value === "share"
+            ? {
+                users: addRecipients(file.users, emails),
+                shareExpiresAt: expiry
+                  ? new Date(expiry).toISOString()
+                  : undefined,
+              }
+            : undefined;
+    const transaction = beginWorkspaceMutation(
+      changeWorkspaceFiles([
+        { file, changes, remove: action.value === "delete" },
+      ]),
+      [`file:${file.$id}`],
+    );
+    if (!transaction) return;
+    setIsLoading(true);
+    closeAllModals();
+    if ((action.value === "delete" || action.value === "move") && typeof window !== "undefined") {
+      window.requestAnimationFrame?.(() => {
+        if (window.location.pathname === path) document.querySelector<HTMLElement>("[data-files-heading]")?.focus({ preventScroll: true });
+      });
+    }
 
     try {
       const result = await actions[action.value as keyof typeof actions]();
-
-      // Server actions return { error } instead of throwing so the message
-      // survives Next.js production serialisation.
-      if (result && "error" in result && result.error) {
-        toast({
-          title: `${action.label} failed`,
-          description: String(result.error),
-          className: "error-toast",
-        });
-        return;
-      }
-
+      if (!result || ("error" in result && result.error))
+        throw new Error(
+          result && "error" in result
+            ? String(result.error)
+            : "The change could not be saved.",
+        );
       if (result) {
-        invalidateBrowserWorkspace();
+        const saved = "$id" in result ? (result as CloudenceFile) : undefined;
+        transaction.commit(
+          saved
+            ? changeWorkspaceFiles([
+                {
+                  file,
+                  changes:
+                    action.value === "rename"
+                      ? { name: saved.name }
+                      : {
+                          users: saved.users,
+                          shareExpiresAt: saved.shareExpiresAt,
+                        },
+                },
+              ])
+            : undefined,
+        );
         toast({
-          title: `${action.label} complete`,
-          description: `${file.name} was updated successfully.`,
+          title: {
+            rename: "File renamed",
+            share: "Sharing updated",
+            delete: "File deleted",
+            move: "File moved",
+          }[action.value as keyof typeof actions],
+          description:
+            action.value === "delete"
+              ? `${file.name} was removed.`
+              : "Your change is saved.",
         });
-        closeAllModals();
       }
     } catch (error) {
+      transaction.rollback();
       toast({
         title: `${action.label} failed`,
-        description:
-          error instanceof Error ? error.message : "Please try again.",
+        description: `${error instanceof Error ? error.message : "Please try again."} The previous state was restored.`,
         className: "error-toast",
       });
     } finally {
@@ -118,7 +173,14 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
   };
 
   const handleRemoveUser = async (email: string) => {
-    if (isLoading || !file.isOwner) return;
+    if (isLoading || file.pending || !file.isOwner) return;
+    const transaction = beginWorkspaceMutation(
+      changeWorkspaceFiles([
+        { file, changes: { users: removeRecipient(file.users, email) } },
+      ]),
+      [`file:${file.$id}`],
+    );
+    if (!transaction) return;
     setIsLoading(true);
 
     try {
@@ -129,21 +191,31 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
       });
 
       if (result && "error" in result && result.error) {
-        toast({
-          title: "Share update failed",
-          description: String(result.error),
-          className: "error-toast",
-        });
-        return;
+        throw new Error(String(result.error));
       }
 
-      invalidateBrowserWorkspace();
+      const saved =
+        result && "$id" in result ? (result as CloudenceFile) : undefined;
+      transaction.commit(
+        saved
+          ? changeWorkspaceFiles([
+              {
+                file,
+                changes: {
+                  users: saved.users,
+                  shareExpiresAt: saved.shareExpiresAt,
+                },
+              },
+            ])
+          : undefined,
+      );
       toast({
         title: "Share settings updated",
         description: `${email} was removed.`,
       });
       closeAllModals();
     } catch (error) {
+      transaction.rollback();
       toast({
         title: "Share update failed",
         description:

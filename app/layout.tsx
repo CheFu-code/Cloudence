@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { AppMotionProvider } from "@/components/AppMotionProvider";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -111,8 +112,10 @@ export default function RootLayout({
         />
       </head>
       <body className={`${poppins.variable} font-poppins antialiased`}>
-        {children}
-        <Toaster />
+        <AppMotionProvider>
+          {children}
+          <Toaster />
+        </AppMotionProvider>
         <Analytics />
         <SpeedInsights />
       </body>

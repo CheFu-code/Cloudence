@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { MoreHorizontal, CloudUpload } from "lucide-react";
 
 const FileActions = dynamic(() => import("./ActionDropdown"), {
   ssr: false,
@@ -15,13 +16,14 @@ const FileActions = dynamic(() => import("./ActionDropdown"), {
 
 export default function LazyFileActions({ file, folders }: { file: CloudenceFile; folders?: CloudenceFolder[] }) {
   const [activated, setActivated] = useState(false);
+  if (file.pending && !activated) return <span role="status" aria-label={`Saving ${file.name}`} className="flex size-8 shrink-0 items-center justify-center text-teal-600"><CloudUpload className="size-4" /></span>;
   if (activated) return <FileActions file={file} folders={folders} initialOpen />;
   return (
     <button
       type="button" aria-label={`Actions for ${file.name}`} aria-haspopup="menu" aria-expanded={false}
-      className="size-[34px]" onClick={() => setActivated(true)}
+      className="flex size-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600" onClick={() => setActivated(true)}
     >
-      <Image src="/assets/icons/dots.svg" alt="" width={34} height={34} />
+      <MoreHorizontal className="size-4" aria-hidden="true" />
     </button>
   );
 }

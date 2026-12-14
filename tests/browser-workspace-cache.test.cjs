@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = require('./helpers/load-typescript.cjs');
+const resources = load('lib/cache/workspace-resources.ts');
+const optimistic = load('lib/cache/optimistic-workspace.ts', { './workspace-resources': resources });
+const section = (folder = 'root', search = '') => JSON.stringify(['section', 'documents', search, folder, 0]);
+const file = (id, name = `${id}.pdf`, folderId = null) => ({ $id: id, name, folderId, size: 100, type: 'document', extension: 'pdf',
+  url: `https://api.chefu.co.za/cloudence/files/${id}/content`, users: [], owner: { id: 'alice', fullName: 'Alice', email: 'alice@example.com' },
+  isOwner: true, $createdAt: '2026-01-01T00:00:00Z', $updatedAt: '2026-01-01T00:00:00Z' });
+const listing = (documents, folders = []) => ({ total: documents.length, documents, folders });
 
 function harness(t) {
   const previous = ['window', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(global, name)]);
@@ -135,4 +142,91 @@ test('storage expires old metadata and never persists signed links', (t) => {
   assert.equal(storage.readStored('alice', 'files'), null);
   window.sessionStorage.setItem(storage.storageKey('alice', 'files'), '{broken');
   assert.equal(storage.readStored('alice', 'files'), null);
+});
+
+test('optimistic rename is immediate across cached views and rollback preserves another committed change', async (t) => {
+  const { cache, storage } = harness(t);
+  const one = file('one'); const two = file('two');
+  await cache.loadWorkspace('alice', section(), async () => listing([one, two]));
+  const first = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: one, changes: { name: 'renamed.pdf' } }]), ['file:one']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents.find((item) => item.$id === 'one').name, 'renamed.pdf');
+  assert.equal(cache.workspaceSnapshot('alice', section()).saving, 1);
+  assert.equal(storage.readStored('alice', section()), null, 'pending edits must not be persisted');
+  assert.equal(cache.beginWorkspaceMutation(() => { throw new Error('must not apply'); }, ['file:one']), null, 'the same entity cannot race itself');
+  const second = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: two, changes: { name: 'saved.pdf' } }]), ['file:two']);
+  second.commit();
+  first.rollback();
+  const state = cache.workspaceSnapshot('alice', section());
+  assert.equal(state.data.documents.find((item) => item.$id === 'one').name, 'one.pdf');
+  assert.equal(state.data.documents.find((item) => item.$id === 'two').name, 'saved.pdf');
+  assert.equal(state.saving, 0);
+  assert.ok(state.data.documents.every((item) => !item.pending));
+});
+
+test('in-flight reads cannot undo an edit; reads during a save keep its overlay and cannot overwrite settlement', async (t) => {
+  const { cache } = harness(t);
+  const one = file('one');
+  await cache.loadWorkspace('alice', section(), async () => listing([one]));
+  let resolveOld;
+  const oldRead = cache.loadWorkspace('alice', section(), () => new Promise((resolve) => { resolveOld = resolve; }), true);
+  await Promise.resolve();
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: one, changes: { name: 'fast.pdf' } }]), ['file:one']);
+  resolveOld(listing([one]));
+  await oldRead;
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].name, 'fast.pdf');
+  await cache.loadWorkspace('alice', section(), async () => listing([one]), true);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].name, 'fast.pdf');
+  let resolveLate;
+  const late = cache.loadWorkspace('alice', section(), () => new Promise((resolve) => { resolveLate = resolve; }), true);
+  await Promise.resolve();
+  edit.commit();
+  resolveLate(listing([one]));
+  await late;
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].name, 'fast.pdf');
+});
+
+test('moves update cached folders, search membership and recent files; failures restore all views', async (t) => {
+  const { cache } = harness(t);
+  const one = file('one');
+  await cache.loadWorkspace('alice', section(), async () => listing([one]));
+  await cache.loadWorkspace('alice', section('work'), async () => listing([]));
+  await cache.loadWorkspace('alice', section('root', 'one'), async () => listing([one]));
+  const move = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: one, changes: { folderId: 'work', name: 'report.pdf' } }]), ['file:one']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].folderId, 'work');
+  assert.equal(cache.workspaceSnapshot('alice', section('work')).data.documents[0].$id, 'one');
+  assert.equal(cache.workspaceSnapshot('alice', section('root', 'one')).data.documents.length, 0);
+  move.rollback();
+  assert.equal(cache.workspaceSnapshot('alice', section('work')).data.documents.length, 0);
+  assert.equal(cache.workspaceSnapshot('alice', section('root', 'one')).data.documents[0].name, 'one.pdf');
+});
+
+test('temporary folders reconcile to server IDs and deleting a folder returns files without losing rollback data', async (t) => {
+  const { cache } = harness(t);
+  const folder = { id: 'work', name: 'Work', section: 'documents', createdAt: '2026-01-01T00:00:00Z' };
+  await cache.loadWorkspace('alice', section(), async () => listing([file('one', 'one.pdf', 'work')], [folder]));
+  const draft = { ...folder, id: 'pending-new', name: 'New' };
+  const create = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFolder('documents', draft.id, draft), ['folders:documents']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.folders[1].pending, true);
+  create.commit(optimistic.changeWorkspaceFolder('documents', draft.id, { ...draft, id: 'real-id' }));
+  assert.deepEqual(cache.workspaceSnapshot('alice', section()).data.folders.map((item) => item.id), ['work', 'real-id']);
+  const remove = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFolder('documents', folder.id), ['folders:documents']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].folderId, null);
+  remove.rollback();
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].folderId, 'work');
+  assert.ok(cache.workspaceSnapshot('alice', section()).data.folders.some((item) => item.id === 'work'));
+});
+
+test('pending uploads reconcile without duplicates and an account switch discards outstanding transactions', async (t) => {
+  const { cache, storage } = harness(t);
+  const draft = file('upload-one'); const saved = file('server-one');
+  await cache.loadWorkspace('alice', section(), async () => listing([]));
+  const upload = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: draft, insert: true }]), ['upload:one']);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].pending, true);
+  upload.commit(optimistic.changeWorkspaceFiles([{ file: draft, remove: true }, { file: saved, insert: true }]));
+  assert.deepEqual(cache.workspaceSnapshot('alice', section()).data.documents.map((item) => item.$id), ['server-one']);
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: saved, remove: true }]), ['file:server-one']);
+  cache.activateWorkspace('bob');
+  edit.rollback(); upload.commit();
+  assert.equal(cache.workspaceSnapshot('alice', section()).data, undefined);
+  assert.equal(storage.readStored('alice', section()), null);
 });

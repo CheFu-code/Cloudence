@@ -10,6 +10,7 @@ import {
 } from "@/lib/actions/library.actions";
 import { convertFileSize } from "@/lib/utils";
 import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
+import { useToast } from "@/hooks/use-toast";
 
 export default function TrashList({
   initialFiles,
@@ -23,6 +24,7 @@ export default function TrashList({
   const [cursor, setCursor] = useState(initialCursor);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { toast } = useToast();
 
   const loadMore = async () => {
     if (!cursor || busy) return;
@@ -34,6 +36,7 @@ export default function TrashList({
       setCursor(result.nextCursor);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Deleted files could not be loaded.");
+      toast({ title: "Could not load deleted files", description: requestError instanceof Error ? requestError.message : "Please try again.", variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -46,13 +49,17 @@ export default function TrashList({
     }
     setBusy(true);
     setError("");
+    const position = files.findIndex((item) => item.id === file.id);
+    setFiles((current) => current.filter((item) => item.id !== file.id));
     try {
       if (action === "restore") await restoreTrash(file.id);
       else await purgeTrash(file.id);
       invalidateBrowserWorkspace();
-      setFiles((current) => current.filter((item) => item.id !== file.id));
+      toast({ title: action === "restore" ? "File restored" : "File permanently deleted", description: file.name });
     } catch (requestError) {
+      setFiles((current) => { const restored = current.filter((item) => item.id !== file.id); restored.splice(Math.max(0, position), 0, file); return restored; });
       setError(requestError instanceof Error ? requestError.message : "The file could not be updated.");
+      toast({ title: action === "restore" ? "Restore failed" : "Delete failed", description: "The file was returned to the list. Please try again.", variant: "destructive" });
     } finally {
       setBusy(false);
     }

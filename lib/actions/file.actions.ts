@@ -186,7 +186,7 @@ export async function getFileDownloadUrl(fileId: string) {
 
 export async function saveFolder(input: { section: string; name?: string; id?: string; remove?: boolean; refresh?: boolean }) {
     if (!["documents", "images", "media", "others"].includes(input.section)) return { error: "Choose a valid section." };
-    const result = await safeRequest<{ status: string }>(`/cloudence/files/folders${input.id ? `/${encodeURIComponent(input.id)}` : ""}`, {
+    const result = await safeRequest<{ status: string; folders?: CloudenceFolder[] }>(`/cloudence/files/folders${input.id ? `/${encodeURIComponent(input.id)}` : ""}`, {
         method: input.remove ? "DELETE" : input.id ? "PATCH" : "POST",
         ...(!input.remove ? { body: JSON.stringify({ section: input.section, name: input.name }) } : {}),
     });

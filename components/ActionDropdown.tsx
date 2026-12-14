@@ -39,7 +39,6 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
     name,
     setName,
     isLoading,
-    emails,
     setEmails,
     expiry,
     setExpiry,
@@ -71,6 +70,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
           {value === "rename" && (
             <Input
               type="text"
+              aria-label="File name"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -81,7 +81,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
               Destination
               <select className="rounded-md border p-3" value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={isLoading}>
                 <option value="">Section root</option>
-                {folders?.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
+                {folders?.filter((folder) => !folder.pending).map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
               </select>
             </label>
           )}
@@ -139,7 +139,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
                   alt="loader"
                   width={24}
                   height={24}
-                  className="animate-spin"
+                  className="workspace-spinner"
                 />
               )}
             </Button>
@@ -158,12 +158,12 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
       }}
     >
       <DropdownMenu modal={false} open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-        <DropdownMenuTrigger disabled={isLoading} className="shad-no-focus" aria-label={`Actions for ${file.name}`}>
+        <DropdownMenuTrigger disabled={isLoading || file.pending} className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600" aria-label={`Actions for ${file.name}`}>
           <Image
             src="/assets/icons/dots.svg"
             alt=""
-            width={34}
-            height={34}
+            width={24}
+            height={24}
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
@@ -187,6 +187,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
                 className="shad-dropdown-item"
                 onClick={() => {
                   setAction(actionItem);
+                  if (actionItem.value === "rename") setName(file.name);
                   if (actionItem.value === "move") setFolderId(file.folderId || "");
                   if (actionItem.value === "share") {
                     setEmails([]);
@@ -205,7 +206,7 @@ const ActionDropdown = ({ file, folders, initialOpen = false }: { file: Cloudenc
                 {actionItem.value === "download" ? (
                   <div
                     onClick={handleDownload}
-                    className="flex items-center gap-2 cursor-pointer w-full"
+                    className="flex w-full cursor-pointer items-center gap-2"
                   >
                     <Image
                       src={actionItem.icon}

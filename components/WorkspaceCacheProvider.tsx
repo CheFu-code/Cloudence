@@ -11,7 +11,7 @@ export function WorkspaceCacheProvider({ accountId, children }: { accountId: str
   const navigate = (event: MouseEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = (event.target as Element).closest("a");
-    if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
+    if (!anchor || anchor.getAttribute("aria-disabled") === "true" || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
     const url = new URL(anchor.href);
     if (url.origin !== window.location.origin || !/^\/(dashboard|documents|images|media|others)$/.test(url.pathname)) return;
     if (url.hash) return;

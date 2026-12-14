@@ -29,17 +29,17 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   return (
     <WorkspaceCacheProvider accountId={currentUser.$id}>
     <WorkspacePlanProvider entitlement={entitlement}>
-    <div className="flex h-screen">
+    <div className="workspace-shell flex h-dvh overflow-hidden">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-teal-700 focus:rounded-md focus:shadow-md"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-teal-700 focus:shadow-md"
       >
         Skip to main content
       </a>
 
       <Sidebar {...currentUser} />
 
-      <section className="flex h-full flex-1 flex-col">
+      <section className="flex h-full min-w-0 flex-1 flex-col">
         <MobileNavigation {...currentUser} />
         <Header />
         <main id="main-content" className="main-content" role="main">

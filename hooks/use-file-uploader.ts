@@ -7,7 +7,9 @@ import { uploadFile, UploadError } from "@/lib/client-api";
 import { MAX_UPLOAD_FILES, runUploadQueue } from "@/lib/upload-queue";
 import { validateUploadFile } from "@/lib/upload-validation";
 import { getUploadPlan, refreshWorkspace } from "@/lib/actions/file.actions";
-import { invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
+import { activeWorkspaceAccount, beginWorkspaceMutation, invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
+import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
+import { getFileType } from "@/lib/utils";
 
 interface UploadEntry {
   id: string;
@@ -105,13 +107,17 @@ export function useFileUploader() {
               return;
             }
 
+            const { type, extension } = getFileType(file.name);
+            const preview: CloudenceFile = { $id: `upload-${entry.id}`, name: file.name, type: type as FileType, extension, size: file.size, url: entry.url, folderId,
+              isOwner: true, owner: { id: activeWorkspaceAccount() || "", fullName: "You", email: "" }, users: [], $createdAt: new Date().toISOString(), $updatedAt: new Date().toISOString() };
+            const transaction = beginWorkspaceMutation(changeWorkspaceFiles([{ file: preview, insert: true }]), [`upload:${entry.id}`]);
             try {
               setFiles((previous) =>
                 previous.map((item) =>
                   item.id === entry.id ? { ...item, queued: false } : item,
                 ),
               );
-              await uploadFile(file, {
+              const uploaded = await uploadFile(file, {
                 folderId,
                 signal: entry.controller.signal,
                 onProgress: (progress) =>
@@ -121,12 +127,14 @@ export function useFileUploader() {
                     ),
                   ),
               });
+              transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]));
               results.uploaded++;
 
               setFiles((prevFiles) =>
                 prevFiles.filter((item) => item.id !== entry.id),
               );
             } catch (error) {
+              transaction?.rollback();
               if (error instanceof Error && error.name === "AbortError") {
                 results.canceled++;
                 return;

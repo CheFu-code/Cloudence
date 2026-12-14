@@ -1,6 +1,7 @@
 "use client"
 
 import { useToast } from "@/hooks/use-toast"
+import { CheckCircle2, CircleAlert } from "lucide-react"
 import {
   Toast,
   ToastClose,
@@ -14,11 +15,12 @@ export function Toaster() {
   const { toasts } = useToast()
 
   return (
-    <ToastProvider>
+    <ToastProvider duration={4500}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
-            <div className="grid gap-1">
+            {props.variant === "destructive" || props.className?.includes("error-toast") ? <CircleAlert className="size-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="size-4 shrink-0 text-teal-600" aria-hidden="true" />}
+            <div className="grid min-w-0 flex-1 gap-1">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
                 <ToastDescription>{description}</ToastDescription>

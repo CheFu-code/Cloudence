@@ -7,6 +7,7 @@
     "test:seo": "node --test tests/seo.test.cjs",
     "test:folders:browser": "node --test tests/folders.browser.test.cjs",
     "test:cache:browser": "node --test tests/workspace.browser.test.cjs",
+    "test:interactions:browser": "node --test tests/workspace-interactions.browser.test.cjs",
     "perf:benchmark": "node scripts/performance/benchmark.mjs",
     "dev": "next dev --turbopack",
     "build": "next build",

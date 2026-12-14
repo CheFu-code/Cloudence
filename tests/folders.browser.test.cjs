@@ -73,6 +73,7 @@ async function main() {
     await page.type('input[placeholder="e.g. Invoices"]','Invoices');
     await clickText('Create folder');
     await page.waitForSelector('a[aria-label="Open folder Invoices"]');
+    await page.waitForFunction(()=>!document.querySelector('button[aria-label="Create new folder"]')?.disabled);
     assert.ok(await page.$('button[aria-label="Create new folder"]'));
     assert.ok(await page.$('article a[aria-label="Open folder Invoices"]'));
     await clickText('New folder');
@@ -80,6 +81,7 @@ async function main() {
     await page.type('input[placeholder="e.g. Invoices"]','Archive');
     await clickText('Create folder');
     await page.waitForSelector('a[aria-label="Open folder Archive"]');
+    await page.waitForFunction(()=>!document.querySelector('button[aria-label="Create new folder"]')?.disabled);
     await page.type('input[aria-label="Search folders"]','Invoice');
     await page.waitForFunction(()=>!document.querySelector('a[href*="folder=folder-2"]'));
     await page.click('input[aria-label="Search folders"]',{clickCount:3});
@@ -107,11 +109,11 @@ async function main() {
     await page.click('nav[aria-label="Folder breadcrumb"] a[href^="/documents"]');
     await page.waitForFunction(()=>!document.querySelector('input[aria-label="Select report.pdf"]') && document.querySelector('input[aria-label="Select notes.pdf"]'));
     await page.click('input[aria-label="Select notes.pdf"]');
-    await page.select('select[aria-label="Bulk move destination"]','folder-1');
-    await clickText('Move selected');
+    await page.select('select[aria-label="Move selected files to"]','folder-1');
+    await clickText('Move');
     await page.waitForFunction(()=>!document.querySelector('input[aria-label="Select notes.pdf"]'));
     await page.click('a[aria-label="Open folder Invoices"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('p')).filter(p=>p.textContent==='Folder: Invoices').length===2);
+    await page.waitForFunction(()=>document.querySelectorAll('[data-file-id] span[title="Invoices"]').length===2);
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('folder')==='folder-1' && document.body.innerText.includes('report.pdf'));
     assert.equal(await page.evaluate(()=>new URL(location.href).searchParams.get('sort')), 'name-asc');
     await page.click('button[aria-label="Folder actions for Invoices"]');
@@ -133,6 +135,7 @@ async function main() {
     await page.waitForFunction(()=>location.pathname==='/documents' && !new URL(location.href).searchParams.has('folder') && document.body.innerText.includes('report.pdf'));
     assert.equal(await page.$('button[aria-label="Folder actions for Work"]'),null);
     await page.waitForFunction(()=>getComputedStyle(document.body).pointerEvents!=='none');
+    await page.click('button[aria-label="Folder tools"]');
     await clickText('Clean up folders');
     await page.waitForFunction(()=>document.body.innerText.includes('Folder cleanup complete'));
     console.log('Browser flow passed: folder search/sort, single and bulk moves, Unfiled, focus restoration, rename, delete, and cleanup.');

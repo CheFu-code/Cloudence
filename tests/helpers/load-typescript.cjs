@@ -7,7 +7,8 @@ const ts = require('typescript');
 module.exports = function load(relative, mocks = {}) {
   const adapters = {
     '@/lib/cache/client-resources': { cachedFileSearch: (input, fallback) => fallback(input), navigateWorkspace: (href, fallback) => fallback(href) },
-    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace() {}, clearBrowserWorkspace() {} },
+    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace() {}, clearBrowserWorkspace() {}, activeWorkspaceAccount: () => 'test-user', beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }) },
+    '@/lib/cache/optimistic-workspace': { changeWorkspaceFiles: () => () => {}, changeWorkspaceFolder: () => () => {} },
     '@/lib/workspace-cache': {
       cachedWorkspaceRead: (_url, _headers, loader) => loader(),
       invalidateWorkspaceCache: async () => {},

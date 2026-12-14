@@ -1,24 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import LazyFileActions from "@/components/LazyFileActions";
 import { Input } from "@/components/ui/input";
+import { useSharedAccess } from "@/hooks/use-shared-access";
 
 export default function SharedAccessList({
-  files,
+  files: initialFiles,
 }: {
   files: CloudenceFile[];
 }) {
-  const [query, setQuery] = useState("");
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return files.filter((file) =>
-      `${file.name}.${file.extension} ${file.users.join(" ")}`
-        .toLowerCase()
-        .includes(needle),
-    );
-  }, [files, query]);
-  const collaborators = new Set(files.flatMap((file) => file.users)).size;
+  const { files, query, setQuery, filtered, collaborators } =
+    useSharedAccess(initialFiles);
 
   return (
     <section className="w-full">
@@ -48,7 +40,7 @@ export default function SharedAccessList({
             >
               <div className="min-w-0">
                 <p className="truncate font-semibold text-slate-900">
-                  {file.name}.{file.extension}
+                  {file.name}
                 </p>
                 <p className="mt-1 truncate text-sm text-slate-600">
                   {file.users.join(", ")}
@@ -64,7 +56,9 @@ export default function SharedAccessList({
         </ul>
       ) : (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          {query ? "No shared files match your search." : "No shared files yet."}
+          {query
+            ? "No shared files match your search."
+            : "No shared files yet."}
         </p>
       )}
       {files.length === 100 && (

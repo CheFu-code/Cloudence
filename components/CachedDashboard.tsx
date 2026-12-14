@@ -1,17 +1,15 @@
 "use client";
 
-import { useWorkspaceQuery } from "@/hooks/use-workspace-query";
-import { readWorkspaceDashboard } from "@/lib/actions/workspace.actions";
-import { isDashboard, unwrapWorkspace } from "@/lib/cache/workspace-resources";
-import { useCallback } from "react";
+import { useCachedDashboard } from "@/hooks/use-cached-dashboard";
 import DashboardView from "./DashboardView";
-import { useWorkspaceAccount } from "./WorkspaceCacheProvider";
+import { WorkspaceSkeleton } from "./WorkspaceSkeleton";
 
 export default function CachedDashboard() {
-  const account = useWorkspaceAccount();
-  const loader = useCallback(async () => unwrapWorkspace(await readWorkspaceDashboard(account)), [account]);
-  const query = useWorkspaceQuery("dashboard", loader, isDashboard);
-  return <div className="w-full">
-    {query.data && <DashboardView {...query.data} />}
-  </div>;
+  const query = useCachedDashboard();
+  return (
+    <div className="w-full">
+      {!query.data && !query.error && <WorkspaceSkeleton />}
+      {query.data && <DashboardView {...query.data} />}
+    </div>
+  );
 }

@@ -7,7 +7,7 @@ import {
   subscribeWorkspace, workspaceSnapshot,
 } from "@/lib/cache/browser-workspace";
 
-export function useWorkspaceQuery<T>(key: string, loader: () => Promise<T>, valid: (value: unknown) => value is T) {
+export function useWorkspaceQuery<T>(key: string, loader: () => Promise<T>, valid: (value: unknown) => value is T, initialData?: T) {
   const account = useWorkspaceAccount();
   const getSnapshot = useCallback(() => workspaceSnapshot<T>(account, key), [account, key]);
   const snapshot = useSyncExternalStore(subscribeWorkspace, getSnapshot, emptyWorkspaceSnapshot);
@@ -16,9 +16,9 @@ export function useWorkspaceQuery<T>(key: string, loader: () => Promise<T>, vali
 
   useEffect(() => {
     if (!account) return;
-    hydrateWorkspace(account, key, valid);
+    hydrateWorkspace(account, key, valid, initialData);
     refresh(false).catch(() => undefined);
-  }, [account, key, refresh, valid, snapshot.cachedAt, snapshot.revision]);
+  }, [account, key, refresh, valid, initialData, snapshot.cachedAt, snapshot.revision]);
 
   useEffect(() => {
     const revalidate = () => {
