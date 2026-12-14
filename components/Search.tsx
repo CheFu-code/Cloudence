@@ -1,12 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import {
+    scale,
+    transition as motionTransition,
+    useTempoTransition,
+} from "@animate-ui/react/utils/motion";
 import { Clock3, Loader2, ScanText, Search as SearchIcon, X } from "lucide-react";
 import { useFileSearch } from "@/hooks/use-file-search";
 import { useSearchHistory } from "@/hooks/use-search-history";
 
 import { Input } from "@/components/ui/input";
+import PresenceSurface, { PresenceGroup } from "@/components/PresenceSurface";
 import Thumbnail from "@/components/Thumbnail";
 import FormattedDateTime from "@/components/FormattedDateTime";
 import { useContentIndex } from "./ContentIndexProvider";
@@ -18,6 +24,7 @@ const ContentSearchPanel = dynamic(() => import("./ContentSearchPanel"), {
 const Search = () => {
     const [contentMode, setContentMode] = useState(false);
     const [visible, setVisible] = useState(false);
+    const searchInput = useRef<HTMLInputElement>(null);
     const { jobs } = useContentIndex();
     const { history, saveSearch, removeSearch, clearHistory } = useSearchHistory();
     const [historyMessage, setHistoryMessage] = useState("");
@@ -26,6 +33,11 @@ const Search = () => {
     ).length;
     const { query, setQuery, results, open, loading, error, handleClickItem } =
         useFileSearch(!contentMode);
+    const dropdownTransition = useTempoTransition(motionTransition.menu);
+    const returnFocusToSearch = useCallback(
+        () => searchInput.current?.focus(),
+        [],
+    );
     return (
         <div
             className="search"
@@ -59,6 +71,7 @@ const Search = () => {
                     />
                 )}
                 <Input
+                    ref={searchInput}
                     value={query}
                     placeholder={
                         contentMode ? "Search inside files…" : "Search files…"
@@ -98,21 +111,48 @@ const Search = () => {
                           : "File names"}
                 </button>
 
-                {visible && contentMode && (
-                    <div className="search-result !max-h-[min(65dvh,560px)] !gap-0 overflow-y-auto !p-3">
-                        <ContentSearchPanel query={query} />
-                        {query.trim() && !historyMessage && (
-                            <p className="px-2 pt-2 text-xs text-slate-500">
-                                Press Enter to save this search to recent searches.
-                            </p>
-                        )}
-                        {historyMessage && (
-                            <p className="px-2 pt-2 text-xs text-teal-700" role="status">{historyMessage}</p>
-                        )}
-                    </div>
-                )}
-                {visible && !contentMode && (open || loading || query.trim().length === 0) && (
-                    <div className="search-result !max-h-[min(65dvh,560px)] !gap-2 overflow-y-auto">
+                <PresenceGroup initial={false}>
+                    {visible && contentMode && (
+                        <PresenceSurface
+                            key="content-search"
+                            className="search-result !max-h-[min(65dvh,560px)] !gap-0 overflow-y-auto !p-3"
+                            style={{ transformOrigin: "top left" }}
+                            initial={{ opacity: 0, scale: scale.menu }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{
+                                opacity: 0,
+                                scale: scale.menu,
+                                transition: dropdownTransition,
+                            }}
+                            transition={dropdownTransition}
+                            onExitStart={returnFocusToSearch}
+                        >
+                            <ContentSearchPanel query={query} />
+                            {query.trim() && !historyMessage && (
+                                <p className="px-2 pt-2 text-xs text-slate-500">
+                                    Press Enter to save this search to recent searches.
+                                </p>
+                            )}
+                            {historyMessage && (
+                                <p className="px-2 pt-2 text-xs text-teal-700" role="status">{historyMessage}</p>
+                            )}
+                        </PresenceSurface>
+                    )}
+                    {visible && !contentMode && (open || loading || query.trim().length === 0) && (
+                        <PresenceSurface
+                            key="file-search"
+                            className="search-result !max-h-[min(65dvh,560px)] !gap-2 overflow-y-auto"
+                            style={{ transformOrigin: "top left" }}
+                            initial={{ opacity: 0, scale: scale.menu }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{
+                                opacity: 0,
+                                scale: scale.menu,
+                                transition: dropdownTransition,
+                            }}
+                            transition={dropdownTransition}
+                            onExitStart={returnFocusToSearch}
+                        >
                         {loading ? (
                             <p className="flex items-center gap-2 p-2 text-sm text-slate-500" role="status">
                                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -211,8 +251,9 @@ const Search = () => {
                         {historyMessage && (
                             <p className="px-2 text-xs text-teal-700" role="status">{historyMessage}</p>
                         )}
-                    </div>
-                )}
+                        </PresenceSurface>
+                    )}
+                </PresenceGroup>
             </div>
         </div>
     );

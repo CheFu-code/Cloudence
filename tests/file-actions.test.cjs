@@ -488,6 +488,32 @@ test('compact file cards show file size instead of a folder label', () => {
   }
 });
 
+test('exiting file cards hand focus to a present sibling or the files heading', () => {
+  const { focusAdjacentPresenceItem } = load('components/PresenceSurface.tsx');
+  let focused;
+  const focusTarget = (name) => ({ focus: () => { focused = name; } });
+  const exiting = {
+    hasAttribute: (name) => name === 'inert',
+    getAttribute: (name) => name === 'data-presence' ? 'exiting' : null,
+    querySelector: () => focusTarget('exiting'),
+  };
+  const remaining = {
+    hasAttribute: () => false,
+    getAttribute: () => 'present',
+    querySelector: () => focusTarget('remaining'),
+  };
+  const leaving = { parentElement: null };
+  leaving.parentElement = { children: [leaving, exiting, remaining] };
+
+  focusAdjacentPresenceItem(leaving);
+  assert.equal(focused, 'remaining');
+
+  focused = undefined;
+  leaving.parentElement.children = [leaving, exiting];
+  focusAdjacentPresenceItem(leaving, focusTarget('heading'));
+  assert.equal(focused, 'heading');
+});
+
 test('the section hides filed files and calculates totals and selection from the visible list', () => {
   const jsx = (type, props) => ({ type, props });
   let selectionFiles;

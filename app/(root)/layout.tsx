@@ -11,6 +11,7 @@ import { WorkspaceCacheProvider } from "@/components/WorkspaceCacheProvider";
 import WorkspaceContent from "@/components/WorkspaceContent";
 import WorkspaceFileDrop from "@/components/WorkspaceFileDrop";
 import { ContentIndexProvider } from "@/components/ContentIndexProvider";
+import { BookmarkProvider } from "@/components/BookmarkProvider";
 
 export const metadata: Metadata = {
   robots: {
@@ -30,6 +31,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
 
   return (
     <WorkspaceCacheProvider accountId={currentUser.$id}>
+    <BookmarkProvider key={currentUser.$id}>
     <WorkspacePlanProvider entitlement={entitlement}>
     <ContentIndexProvider key={currentUser.$id}>
     <WorkspaceFileDrop />
@@ -53,6 +55,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     </div>
     </ContentIndexProvider>
     </WorkspacePlanProvider>
+    </BookmarkProvider>
     </WorkspaceCacheProvider>
   );
 };

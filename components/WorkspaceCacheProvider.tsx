@@ -13,7 +13,7 @@ export function WorkspaceCacheProvider({ accountId, children }: { accountId: str
     const anchor = (event.target as Element).closest("a");
     if (!anchor || anchor.getAttribute("aria-disabled") === "true" || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
     const url = new URL(anchor.href);
-    if (url.origin !== window.location.origin || !/^\/(dashboard|documents|images|media|others)$/.test(url.pathname)) return;
+    if (url.origin !== window.location.origin || !/^\/(dashboard|documents|images|media|others|starred)$/.test(url.pathname)) return;
     if (url.hash) return;
     // These views live in the persistent layout. History updates avoid a server
     // navigation, so an already-open workspace can navigate its saved views offline.

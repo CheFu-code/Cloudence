@@ -1,14 +1,18 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { navItems } from "@/constants";
 import { cn } from "@/lib/utils";
 import { NavLinkPending } from "./NavLinkPending";
-import { Settings } from "lucide-react";
+import { Settings, Star, Pin } from "lucide-react";
+import { useBookmarks } from "./BookmarkProvider";
+import { folderHref } from "@/lib/folder-view";
 
 export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
+  const query = useSearchParams();
+  const bookmarks = useBookmarks();
   return (
     <nav
       className={mobile ? "mobile-nav" : "sidebar-nav"}
@@ -42,6 +46,26 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
             </Link>
           </li>
         ))}
+        <li>
+          <Link href="/starred" aria-label="Starred files" aria-current={pathname === "/starred" ? "page" : undefined}
+            className={cn(mobile ? "mobile-nav-item" : "sidebar-nav-item", pathname === "/starred" && "shad-active")}>
+            <Star className="size-5 shrink-0" aria-hidden="true" />
+            <span className={mobile ? undefined : "hidden lg:block"}>Starred</span><NavLinkPending />
+          </Link>
+        </li>
+        {bookmarks.data && bookmarks.data.folders.length > 0 && <li className="min-w-0">
+          <p className={cn("px-3 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-slate-400", !mobile && "hidden lg:block")}>Pinned folders</p>
+          <ul className="max-h-36 space-y-0.5 overflow-y-auto" aria-label="Pinned folders">
+            {bookmarks.data.folders.map(folder => <li key={folder.id}>
+              <Link href={folderHref(folder.section, "", folder.id)} title={`${folder.name} · ${folder.section}`}
+                aria-label={`Pinned folder ${folder.name} in ${folder.section}`}
+                aria-current={pathname === `/${folder.section}` && query.get("folder") === folder.id ? "page" : undefined}
+                className={cn(mobile ? "mobile-nav-item" : "sidebar-nav-item", "!min-h-8 !py-1.5 !text-xs", pathname === `/${folder.section}` && query.get("folder") === folder.id && "shad-active")}>
+                <Pin className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" /><span className={cn("truncate", !mobile && "hidden lg:block")}>{folder.name}</span><NavLinkPending />
+              </Link>
+            </li>)}
+          </ul>
+        </li>}
         <li>
           <Link
             href="/settings"

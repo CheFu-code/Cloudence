@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { MoreHorizontal, CloudUpload } from "lucide-react";
 
 const FileActions = dynamic(() => import("./ActionDropdown"), {
   ssr: false,
   loading: () => (
-    <button type="button" disabled aria-label="Loading file actions" className="size-[34px]">
-      <Image src="/assets/icons/dots.svg" alt="" width={34} height={34} />
+    <button type="button" disabled aria-label="Loading file actions" className="flex size-8 shrink-0 items-center justify-center rounded-md text-slate-400">
+      <MoreHorizontal className="size-4" aria-hidden="true" />
     </button>
   ),
 });

@@ -1,9 +1,18 @@
 "use client";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import {
+  spring,
+  transition as motionTransition,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion";
 
 import { useFileView } from "@/hooks/use-file-view";
 import Sort from "@/components/Sort";
 import Card from "@/components/SelectableFileCard";
+import PresenceSurface, {
+  focusAdjacentPresenceItem,
+  PresenceGroup,
+} from "@/components/PresenceSurface";
 import { ViewToggle } from "@/components/ViewToggle";
 import { cn, convertFileSize } from "@/lib/utils";
 import FolderBrowser from "@/components/FolderBrowser";
@@ -60,6 +69,14 @@ export default function TypeFileView({
     onMove: selection.move,
     onSelect: selection.selectOnly,
   });
+  const filesHeading = useRef<HTMLHeadingElement>(null);
+  const reflow = useTempoTransition(spring.reflow);
+  const fade = useTempoTransition(motionTransition.fade);
+  const focusLeavingItem = useCallback(
+    (element: HTMLDivElement) =>
+      focusAdjacentPresenceItem(element, filesHeading.current),
+    [],
+  );
 
   return (
     <>
@@ -112,55 +129,92 @@ export default function TypeFileView({
       <section className="w-full" aria-label="Files">
         <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
           <h2
+            ref={filesHeading}
             tabIndex={-1}
             data-files-heading
             className="text-sm font-semibold text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
             {folderId ? "Folder files" : "All files"}
           </h2>
-          {selection.selected.length > 0 ? (
-            <FileSelectionToolbar selection={selection} />
-          ) : visibleFiles.length > 0 ? (
-            <button
-              type="button"
-              onClick={selection.selectPage}
-              disabled={selection.busy}
-              className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-white hover:text-teal-700"
-            >
-              Select all files
-            </button>
-          ) : null}
+          <PresenceGroup mode="wait" initial={false}>
+            {selection.selected.length > 0 ? (
+              <PresenceSurface
+                key="selection-toolbar"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: fade }}
+                transition={fade}
+                onExitStart={focusLeavingItem}
+                className="shrink-0"
+              >
+                <FileSelectionToolbar selection={selection} />
+              </PresenceSurface>
+            ) : visibleFiles.length > 0 ? (
+              <PresenceSurface
+                key="select-all"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: fade }}
+                transition={fade}
+                onExitStart={focusLeavingItem}
+                className="shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={selection.selectPage}
+                  disabled={selection.busy}
+                  className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-white hover:text-teal-700"
+                >
+                  Select all files
+                </button>
+              </PresenceSurface>
+            ) : null}
+          </PresenceGroup>
         </div>
-        {visibleFiles.length ? (
-          <div
-            data-view={currentView}
-            className={cn(
-              "workspace-files w-full",
-              currentView === "grid"
-                ? "grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-                : "flex flex-col gap-1 rounded-xl border border-slate-200 bg-white p-1",
-            )}
-          >
+        <div
+          data-view={currentView}
+          className={cn(
+            "workspace-files w-full",
+            currentView === "grid"
+              ? "grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5"
+              : cn(
+                  "flex flex-col gap-1",
+                  visibleFiles.length > 0 &&
+                    "rounded-xl border border-slate-200 bg-white p-1",
+                ),
+          )}
+        >
+          <PresenceGroup mode="popLayout" initial={false}>
             {visibleFiles.map((file) => (
-              <Card
+              <PresenceSurface
                 key={file.$id}
-                file={file}
-                folders={folders}
-                selected={selection.selected.includes(file.$id)}
-                hideActions={selection.selected.length > 1 || selection.busy}
-                dragDisabled={selection.busy}
-                onDragStart={fileDrop.onDragStart}
-                onDragEnd={fileDrop.onDragEnd}
-                selectionDisabled={
-                  selection.busy ||
-                  (!selection.selected.includes(file.$id) &&
-                    selection.selected.length >= MAX_BULK_MOVE)
-                }
-                onSelect={selection.toggle}
-              />
+                layout="position"
+                transition={reflow}
+                exit={{ opacity: 0, scale: 0.96, transition: fade }}
+                onExitStart={focusLeavingItem}
+              >
+                <Card
+                  file={file}
+                  folders={folders}
+                  selected={selection.selected.includes(file.$id)}
+                  hideActions={
+                    selection.selected.length > 1 || selection.busy
+                  }
+                  dragDisabled={selection.busy}
+                  onDragStart={fileDrop.onDragStart}
+                  onDragEnd={fileDrop.onDragEnd}
+                  selectionDisabled={
+                    selection.busy ||
+                    (!selection.selected.includes(file.$id) &&
+                      selection.selected.length >= MAX_BULK_MOVE)
+                  }
+                  onSelect={selection.toggle}
+                />
+              </PresenceSurface>
             ))}
-          </div>
-        ) : (
+          </PresenceGroup>
+        </div>
+        {!visibleFiles.length && (
           <div
             className="rounded-xl border-2 border-dashed border-teal-200 bg-white/70 px-4 py-10 text-center"
             role="region"

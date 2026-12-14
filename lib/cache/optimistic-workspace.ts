@@ -97,6 +97,14 @@ export function changeWorkspaceFolder(
 ): WorkspacePatch {
   return (key, data, pending) => {
     const scope = sectionKey(key);
+    if (key === "bookmarks" && data && typeof data === "object" && "pinned" in data && "folders" in data) {
+      const saved = data as { pinned: string[]; folders: CloudenceFolder[] };
+      if (!saved.pinned.includes(id)) return data;
+      return { ...saved,
+        pinned: folder ? saved.pinned : saved.pinned.filter(value => value !== id),
+        folders: folder ? saved.folders.map(value => value.id === id ? { ...folder, pending: pending || undefined } : value) : saved.folders.filter(value => value.id !== id),
+      };
+    }
     if (!isListing(data) || scope?.[1] !== section) return data;
     const folders = data.folders.filter(
       (item) => item.id !== id && item.id !== folder?.id,

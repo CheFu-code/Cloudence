@@ -19,6 +19,7 @@ const plans = [
         features: [
             "100 MB maximum file size",
             "7-day deleted-file recovery",
+            "Search inside images, screenshots, and scanned PDFs",
             "AI background removal",
         ],
     },

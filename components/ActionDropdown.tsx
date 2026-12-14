@@ -35,10 +35,12 @@ import {
     MoreHorizontal,
     Pencil,
     Share2,
+    Star,
     Trash2,
     type LucideIcon,
 } from "lucide-react";
 import { moveDestinations, NO_MOVE_DESTINATION } from "@/lib/folder-view";
+import { useBookmarks } from "./BookmarkProvider";
 
 const actionIcons: Record<string, LucideIcon> = {
     rename: Pencil,
@@ -61,6 +63,8 @@ const ActionDropdown = ({
     initialOpen?: boolean;
 }) => {
     const features = useWorkspaceFeatures();
+    const bookmarks = useBookmarks();
+    const starred = bookmarks.data?.starred.includes(file.$id) || false;
     const {
         isModalOpen,
         setIsModalOpen,
@@ -239,6 +243,10 @@ const ActionDropdown = ({
                         {file.name}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem disabled={!bookmarks.data || file.pending || bookmarks.pending.has(`starred:${file.$id}`)} onSelect={() => bookmarks.toggle("starred", file)}>
+                        <Star className={`size-4 ${starred ? "fill-amber-400 text-amber-500" : ""}`} aria-hidden="true" />
+                        {starred ? "Remove star" : "Star file"}
+                    </DropdownMenuItem>
                     {[
                         ...actionsDropdownItems,
                         ...(features.versionHistory

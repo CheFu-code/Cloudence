@@ -2,6 +2,7 @@ import type { ReactNode, HTMLAttributes } from "react";
 import Thumbnail from "@/components/Thumbnail";
 import { convertFileSize } from "@/lib/utils";
 import FormattedDateTime from "@/components/FormattedDateTime";
+import FileStarButton from "@/components/FileStarButton";
 
 interface CardProps {
   file: CloudenceFile;
@@ -25,7 +26,7 @@ export default function Card({ file, selection, actions, drag }: CardProps) {
         <span className="workspace-file-format">
           {file.pending ? "Saving…" : file.extension || file.type}
         </span>
-        <div className="workspace-file-actions">{actions}</div>
+        <div className="workspace-file-actions flex items-center"><FileStarButton file={file} />{actions}</div>
       </div>
       <a
         href={file.url}

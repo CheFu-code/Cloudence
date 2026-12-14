@@ -8,7 +8,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useFolders } from "@/hooks/use-folders";
 import { folderHref, visibleFolders } from "@/lib/folder-view";
-import { Folder, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Folder, MoreVertical, Pencil, Plus, Trash2, Pin, PinOff, FileArchive, Loader2 } from "lucide-react";
+import { useBookmarks } from "./BookmarkProvider";
+import { useZipDownload } from "@/hooks/use-zip-download";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -35,13 +37,15 @@ export default function FolderBrowser({
   fileDrop,
 }: Props) {
   const activeFolder = folders.find((folder) => folder.id === folderId);
+  const bookmarks = useBookmarks();
+  const zip = useZipDownload();
   const editor = useFolders(section, folderId);
   const query = useSearchParams();
   const [folderQuery, setFolderQuery] = useState("");
   const [folderOrder, setFolderOrder] = useState("name-asc");
   const displayedFolders = useMemo(
-    () => visibleFolders(folders, folderQuery, folderOrder),
-    [folders, folderQuery, folderOrder],
+    () => visibleFolders(folders, folderQuery, folderOrder).sort((a, b) => Number(bookmarks.data?.pinned.includes(b.id) || false) - Number(bookmarks.data?.pinned.includes(a.id) || false)),
+    [folders, folderQuery, folderOrder, bookmarks.data?.pinned],
   );
   const root = folderHref(section, query.toString());
   const location = (id: string, page = 0) =>
@@ -60,6 +64,14 @@ export default function FolderBrowser({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={zip.preparing || folder.pending} onSelect={() => zip.download({ folderId: folder.id })}>
+          {zip.preparing ? <Loader2 className="workspace-spinner" aria-hidden="true" /> : <FileArchive aria-hidden="true" />}
+          Download folder as ZIP
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!bookmarks.data || bookmarks.pending.has(`pinned:${folder.id}`)} onSelect={() => bookmarks.toggle("pinned", folder)}>
+          {bookmarks.data?.pinned.includes(folder.id) ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
+          {bookmarks.data?.pinned.includes(folder.id) ? "Unpin folder" : "Pin folder"}
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => editor.begin(folder)}>
           <Pencil aria-hidden="true" />
           Rename
@@ -207,6 +219,7 @@ export default function FolderBrowser({
                 >
                   {folder.name}
                 </Link>
+                {bookmarks.data?.pinned.includes(folder.id) && <Pin className="size-3 shrink-0 fill-teal-100 text-teal-600" aria-label="Pinned folder" />}
                 <div className="relative z-10 shrink-0">
                   {folderActions(folder)}
                 </div>
