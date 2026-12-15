@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { navItems } from "@/constants";
 import { cn } from "@/lib/utils";
 import { NavLinkPending } from "./NavLinkPending";
-import { Settings, Star, Pin, UsersRound } from "lucide-react";
+import { Settings, Star, Pin, UsersRound, Send } from "lucide-react";
 import { useBookmarks } from "./BookmarkProvider";
 import { folderHref } from "@/lib/folder-view";
 import { folderColor } from "@/lib/folder-colors";
@@ -16,7 +16,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
     const bookmarks = useBookmarks();
     return (
         <nav
-            className={mobile ? "mobile-nav" : "sidebar-nav"}
+            className={mobile ? "mobile-nav" : "sidebar-nav min-h-0 overflow-y-auto overscroll-contain"}
             aria-label="Workspace"
         >
             <ul
@@ -26,7 +26,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
             >
                 {navItems.map(({ url, name, icon }) => (
                     <li key={url}>
-                        <Link
+                        <Link prefetch={false}
                             href={url}
                             aria-current={pathname === url ? "page" : undefined}
                             className={cn(
@@ -56,7 +56,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                     </li>
                 ))}
                 <li>
-                    <Link
+                    <Link prefetch={false}
                         href="/starred"
                         aria-label="Starred files"
                         aria-current={
@@ -77,7 +77,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                     </Link>
                 </li>
                 <li>
-                    <Link
+                    <Link prefetch={false}
                         href="/shared-with-me"
                         aria-label="Shared with me"
                         aria-current={
@@ -100,6 +100,13 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                         <NavLinkPending />
                     </Link>
                 </li>
+                <li>
+                    <Link prefetch={false} href="/shared-by-me" aria-label="Shared by me" aria-current={pathname === "/shared-by-me" ? "page" : undefined}
+                        className={cn(mobile ? "mobile-nav-item" : "sidebar-nav-item", pathname === "/shared-by-me" && "shad-active")}>
+                        <Send className="size-5 shrink-0" aria-hidden="true" />
+                        <span className={mobile ? undefined : "hidden lg:block"}>Shared by me</span><NavLinkPending />
+                    </Link>
+                </li>
                 {bookmarks.data && bookmarks.data.folders.length > 0 && (
                     <li className="min-w-0">
                         <p
@@ -111,12 +118,12 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                             Pinned folders
                         </p>
                         <ul
-                            className="max-h-36 space-y-0.5 overflow-y-auto"
+                            className="space-y-0.5"
                             aria-label="Pinned folders"
                         >
-                            {bookmarks.data.folders.map((folder) => (
+                            {bookmarks.data.folders.slice(0, 5).map((folder) => (
                                 <li key={folder.id}>
-                                    <Link
+                                    <Link prefetch={false}
                                         href={folderHref(
                                             folder.section,
                                             "",
@@ -163,10 +170,24 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                                 </li>
                             ))}
                         </ul>
+                        <Link prefetch={false}
+                            href="/pinned-folders"
+                            aria-label="View all pinned folders"
+                            title="View all pinned folders"
+                            aria-current={pathname === "/pinned-folders" ? "page" : undefined}
+                            className={cn(
+                                "mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700",
+                                !mobile && "max-lg:justify-center",
+                            )}
+                        >
+                            <Pin className="size-3.5 shrink-0" aria-hidden="true" />
+                            <span className={cn(!mobile && "hidden lg:block")}>View all pinned folders</span>
+                            <NavLinkPending />
+                        </Link>
                     </li>
                 )}
                 <li>
-                    <Link
+                    <Link prefetch={false}
                         href="/settings"
                         aria-label="Settings"
                         aria-current={

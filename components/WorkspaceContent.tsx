@@ -6,6 +6,8 @@ import SectionFileView from "./SectionFileView";
 import CachedDashboard from "./CachedDashboard";
 import StarredFilesView from "./StarredFilesView";
 import SharedWithMeView from "./SharedWithMeView";
+import SharedByMeView from "./SharedByMeView";
+import PinnedFoldersView from "./PinnedFoldersView";
 
 export default function WorkspaceContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -13,7 +15,9 @@ export default function WorkspaceContent({ children }: { children: ReactNode }) 
   let content = children;
   if (pathname === "/dashboard") content = <CachedDashboard />;
   if (pathname === "/starred") content = <StarredFilesView />;
+  if (pathname === "/pinned-folders") content = <PinnedFoldersView />;
   if (pathname === "/shared-with-me") content = <SharedWithMeView key={query.get("folder") || "root"} />;
+  if (pathname === "/shared-by-me") content = <SharedByMeView key={query.get("view") || "files"} />;
   const type = pathname.slice(1);
   if (["documents", "images", "media", "others"].includes(type)) {
     const offset = Number(query.get("offset") || 0);

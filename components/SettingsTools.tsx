@@ -13,7 +13,7 @@ const groups = [
       { href: "/storage-health", title: "Storage health", description: "Check your files for storage issues.", icon: HeartPulse },
       { href: "/trash", title: "Deleted files", description: "Review deleted files and recovery options for your plan.", icon: Trash2 },
       { href: "/insights", title: "Storage insights", description: "See how your storage is being used.", icon: BarChart3 },
-      { href: "/shared-access", title: "Shared access", description: "Review the files you share with other people.", icon: UsersRound },
+      { href: "/shared-by-me", title: "Shared by me", description: "Manage recipients, shared folders and protected links.", icon: UsersRound },
     ],
   },
   {

@@ -35,6 +35,33 @@ export function writeStored(account: string, key: string, data: unknown, cachedA
   } catch { /* Keep the memory cache when storage is unavailable or full. */ }
 }
 
+/** Patch confirmed metadata, including pages evicted from memory. Never save pending overlays. */
+export function updateStored(account: string, update: (key: string, data: unknown) => unknown) {
+  const changed: string[] = [];
+  try {
+    const store = storage();
+    if (!store) return changed;
+    const prefix = `${PREFIX}${encodeURIComponent(account)}:`;
+    for (const id of Object.keys(store).filter(id => id.startsWith(prefix))) {
+      try {
+        const key = decodeURIComponent(id.slice(prefix.length));
+        const entry = readStored(account, key);
+        if (!entry) continue;
+        const data = update(key, entry.data);
+        if (data !== entry.data) {
+          store.setItem(id, JSON.stringify({ data: safeMetadata(data), cachedAt: entry.cachedAt }));
+          changed.push(key);
+        }
+      } catch { store.removeItem(id); }
+    }
+  } catch { /* Persistence is optional; memory remains authoritative. */ }
+  return changed;
+}
+
+export function removeStored(account: string, key: string) {
+  try { storage()?.removeItem(storageKey(account, key)); } catch { /* Storage may be disabled. */ }
+}
+
 export function clearStored(account?: string) {
   try {
     const store = storage();

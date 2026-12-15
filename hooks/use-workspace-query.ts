@@ -18,8 +18,8 @@ export function useWorkspaceQuery<T>(
 ) {
   const account = useWorkspaceAccount();
   const getSnapshot = useCallback(
-    () => workspaceSnapshot<T>(account, key),
-    [account, key],
+    () => workspaceSnapshot<T>(account, key, valid, initialData),
+    [account, key, valid, initialData],
   );
   const snapshot = useSyncExternalStore(
     subscribeWorkspace,

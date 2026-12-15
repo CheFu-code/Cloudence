@@ -67,6 +67,8 @@ declare interface ThumbnailProps {
 }
 
 declare interface CloudenceFile {
+  hasProtectedLinks?: boolean;
+  shareExpiresAtByUser?: Record<string, string | null>;
   pending?: boolean;
   folderId?: string | null;
   isOwner: boolean;

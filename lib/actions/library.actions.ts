@@ -3,6 +3,7 @@
 import { sessionHeaders } from "@/lib/session-headers";
 import { normalizeFile } from "@/lib/cloudence-file";
 import { invalidateWorkspaceCache } from "@/lib/workspace-cache";
+import type { SharingDashboard, SharingView } from "@/lib/shared-by-me";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
@@ -230,6 +231,13 @@ export async function getProtectedLinks(id: string) {
   return request<{ links: ProtectedLink[] }>(
     `/cloudence/files/${encodeURIComponent(id)}/links`,
   );
+}
+
+export async function getSharedByMe(view: SharingView, cursor = ""): Promise<SharingDashboard> {
+  const params = new URLSearchParams({ view });
+  if (cursor) params.set("cursor", cursor);
+  const result = await request<Omit<SharingDashboard, "documents" | "nextCursor"> & { documents: Record<string, unknown>[]; nextCursor: string | null }>(`/cloudence/sharing/shared-by-me?${params}`);
+  return { ...result, documents: result.documents.map(normalizeFile), nextCursor: result.nextCursor ?? undefined };
 }
 
 export async function createProtectedLink(

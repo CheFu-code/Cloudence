@@ -5,6 +5,7 @@ import {
   safeMetadata,
   storageKey,
   writeStored,
+  updateStored,
 } from "./workspace-storage";
 
 export type Snapshot<T = unknown> = {
@@ -34,6 +35,7 @@ const entries = new Map<string, Entry>();
 const pending = new Map<string, Promise<void>>();
 const forced = new Map<string, Promise<void>>();
 const generations = new Map<string, number>();
+const revisions = new Map<string, number>();
 const listeners = new Set<() => void>();
 const EMPTY: Snapshot = { cachedAt: 0, refreshing: false };
 let activeAccount: string | null = null;
@@ -51,7 +53,13 @@ export const subscribeWorkspace = (listener: () => void) => {
 export function workspaceSnapshot<T>(
   account: string,
   key: string,
+  valid?: (value: unknown) => value is T,
+  initialData?: T,
 ): Snapshot<T> {
+  // Restore before the client render reads the store, rather than after a skeleton
+  // has painted. SSR still uses EMPTY and never reads browser storage.
+  if (typeof window !== "undefined" && valid)
+    hydrateWorkspace(account, key, valid, initialData, false);
   return (entries.get(storageKey(account, key))?.snapshot ||
     EMPTY) as Snapshot<T>;
 }
@@ -71,6 +79,7 @@ function put(
   key: string,
   snapshot: Snapshot,
   base: unknown = snapshot.data,
+  publish = true,
 ) {
   const id = storageKey(account, key);
   entries.delete(id);
@@ -84,7 +93,7 @@ function put(
     snapshot: { ...snapshot, data: project(account, key, base), saving },
   });
   if (entries.size > 100) entries.delete(entries.keys().next().value!);
-  notify();
+  if (publish) notify();
 }
 
 export function hydrateWorkspace<T>(
@@ -92,6 +101,7 @@ export function hydrateWorkspace<T>(
   key: string,
   valid: (value: unknown) => value is T,
   initialData?: T,
+  publish = true,
 ) {
   if (entries.has(storageKey(account, key))) return;
   const stored = readStored(account, key);
@@ -101,13 +111,13 @@ export function hydrateWorkspace<T>(
       // Restore immediately, then check once in this document (including reload).
       cachedAt: 0,
       refreshing: false,
-    });
+    }, stored.data, publish);
   else if (initialData !== undefined && valid(initialData))
     put(account, key, {
       data: safeMetadata(initialData),
       cachedAt: Date.now(),
       refreshing: false,
-    });
+    }, safeMetadata(initialData), publish);
 }
 
 export function activateWorkspace(account: string) {
@@ -128,6 +138,7 @@ export function clearBrowserWorkspace(broadcast = true) {
   mutations.clear();
   pending.clear();
   forced.clear();
+  revisions.clear();
   clearStored();
   activeAccount = null;
   notify();
@@ -150,7 +161,7 @@ export function invalidateBrowserWorkspace(broadcast = true) {
         cachedAt: 0,
         refreshing: false,
         error: undefined,
-        revision: generation(account),
+        revision: (entry.snapshot.revision || 0) + 1,
       },
     });
   }
@@ -174,26 +185,30 @@ export function beginWorkspaceMutation(
   )
     return null;
   const token = Symbol("workspace mutation");
+  const affected = new Set<string>();
   mutations.set(token, { account, patch, resources });
   const publish = (settled: boolean) => {
-    generations.set(account, generation(account) + 1);
-    clearStored(account);
     const saving = [...mutations.values()].filter(
       (item) => item.account === account,
     ).length;
     for (const [id, entry] of entries) {
       if (entry.account !== account) continue;
-      pending.delete(id);
-      forced.delete(id);
+      const data = project(account, entry.key, entry.base);
+      const changed = entry.base === undefined || data !== entry.snapshot.data || affected.has(entry.key);
+      if (changed) {
+        affected.add(entry.key);
+        revisions.set(id, (revisions.get(id) || 0) + 1);
+        pending.delete(id);
+        forced.delete(id);
+      }
       entries.set(id, {
         ...entry,
         snapshot: {
           ...entry.snapshot,
-          data: project(account, entry.key, entry.base),
+          data,
           saving,
-          refreshing: false,
-          error: undefined,
-          ...(settled ? { cachedAt: 0, revision: generation(account) } : {}),
+          ...(changed ? { refreshing: false, error: undefined } : {}),
+          ...(settled && changed ? { cachedAt: 0, revision: (entry.snapshot.revision || 0) + 1 } : {}),
         },
       });
     }
@@ -204,6 +219,7 @@ export function beginWorkspaceMutation(
     if (!mutations.has(token) || activeAccount !== account) return;
     mutations.delete(token);
     if (commit) {
+      for (const key of updateStored(account, (key, data) => confirmed(key, data, false))) affected.add(key);
       for (const [id, entry] of entries) {
         if (entry.account === account && entry.base !== undefined)
           entries.set(id, {
@@ -213,6 +229,8 @@ export function beginWorkspaceMutation(
       }
     }
     publish(true);
+    // Another tab can have destination/search pages this tab has never seen.
+    // Revalidate that tab conservatively rather than miss an unseen affected key.
     if (commit) channel?.postMessage({ account, kind: "invalidate" });
   };
   return {
@@ -268,6 +286,7 @@ export function loadWorkspace<T>(
     return next;
   }
   const started = generation(account);
+  const revision = revisions.get(id) || 0;
   put(
     account,
     key,
@@ -277,14 +296,14 @@ export function loadWorkspace<T>(
   const request = Promise.resolve()
     .then(loader)
     .then((data) => {
-      if (generation(account) !== started) return;
+      if (generation(account) !== started || (revisions.get(id) || 0) !== revision) return;
       const cachedAt = Date.now();
       const safe = safeMetadata(data);
       writeStored(account, key, safe, cachedAt);
       put(account, key, { data: safe, cachedAt, refreshing: false });
     })
     .catch((error) => {
-      if (generation(account) !== started) return;
+      if (generation(account) !== started || (revisions.get(id) || 0) !== revision) return;
       const status = error?.status;
       if (status === 401) {
         clearBrowserWorkspace();

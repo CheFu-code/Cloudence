@@ -90,8 +90,9 @@ function actionHarness(overrides = {}) {
   const element = (type, props, key) => ({ type, props, key });
   const ui = (names) => Object.fromEntries(names.map((name) => [name, name]));
   const adapters = {
+    './BookmarkProvider': { useBookmarks: () => ({ data: { starred: [], pinned: [], folders: [] }, pending: new Set(), toggle() {} }) },
     '@/components/WorkspacePlanProvider': { useWorkspaceFeatures: () => ({ versionHistory: overrides.plan === '100gb', protectedLinks: overrides.plan === '100gb' }) },
-    'react': { useState: (initial) => {
+    'react': { useRef: () => ({ current: null }), useEffect: () => {}, useState: (initial) => {
       const index = cursor++;
       if (!(index in slots)) slots[index] = initial;
       return [slots[index], (value) => { slots[index] = value; }];

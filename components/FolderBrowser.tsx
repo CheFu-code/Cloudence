@@ -110,6 +110,7 @@ export default function FolderBrowser({
         >
           <Link
             href="/dashboard"
+            prefetch={false}
             className="hover:text-teal-700 hover:underline"
           >
             Home

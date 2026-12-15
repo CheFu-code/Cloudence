@@ -2,6 +2,8 @@
 
 import { getCurrentUser } from "./user.actions";
 import { getDashboardData, getFiles, getSharedWithMeFiles, getTotalSpaceUsed } from "./file.actions";
+import { getSharedByMe } from "./library.actions";
+import type { SharingView } from "@/lib/shared-by-me";
 
 async function read<T>(accountId: string, loader: () => Promise<T>) {
   try {
@@ -30,4 +32,8 @@ export async function readWorkspaceUsage(accountId: string) {
 
 export async function readSharedWithMe(accountId: string, cursor = "", folderCursor = "", folderId = "") {
   return read(accountId, () => getSharedWithMeFiles(cursor, folderCursor, folderId));
+}
+
+export async function readSharedByMe(accountId: string, view: SharingView, cursor = "") {
+  return read(accountId, () => getSharedByMe(view, cursor));
 }

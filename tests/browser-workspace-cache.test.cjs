@@ -210,7 +210,7 @@ test('optimistic rename is immediate across cached views and rollback preserves 
   const first = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: one, changes: { name: 'renamed.pdf' } }]), ['file:one']);
   assert.equal(cache.workspaceSnapshot('alice', section()).data.documents.find((item) => item.$id === 'one').name, 'renamed.pdf');
   assert.equal(cache.workspaceSnapshot('alice', section()).saving, 1);
-  assert.equal(storage.readStored('alice', section()), null, 'pending edits must not be persisted');
+  assert.equal(storage.readStored('alice', section()).data.documents[0].name, 'one.pdf', 'persist the last confirmed value, never a pending overlay');
   assert.equal(cache.beginWorkspaceMutation(() => { throw new Error('must not apply'); }, ['file:one']), null, 'the same entity cannot race itself');
   const second = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: two, changes: { name: 'saved.pdf' } }]), ['file:two']);
   second.commit();
@@ -220,6 +220,7 @@ test('optimistic rename is immediate across cached views and rollback preserves 
   assert.equal(state.data.documents.find((item) => item.$id === 'two').name, 'saved.pdf');
   assert.equal(state.saving, 0);
   assert.ok(state.data.documents.every((item) => !item.pending));
+  assert.equal(storage.readStored('alice', section()).data.documents[1].name, 'saved.pdf', 'another committed edit survives restoration');
 });
 
 test('in-flight reads cannot undo an edit; reads during a save keep its overlay and cannot overwrite settlement', async (t) => {
@@ -288,4 +289,58 @@ test('pending uploads reconcile without duplicates and an account switch discard
   edit.rollback(); upload.commit();
   assert.equal(cache.workspaceSnapshot('alice', section()).data, undefined);
   assert.equal(storage.readStored('alice', section()), null);
+});
+
+test('the first client snapshot restores saved data before effects without notifying during render', async t => {
+  const { cache, createStore } = harness(t);
+  await cache.loadWorkspace('alice', section(), async () => listing([file('one')]));
+  const restored = createStore();
+  restored.activateWorkspace('alice');
+  let notifications = 0;
+  restored.subscribeWorkspace(() => notifications++);
+  const snapshot = restored.workspaceSnapshot('alice', section(), resources.isListing);
+  assert.equal(snapshot.data.documents[0].$id, 'one');
+  assert.equal(snapshot.cachedAt, 0, 'restored data still needs a background check');
+  assert.equal(notifications, 0, 'snapshot reads must not trigger React updates during render');
+  assert.equal(restored.workspaceSnapshot('alice', section(), resources.isListing), snapshot, 'snapshot identity must remain stable');
+});
+
+test('editing documents preserves unrelated saved pages and their in-flight refresh', async t => {
+  const { cache, storage } = harness(t);
+  const documents = section();
+  const images = JSON.stringify(['section', 'images', '', 'root', 0]);
+  const photo = { ...file('photo'), type: 'image' };
+  await cache.loadWorkspace('alice', documents, async () => listing([file('one')]));
+  await cache.loadWorkspace('alice', images, async () => listing([photo]));
+  let resolve;
+  const refresh = cache.loadWorkspace('alice', images, () => new Promise(done => { resolve = done; }), true);
+  await Promise.resolve();
+  const rename = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: file('one'), changes: { name: 'updated.pdf' } }]), ['file:one']);
+  assert.equal(storage.readStored('alice', images).data.documents[0].$id, 'photo');
+  rename.commit();
+  let reads = 0;
+  await cache.loadWorkspace('alice', documents, async () => { reads++; return listing([file('one', 'updated.pdf')]); });
+  resolve(listing([{ ...photo, name: 'current.jpg' }]));
+  await refresh;
+  await cache.loadWorkspace('alice', images, async () => { reads++; return listing([]); });
+  assert.equal(reads, 1, 'only the changed document listing revalidates');
+  assert.equal(cache.workspaceSnapshot('alice', images).data.documents[0].name, 'current.jpg', 'an unrelated response remains valid');
+  assert.equal(storage.readStored('alice', documents).data.documents[0].name, 'updated.pdf');
+});
+
+test('committed changes also patch saved pages evicted from memory', async t => {
+  const { cache, storage, createStore } = harness(t);
+  const key = section();
+  await cache.loadWorkspace('alice', key, async () => listing([file('one')]));
+  // Memory evicts by use; preserve this page in session storage to simulate a
+  // browser restoring a saved view that is no longer among the live entries.
+  const saved = storage.readStored('alice', key);
+  for (let i = 0; i < 101; i++) await cache.loadWorkspace('alice', `page:${i}`, async () => ({ value: i }));
+  storage.removeStored('alice', 'page:100');
+  storage.writeStored('alice', key, saved.data, saved.cachedAt);
+  assert.equal(cache.workspaceSnapshot('alice', key).data, undefined);
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: file('one'), changes: { name: 'saved-name.pdf' } }]), ['file:one']);
+  edit.commit();
+  const restored = createStore(); restored.activateWorkspace('alice');
+  assert.equal(restored.workspaceSnapshot('alice', key, resources.isListing).data.documents[0].name, 'saved-name.pdf');
 });

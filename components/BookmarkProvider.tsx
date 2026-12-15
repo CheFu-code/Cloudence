@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { useWorkspaceAccount } from './WorkspaceCacheProvider';
 import { useWorkspaceQuery } from '@/hooks/use-workspace-query';
-import { readBookmarks, setBookmark } from '@/lib/actions/bookmark.actions';
+import { setBookmark } from '@/lib/actions/bookmark.actions';
+import { readBookmarks } from '@/lib/cache/workspace-reads';
 import { changeBookmark, isBookmarks, type Bookmarks, type BookmarkKind } from '@/lib/bookmarks';
 import { unwrapWorkspace } from '@/lib/cache/workspace-resources';
 import { beginWorkspaceMutation } from '@/lib/cache/browser-workspace';

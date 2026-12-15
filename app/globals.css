@@ -1151,15 +1151,12 @@
   }
 
   .uploader-preview-list {
-    @apply fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-10 sm:right-10 z-50 flex max-h-[80vh] overflow-y-auto w-auto sm:w-full sm:max-w-[480px] flex-col gap-3 rounded-[20px] bg-white p-4 sm:p-7 shadow-drop-3 !important;
+    @apply fixed bottom-4 left-3 right-3 z-50 flex w-auto flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg sm:left-auto sm:right-4 sm:w-[360px] !important;
+    max-height: calc(100dvh - 104px);
   }
 
   .uploader-preview-item {
-    @apply flex items-center justify-between gap-2.5 sm:gap-3 rounded-xl p-2.5 sm:p-3 shadow-drop-3 !important;
-  }
-
-  .preview-item-name {
-    @apply subtitle-2 flex-1 min-w-0 !important;
+    @apply flex min-w-0 items-start gap-2.5 border-b border-slate-100 px-3 py-3 last:border-b-0 !important;
   }
 
   /* Header */

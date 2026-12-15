@@ -21,7 +21,12 @@ export default function SectionFileView({
 
   return (
     <div className="page-container">
-      {!query.data && !query.error && <WorkspaceSkeleton />}
+      {query.error && <div role="alert" className="w-full rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+        {query.error} <button type="button" onClick={() => query.refresh().catch(() => undefined)} className="font-semibold underline">Retry</button>
+      </div>}
+      {!query.data && !query.error && (query.offline
+        ? <p role="status" className="w-full rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-500">This view has not been saved in this tab yet. Connect to load it.</p>
+        : <WorkspaceSkeleton />)}
       {query.data && (
         <TypeFileView
           type={type}

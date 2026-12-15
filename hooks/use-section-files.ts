@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useWorkspaceAccount } from "@/components/WorkspaceCacheProvider";
 import { useWorkspaceQuery } from "./use-workspace-query";
-import { readWorkspaceFiles } from "@/lib/actions/workspace.actions";
+import { readWorkspaceFiles } from "@/lib/cache/workspace-reads";
 import { isListing, unwrapWorkspace } from "@/lib/cache/workspace-resources";
 import { getFileTypesParams } from "@/lib/utils";
 

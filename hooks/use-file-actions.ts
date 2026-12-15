@@ -151,6 +151,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
                       : {
                           users: saved.users,
                           shareExpiresAt: saved.shareExpiresAt,
+                          shareExpiresAtByUser: saved.shareExpiresAtByUser,
                         },
                 },
               ])
@@ -213,6 +214,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
                 changes: {
                   users: saved.users,
                   shareExpiresAt: saved.shareExpiresAt,
+                  shareExpiresAtByUser: saved.shareExpiresAtByUser,
                 },
               },
             ])

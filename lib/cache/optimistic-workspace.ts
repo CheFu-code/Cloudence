@@ -39,6 +39,7 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
     if (!listing && !dashboard) return data;
     const scope = sectionKey(key);
     const search = searchInput(key);
+    const outgoing = listing && key.startsWith("shared-by-me:files:");
     const original = listing ? data.documents : data.recentFiles;
     let documents = original;
     for (const change of changes) {
@@ -48,7 +49,7 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
         ...change.changes,
         pending: pending || undefined,
       };
-      const matches = scope ? (
+      const matches = outgoing ? updated.isOwner && (updated.users.length > 0 || updated.hasProtectedLinks || data.folders.find(folder => folder.id === updated.folderId)?.sharedWith?.length) : scope ? (
         scope[1] === sectionFor(updated.type) &&
         (!scope[2] ||
           updated.name.toLowerCase().includes(scope[2].toLowerCase())) &&
@@ -66,7 +67,7 @@ export function changeWorkspaceFiles(changes: FileChange[]): WorkspacePatch {
           ? Boolean(existing) || change.insert
           : shared
             ? updated.isOwner && updated.users.length > 0
-            : matches && (Boolean(existing) || scope?.[4] === 0 || (search && !search.offset)));
+            : matches && (Boolean(existing) || scope?.[4] === 0 || (search && !search.offset) || (outgoing && key === "shared-by-me:files:")));
       const index = documents.findIndex((file) => file.$id === updated.$id);
       if (index < 0 && !include) continue;
       documents = documents.filter((file) => file.$id !== updated.$id);
@@ -105,11 +106,13 @@ export function changeWorkspaceFolder(
         folders: folder ? saved.folders.map(value => value.id === id ? { ...folder, pending: pending || undefined } : value) : saved.folders.filter(value => value.id !== id),
       };
     }
-    if (!isListing(data) || scope?.[1] !== section) return data;
+    const outgoingFolders = key.startsWith("shared-by-me:folders:");
+    const outgoingFiles = key.startsWith("shared-by-me:files:");
+    if (!isListing(data) || (scope?.[1] !== section && !outgoingFiles && !outgoingFolders)) return data;
     const folders = data.folders.filter(
       (item) => item.id !== id && item.id !== folder?.id,
     );
-    if (folder) folders.push({ ...folder, pending: pending || undefined });
+    if (folder && (!outgoingFolders || folder.sharedWith?.length)) folders.push({ ...folder, pending: pending || undefined });
     return {
       ...data,
       folders,

@@ -315,6 +315,7 @@ const ActionDropdown = ({
                                     item.value,
                                 ),
                         )
+                        .sort((a, b) => Number(a.value === "delete") - Number(b.value === "delete"))
                         .map((actionItem) => {
                             const Icon = actionIcons[actionItem.value] || Info;
                             return (
