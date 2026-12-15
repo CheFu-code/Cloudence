@@ -1278,10 +1278,11 @@
 /* Workspace density and motion. The shared primitives use Animate UI tempo .85.
    CSS reveals use transition.reveal (300ms) at the same tempo. No ambient loops. */
 .workspace-shell { background: #fff; color: #334155; }
-.workspace-shell .sidebar { width: 72px !important; padding: 20px 12px 12px !important; }
+.workspace-shell .sidebar { width: 72px !important; height: 100dvh !important; overflow: hidden !important; padding: 20px 12px 12px !important; }
 .workspace-shell .sidebar > a:first-child { justify-content: center; }
+.workspace-shell .sidebar > a { flex-shrink: 0; }
 .workspace-shell .sidebar > a:first-child > div:last-child { display: none; }
-.workspace-shell .sidebar-nav { margin-top: 28px !important; }
+.workspace-shell .sidebar-nav { margin-top: 22px !important; }
 .workspace-shell .sidebar-nav-item { height: 40px !important; border-radius: 10px !important; gap: 10px !important; padding: 0 12px !important; font-size: 13px !important; }
 .workspace-shell .nav-icon { width: 19px !important; }
 .workspace-shell .shad-active { background: #e7f5f2 !important; color: #08766c !important; box-shadow: none !important; }
@@ -1318,6 +1319,27 @@
 .workspace-mobile-menu .nav-icon-active { filter: brightness(.45) sepia(1) saturate(4) hue-rotate(118deg) !important; }
 .workspace-mobile-menu .uploader-button, .workspace-mobile-menu .mobile-sign-out-button { height: 44px !important; gap: 10px !important; padding: 0 12px !important; border-radius: 10px !important; font-size: 13px !important; box-shadow: none !important; }
 .workspace-mobile-menu .uploader-button img, .workspace-mobile-menu .mobile-sign-out-button img { width: 18px; height: 18px; }
+
+/* Desktop scrolls the links while keeping Settings and the profile accessible.
+   The mobile menu already provides one scroll area around its navigation. */
+.workspace-navigation { display: flex; min-height: 0; flex-direction: column; gap: 0 !important; }
+.workspace-navigation .workspace-nav-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.workspace-nav-group { margin-top: 16px; }
+.workspace-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 6px; font-size: 10px; font-weight: 600; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.workspace-nav-footer { flex-shrink: 0; margin-top: 12px; padding-top: 8px; border-top: 1px solid #edf1f5; }
+.workspace-shell .workspace-nav-link { height: 36px !important; min-height: 36px; padding: 0 10px !important; font-size: 12px !important; font-weight: 500 !important; line-height: 18px !important; }
+.workspace-shell .workspace-nav-link-compact { height: 30px !important; min-height: 30px; font-size: 11px !important; }
+.workspace-nav-link:focus-visible { outline: 2px solid #0d9488; outline-offset: -2px; }
+.workspace-mobile-menu .workspace-navigation { flex: none !important; }
+.workspace-mobile-menu .workspace-nav-scroll { flex: none; overflow: visible; }
+.workspace-mobile-menu .workspace-nav-link { height: 40px !important; padding: 0 12px !important; font-size: 12px !important; font-weight: 500 !important; }
+.workspace-mobile-menu .workspace-nav-link-compact { height: 34px !important; font-size: 11px !important; }
+.workspace-mobile-menu .workspace-nav-group { margin-top: 14px; }
+.workspace-mobile-menu .workspace-nav-heading { padding-left: 12px; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .workspace-shell .workspace-nav-link { justify-content: center !important; padding: 0 !important; }
+  .workspace-shell .workspace-nav-group { border-top: 1px solid #edf1f5; padding-top: 10px; }
+}
 .workspace-shell .dashboard-recent-files h2 { font-size: 18px !important; }
 .workspace-shell .dashboard-recent-files ul { gap: 14px !important; }
 .workspace-shell .modal-submit-button,
