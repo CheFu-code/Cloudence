@@ -1162,10 +1162,6 @@
     @apply subtitle-2 flex-1 min-w-0 !important;
   }
 
-  .error-toast {
-    @apply bg-error border-error text-white !rounded-[10px] !important;
-  }
-
   /* Header */
   .header {
     @apply hidden items-center justify-between gap-4 p-4 sm:flex lg:py-5 xl:gap-6 !important;
@@ -1359,12 +1355,8 @@
 .workspace-shell input[type="checkbox"] { cursor: pointer; outline-offset: 4px; }
 .workspace-shell input[type="checkbox"]:disabled { cursor: default; }
 .workspace-spinner { animation: workspace-spin 1s linear infinite; }
-.app-toast[data-state="open"] { animation: workspace-toast-in 255ms cubic-bezier(.23, 1, .32, 1) both; }
-.app-toast[data-state="closed"], .app-toast[data-swipe="end"] { animation: workspace-toast-out 128ms cubic-bezier(.23, 1, .32, 1) both; }
 @keyframes workspace-page-in { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes workspace-item-in { from { opacity: .65; } to { opacity: 1; } }
-@keyframes workspace-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes workspace-toast-out { to { opacity: 0; transform: translateY(4px); } }
 @keyframes workspace-spin { to { transform: rotate(360deg); } }
 @supports (transition-timing-function: linear(0, 1)) {
   /* spring.press, sampled by Animate UI's css-timing script, at tempo .85. */
@@ -1406,13 +1398,8 @@
   .workspace-page, .workspace-file { animation-name: workspace-item-in; }
   .workspace-shell :where(button, a):active { transform: none !important; }
   .workspace-spinner { animation: workspace-pulse 1.5s ease-in-out infinite; }
-  .app-toast[data-state="open"] { animation-name: workspace-fade-in; }
-  .app-toast[data-state="closed"], .app-toast[data-swipe="end"] { animation-name: workspace-fade-out; }
-  .app-toast[data-swipe="move"] { transform: none !important; }
 }
 @keyframes workspace-pulse { 50% { opacity: .4; } }
-@keyframes workspace-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes workspace-fade-out { to { opacity: 0; } }
 
 @layer base {
   * {

@@ -3,8 +3,9 @@ import { Poppins } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
 import { AppMotionProvider } from "@/components/AppMotionProvider";
+import { WorkspaceSounds } from "@/components/WorkspaceSounds";
+import { Toaster } from "@/components/ui/sonner";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -113,6 +114,7 @@ export default function RootLayout({
       </head>
       <body className={`${poppins.variable} font-poppins antialiased`}>
         <AppMotionProvider>
+          <WorkspaceSounds />
           {children}
           <Toaster />
         </AppMotionProvider>

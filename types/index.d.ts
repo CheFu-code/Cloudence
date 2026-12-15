@@ -90,6 +90,7 @@ declare interface ShareInputProps {
 }
 
 declare interface CloudenceFolder {
+  color?: string;
   pending?: boolean;
   id: string;
   name: string;

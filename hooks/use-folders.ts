@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   saveFolder,
@@ -21,6 +21,8 @@ export function useFolders(section: string, currentFolderId?: string) {
   } | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [coloring, setColoring] = useState<CloudenceFolder | null>(null);
+  const colorLock = useRef(false);
   const [error, setError] = useState("");
   const router = useRouter();
   const query = useSearchParams();
@@ -41,6 +43,7 @@ export function useFolders(section: string, currentFolderId?: string) {
   const submit = async () => {
     if (!editing || busy || (!editing.remove && !name.trim())) return;
     const draft: CloudenceFolder = {
+      ...editing.folder,
       id: editing.folder?.id || `pending-${crypto.randomUUID()}`,
       name: name.trim(),
       section: section as CloudenceFolder["section"],
@@ -118,6 +121,32 @@ export function useFolders(section: string, currentFolderId?: string) {
       setBusy(false);
     }
   };
+  const setColor = async (folder: CloudenceFolder, color: string | null) => {
+    if (busy || colorLock.current || folder.pending) return;
+    setColoring(null);
+    if ((folder.color || null) === color) return;
+    const draft = { ...folder };
+    if (color === null) delete draft.color;
+    else draft.color = color;
+    const transaction = beginWorkspaceMutation(changeWorkspaceFolder(section, folder.id, draft), [`folders:${section}`]);
+    if (!transaction) return;
+    colorLock.current = true;
+    setBusy(true);
+    try {
+      const result = await saveFolder({ section, id: folder.id, color });
+      if ("error" in result) throw new Error(result.error);
+      const confirmed = result.folders?.find(item => item.id === folder.id);
+      if (!confirmed || (confirmed.color || null) !== color) throw new Error("The folder color could not be saved.");
+      transaction.commit(changeWorkspaceFolder(section, folder.id, confirmed));
+      toast({ title: color ? "Folder color updated" : "Folder color reset" });
+    } catch (cause) {
+      transaction.rollback();
+      toast({ title: "Could not change folder color", description: `${cause instanceof Error ? cause.message : "Please try again."} The previous color was restored.`, variant: "destructive" });
+    } finally {
+      colorLock.current = false;
+      setBusy(false);
+    }
+  };
   const cleanup = async () => {
     if (busy) return;
     setBusy(true);
@@ -152,5 +181,8 @@ export function useFolders(section: string, currentFolderId?: string) {
     submit,
     cleanup,
     cleanupRemaining,
+    coloring,
+    setColoring,
+    setColor,
   };
 }

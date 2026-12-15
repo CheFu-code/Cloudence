@@ -186,6 +186,7 @@ export default function FileSelectionToolbar({
                 <button
                     type="button"
                     aria-label="Clear selection"
+                    data-ui-sound="close"
                     onClick={selection.clear}
                     disabled={selection.busy}
                     className="flex size-9 shrink-0 items-center justify-center rounded-lg text-teal-800 hover:bg-teal-100"

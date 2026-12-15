@@ -8,7 +8,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useFolders } from "@/hooks/use-folders";
 import { folderHref, visibleFolders } from "@/lib/folder-view";
-import { Folder, MoreVertical, Pencil, Plus, Trash2, Pin, PinOff, FileArchive, Loader2 } from "lucide-react";
+import { Folder, MoreVertical, Pencil, Plus, Trash2, Pin, PinOff, FileArchive, Loader2, Palette } from "lucide-react";
+import { folderColor } from "@/lib/folder-colors";
 import { useBookmarks } from "./BookmarkProvider";
 import { useZipDownload } from "@/hooks/use-zip-download";
 import dynamic from "next/dynamic";
@@ -18,6 +19,7 @@ import { useMemo, useState } from "react";
 import type { FileDropTargets } from "@/hooks/use-file-drag-drop";
 
 const FolderEditor = dynamic(() => import("./FolderEditor"), { ssr: false });
+const FolderColorPicker = dynamic(() => import("./folders/FolderColorPicker"), { ssr: false });
 
 interface Props {
   section: string;
@@ -75,6 +77,10 @@ export default function FolderBrowser({
         <DropdownMenuItem onSelect={() => editor.begin(folder)}>
           <Pencil aria-hidden="true" />
           Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => editor.setColoring(folder)}>
+          <Palette aria-hidden="true" />
+          Change color
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => editor.begin(folder, true)}
@@ -162,6 +168,7 @@ export default function FolderBrowser({
       </div>
 
       {editor.editing && <FolderEditor editor={editor} section={section} />}
+      {editor.coloring && <FolderColorPicker folder={editor.coloring} onClose={() => editor.setColoring(null)} onSelect={color => editor.setColor(editor.coloring!, color)} />}
 
       {!folderId && folders.length > 0 && (
         <div className="space-y-2">
@@ -200,10 +207,12 @@ export default function FolderBrowser({
                 data-folder-drop-section={section}
                 data-folder-drop-disabled={folder.pending || undefined}
                 aria-busy={folder.pending || undefined}
+                style={folder.color ? { borderColor: `${folderColor(folder.color)}55`, backgroundColor: `${folderColor(folder.color)}08` } : undefined}
                 className="workspace-folder group relative isolate flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 hover:border-teal-200 hover:bg-teal-50/60"
               >
                 <Folder
                   className="size-4 shrink-0 fill-teal-50 text-teal-700"
+                  style={{ color: folderColor(folder.color), fill: `${folderColor(folder.color)}22` }}
                   aria-hidden="true"
                 />
                 <Link
@@ -219,7 +228,19 @@ export default function FolderBrowser({
                 >
                   {folder.name}
                 </Link>
-                {bookmarks.data?.pinned.includes(folder.id) && <Pin className="size-3 shrink-0 fill-teal-100 text-teal-600" aria-label="Pinned folder" />}
+                {bookmarks.data?.pinned.includes(folder.id) && (
+                  <button
+                    type="button"
+                    aria-label={`Unpin folder ${folder.name}`}
+                    title="Unpin folder"
+                    data-ui-sound="unstar"
+                    disabled={editor.busy || folder.pending || bookmarks.pending.has(`pinned:${folder.id}`)}
+                    onClick={() => bookmarks.toggle("pinned", folder)}
+                    className="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-lg text-teal-600 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 disabled:pointer-events-none disabled:opacity-50 sm:size-7"
+                  >
+                    <Pin className="size-3.5 fill-teal-100" aria-hidden="true" />
+                  </button>
+                )}
                 <div className="relative z-10 shrink-0">
                   {folderActions(folder)}
                 </div>

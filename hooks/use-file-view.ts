@@ -15,6 +15,8 @@ export function useFileView(files: CloudenceFile[], initialSort: string) {
     const savedView = window.localStorage.getItem(DEFAULT_FILE_VIEW_KEY);
     if (savedView === "grid" || savedView === "list") {
       setCurrentView(savedView);
+    } else {
+      setCurrentView(window.matchMedia("(max-width: 639px)").matches ? "list" : "grid");
     }
     setViewLoaded(true);
   }, []);

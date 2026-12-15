@@ -12,7 +12,6 @@ import WorkspaceContent from "@/components/WorkspaceContent";
 import WorkspaceFileDrop from "@/components/WorkspaceFileDrop";
 import { ContentIndexProvider } from "@/components/ContentIndexProvider";
 import { BookmarkProvider } from "@/components/BookmarkProvider";
-import { WorkspaceSounds } from "@/components/WorkspaceSounds";
 
 export const metadata: Metadata = {
   robots: {
@@ -36,7 +35,6 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     <WorkspacePlanProvider entitlement={entitlement}>
     <ContentIndexProvider key={currentUser.$id}>
     <WorkspaceFileDrop />
-    <WorkspaceSounds />
     <div className="workspace-shell flex h-dvh overflow-hidden">
       <a
         href="#main-content"

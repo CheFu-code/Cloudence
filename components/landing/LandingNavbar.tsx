@@ -6,6 +6,7 @@ import { BrandLogo } from "./BrandLogo";
 import { LandingMobileMenu } from "./LandingMobileMenu";
 import type { LandingUser } from "@/types/landing";
 import styles from "./landing.module.css";
+import { SoundToggle } from "@/components/SoundToggle";
 
 export async function LandingNavbar({
   user: providedUser,
@@ -27,6 +28,7 @@ export async function LandingNavbar({
           <Link href={user ? "/dashboard" : "/sign-in"}>
             {user ? "My workspace" : "Sign in"}
           </Link>
+          <div className="hidden md:block"><SoundToggle /></div>
           <Link
             href={user ? "/dashboard" : "/sign-up"}
             className={styles.navButton}
@@ -37,6 +39,7 @@ export async function LandingNavbar({
         </div>
       </div>
       <LandingMobileMenu>
+        <div className="flex items-center justify-between px-3 text-xs text-slate-500"><span>Sound effects</span><SoundToggle /></div>
         <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
           {navLinks.map((link) => (
             <a

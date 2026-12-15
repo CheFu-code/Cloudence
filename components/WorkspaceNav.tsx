@@ -8,6 +8,7 @@ import { NavLinkPending } from "./NavLinkPending";
 import { Settings, Star, Pin } from "lucide-react";
 import { useBookmarks } from "./BookmarkProvider";
 import { folderHref } from "@/lib/folder-view";
+import { folderColor } from "@/lib/folder-colors";
 
 export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
@@ -61,7 +62,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                 aria-label={`Pinned folder ${folder.name} in ${folder.section}`}
                 aria-current={pathname === `/${folder.section}` && query.get("folder") === folder.id ? "page" : undefined}
                 className={cn(mobile ? "mobile-nav-item" : "sidebar-nav-item", "!min-h-8 !py-1.5 !text-xs", pathname === `/${folder.section}` && query.get("folder") === folder.id && "shad-active")}>
-                <Pin className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" /><span className={cn("truncate", !mobile && "hidden lg:block")}>{folder.name}</span><NavLinkPending />
+                <Pin className="size-3.5 shrink-0 text-teal-600" style={{ color: folderColor(folder.color) }} aria-hidden="true" /><span className={cn("truncate", !mobile && "hidden lg:block")}>{folder.name}</span><NavLinkPending />
               </Link>
             </li>)}
           </ul>
