@@ -20,6 +20,7 @@ import {
   changeWorkspaceFolder,
 } from "@/lib/cache/optimistic-workspace";
 import type { WorkspacePatch } from "@/lib/cache/browser-workspace";
+import { useZipDownload } from "./use-zip-download";
 
 function focusFiles() {
   if (typeof window !== "undefined")
@@ -39,6 +40,7 @@ export function useFileSelection(
   const [busy, setBusy] = useState(false);
   const path = usePathname();
   const { toast } = useToast();
+  const zip = useZipDownload();
   useEffect(() => {
     setSelection([]);
   }, [scope]);
@@ -243,42 +245,39 @@ export function useFileSelection(
     }
   };
 
-  const download = async () => {
+  const download = async (asZip = false) => {
     if (busy || !selectedFiles.length) return;
     setBusy(true);
+    // Browsers can block all but the first automatic download from one gesture.
+    // Use one streamed archive for a multi-file selection, without buffering it
+    // into a browser Blob or requiring multiple-download permissions.
+    if (asZip || selectedFiles.length > 1) {
+      try { await zip.download({ fileIds: selectedFiles.map(file => file.$id) }); }
+      finally { setBusy(false); }
+      return;
+    }
     const feedback = toast({
-      title: "Preparing downloads",
-      description: `${selectedFiles.length} ${selectedFiles.length === 1 ? "file" : "files"} selected.`,
+      title: "Preparing download",
+      description: selectedFiles[0].name,
       duration: Infinity,
     });
     try {
       const result = await getFileDownloadUrls(selected);
       if ("error" in result) throw new Error(result.error);
-      let failed = 0;
-      for (const item of result.downloads) {
-        if (!("downloadUrl" in item) || !item.downloadUrl) {
-          failed++;
-          continue;
-        }
-        const link = document.createElement("a");
-        link.href = item.downloadUrl;
-        link.download =
-          item.name ||
-          selectedFiles.find((file) => file.$id === item.id)?.name ||
-          "download";
-        link.rel = "noopener noreferrer";
-        link.target = "_blank";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      }
+      const item = result.downloads.find(item => item.id === selectedFiles[0].$id);
+      if (!item || !("downloadUrl" in item) || !item.downloadUrl)
+        throw new Error(item && "error" in item ? String(item.error) : "The file could not be downloaded. Please try again.");
+      const link = document.createElement("a");
+      link.href = item.downloadUrl;
+      link.download = item.name || selectedFiles[0].name;
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       feedback.update({
         duration: 4500,
-        title: failed ? "Some downloads failed" : "Downloads requested",
-        description: failed
-          ? `${failed} files could not be downloaded. Please try again.`
-          : "If prompted, allow your browser to download multiple files.",
-        variant: failed ? "destructive" : "default",
+        title: "Download requested",
+        description: "Follow progress in your browser's downloads.",
       });
     } catch (error) {
       feedback.update({
@@ -321,6 +320,7 @@ export function useFileSelection(
     createAndMove,
     remove,
     download,
+    downloadAsZip: () => download(true),
     copyNames,
   };
 }

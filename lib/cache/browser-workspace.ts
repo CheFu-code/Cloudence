@@ -7,6 +7,7 @@ import {
   writeStored,
   updateStored,
 } from "./workspace-storage";
+import { activateImagePreviewCache, clearImagePreviews, invalidateImagePreviews } from "./image-preview-cache";
 
 export type Snapshot<T = unknown> = {
   data?: T;
@@ -123,6 +124,7 @@ export function hydrateWorkspace<T>(
 export function activateWorkspace(account: string) {
   if (activeAccount && activeAccount !== account) clearBrowserWorkspace();
   activeAccount = account;
+  activateImagePreviewCache(account);
   prepareStoredAccount(account);
 }
 
@@ -141,6 +143,7 @@ export function clearBrowserWorkspace(broadcast = true) {
   revisions.clear();
   clearStored();
   activeAccount = null;
+  activateImagePreviewCache(null);
   notify();
   if (broadcast && account) channel?.postMessage({ account, kind: "logout" });
 }
@@ -148,6 +151,7 @@ export function clearBrowserWorkspace(broadcast = true) {
 export function invalidateBrowserWorkspace(broadcast = true) {
   const account = activeAccount;
   if (!account) return;
+  clearImagePreviews();
   generations.set(account, generation(account) + 1);
   clearStored(account);
   for (const [id, entry] of entries) {
@@ -219,6 +223,7 @@ export function beginWorkspaceMutation(
     if (!mutations.has(token) || activeAccount !== account) return;
     mutations.delete(token);
     if (commit) {
+      invalidateImagePreviews(resources);
       for (const key of updateStored(account, (key, data) => confirmed(key, data, false))) affected.add(key);
       for (const [id, entry] of entries) {
         if (entry.account === account && entry.base !== undefined)

@@ -82,6 +82,18 @@ test('upload and sign-out failures expose API and network errors', async (t) => 
   await assert.rejects(client.signOutUser(), /Network unavailable/);
 });
 
+test('duplicate lookup sends only a fingerprint and size using the authenticated session', async t => {
+  const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+  t.mock.method(global, 'fetch', async (url, options) => {
+    assert.match(url, /\/cloudence\/files\/upload-check$/);
+    assert.equal(options.credentials, 'include'); assert.equal(options.cache, 'no-store');
+    assert.deepEqual(JSON.parse(options.body), { sha256: 'b'.repeat(64), size: 1024 });
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    return new Response(JSON.stringify({ duplicate: true, name: 'existing.txt' }));
+  });
+  assert.deepEqual(await client.checkUploadDuplicate('b'.repeat(64), 1024), { duplicate: true, name: 'existing.txt' });
+});
+
 test('upload progress reaches the caller and cancellation aborts the request', async (t) => {
   const requests = installXHR(t, () => new Promise(() => {}));
   const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
@@ -99,7 +111,7 @@ test('upload progress reaches the caller and cancellation aborts the request', a
   assert.equal(requests.length, 1);
 });
 
-function uploaderHarness(t) {
+function uploaderHarness(t, duplicate = false) {
   const slots = [];
   let cursor = 0;
   let drop;
@@ -142,8 +154,9 @@ function uploaderHarness(t) {
     '@/lib/ocr/upload-events': { indexUploadedFile() {} },
     '@/lib/upload-queue': queue,
     '@/lib/upload-validation': validation,
+    '@/lib/upload-deduplication': load('lib/upload-deduplication.ts', { '@/lib/upload-fingerprint': { fingerprintUpload: async () => duplicate ? 'a'.repeat(64) : null } }),
     '@/lib/actions/file.actions': { getUploadPlan: async () => 'free', refreshWorkspace: async () => { invalidations++; } },
-    '@/lib/client-api': { UploadError, uploadFile: (file, options) => new Promise((resolve, reject) => {
+    '@/lib/client-api': { UploadError, checkUploadDuplicate: async () => ({ duplicate, name: 'already.txt' }), uploadFile: (file, options) => new Promise((resolve, reject) => {
       uploads.push({ file, options, resolve, reject });
       options.signal.addEventListener('abort', () => reject(new DOMException('Canceled', 'AbortError')), { once: true });
     }) },
@@ -179,6 +192,18 @@ test('canceling a preview aborts only that file and releases every preview URL',
   assert.equal(h.invalidations(), 1);
   assert.equal(nodes(render()).filter((node) => node.type === 'progress').length, 0);
   cleanup();
+});
+
+test('duplicate uploads show one explanatory toast without transfer or workspace refresh', async t => {
+  const h = uploaderHarness(t, true);
+  await h.drop([new File(['same'], 'report.txt')]);
+  assert.equal(h.uploads.length, 0);
+  assert.equal(h.toasts.length, 1);
+  assert.equal(h.toasts[0].title, 'This file is already uploaded');
+  assert.match(h.toasts[0].description, /report.txt.*No extra copy/);
+  assert.equal(h.invalidations(), 0); assert.equal(h.refreshes(), 0);
+  assert.equal(h.revoked.length, 1);
+  h.cleanup();
 });
 
 test('logout navigates only after success and shows a red error toast on failure', async () => {

@@ -38,7 +38,6 @@ import {
 } from "@/components/ui/dialog";
 import type { useFileSelection } from "@/hooks/use-file-selection";
 import { Input } from "@/components/ui/input";
-import { useZipDownload } from "@/hooks/use-zip-download";
 
 export default function FileSelectionToolbar({
     selection,
@@ -50,7 +49,6 @@ export default function FileSelectionToolbar({
     const [movePickerOpen, setMovePickerOpen] = useState(false);
     const [folderName, setFolderName] = useState("");
     const count = selection.selected.length;
-    const zip = useZipDownload();
     return (
         <>
             <div
@@ -70,12 +68,12 @@ export default function FileSelectionToolbar({
                         <Button
                             variant="ghost"
                             size="icon"
-                            disabled={selection.busy || zip.preparing}
+                            disabled={selection.busy}
                             className="size-9 rounded-lg bg-transparent p-0 text-teal-800 shadow-none hover:bg-teal-50 focus-visible:ring-teal-600"
                             aria-label="Selected file actions"
                             title="Selected file actions"
                         >
-                            {selection.busy || zip.preparing ? (
+                            {selection.busy ? (
                                 <Loader2 className="workspace-spinner size-4" />
                             ) : (
                                 <MoreHorizontal
@@ -152,13 +150,13 @@ export default function FileSelectionToolbar({
                                 selection.download();
                             }}
                         >
-                            <Download />
-                            Download selected
+                            {count > 1 ? <FileArchive /> : <Download />}
+                            {count > 1 ? "Download selected as ZIP" : "Download selected"}
                         </DropdownMenuItem>
-                        <DropdownMenuItem disabled={zip.preparing || selection.busy} onSelect={() => zip.download({ fileIds: selection.selected })}>
+                        {count === 1 && <DropdownMenuItem disabled={selection.busy} onSelect={() => selection.downloadAsZip()}>
                             <FileArchive />
                             Download as ZIP
-                        </DropdownMenuItem>
+                        </DropdownMenuItem>}
                         <DropdownMenuItem
                             onSelect={() => {
                                 selection.copyNames();

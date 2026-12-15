@@ -5,7 +5,7 @@ function element(event: Event) {
   return event.target instanceof Element ? event.target : null;
 }
 
-const MENU_OPTION = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]';
+const MENU_OPTION = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], .workspace-nav-link';
 
 export function connectInteractionSounds() {
   initializeSounds();

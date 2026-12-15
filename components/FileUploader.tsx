@@ -90,7 +90,9 @@ const FileUploader = ({ className }: Props) => {
                                 Math.max(0, entry.progress),
                             );
                             const saving = !entry.queued && progress >= 100;
-                            const status = entry.queued
+                            const status = entry.checking
+                                ? "Checking for duplicates..."
+                                : entry.queued
                                 ? "Queued"
                                 : saving
                                   ? "Saving file..."

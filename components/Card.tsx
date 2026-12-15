@@ -40,6 +40,7 @@ export default function Card({ file, selection, actions, drag }: CardProps) {
           extension={file.extension}
           url={file.url}
           previewName={file.pending ? undefined : file.name}
+          previewVersion={file.$updatedAt}
           className="workspace-file-thumbnail"
           imageClassName="workspace-file-icon"
         />

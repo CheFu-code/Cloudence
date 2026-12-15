@@ -36,6 +36,27 @@ async function request(
   return data || {};
 }
 
+export async function checkUploadDuplicate(sha256: string, size: number, signal?: AbortSignal): Promise<{ duplicate: boolean; name?: string }> {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 8000);
+  try {
+    const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/cloudence/files/upload-check`, {
+      method: 'POST', credentials: 'include', cache: 'no-store', signal: controller.signal,
+      headers: { 'Content-Type': 'application/json', 'x-chefu-app': 'cloudence' },
+      body: JSON.stringify({ sha256, size }),
+    });
+    if (!response.ok) throw new Error('Duplicate check unavailable.');
+    const data = await response.json();
+    return { duplicate: data?.duplicate === true, ...(typeof data?.name === 'string' ? { name: data.name } : {}) };
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
+  }
+}
+
 export function uploadFile(
   file: File,
   options: {
@@ -44,7 +65,7 @@ export function uploadFile(
     folderId?: string;
     versionOf?: string;
   } = {},
-): Promise<CloudenceFile> {
+): Promise<CloudenceFile & { duplicate?: boolean }> {
   const body = new FormData();
   body.append("file", file, file.name);
   body.append("name", file.name);
@@ -101,7 +122,7 @@ export function uploadFile(
         return;
       }
       cleanup();
-      resolve(normalizeFile(data));
+      resolve({ ...normalizeFile(data), ...(data.duplicate === true ? { duplicate: true } : {}) });
     };
     options.signal?.addEventListener("abort", cancel, { once: true });
     try {

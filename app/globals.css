@@ -1323,19 +1323,31 @@
 /* Desktop scrolls the links while keeping Settings and the profile accessible.
    The mobile menu already provides one scroll area around its navigation. */
 .workspace-navigation { display: flex; min-height: 0; flex-direction: column; gap: 0 !important; }
-.workspace-navigation .workspace-nav-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.workspace-navigation .workspace-nav-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .workspace-nav-group { margin-top: 16px; }
 .workspace-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 6px; font-size: 10px; font-weight: 600; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
 .workspace-nav-footer { flex-shrink: 0; margin-top: 12px; padding-top: 8px; border-top: 1px solid #edf1f5; }
 .workspace-shell .workspace-nav-link { height: 36px !important; min-height: 36px; padding: 0 10px !important; font-size: 12px !important; font-weight: 500 !important; line-height: 18px !important; }
 .workspace-shell .workspace-nav-link-compact { height: 30px !important; min-height: 30px; font-size: 11px !important; }
 .workspace-nav-link:focus-visible { outline: 2px solid #0d9488; outline-offset: -2px; }
+.workspace-navigation { position: relative; isolation: isolate; overflow: hidden; }
+.workspace-navigation > :not(.workspace-nav-highlight) { position: relative; z-index: 1; }
+.workspace-nav-highlight { position: absolute; pointer-events: none; top: 0; inset-inline: 0; height: 30px; border-radius: 10px; background: #0f766e0d; }
+.workspace-navigation .workspace-nav-link:active { transform: none !important; }
 .workspace-mobile-menu .workspace-navigation { flex: none !important; }
 .workspace-mobile-menu .workspace-nav-scroll { flex: none; overflow: visible; }
 .workspace-mobile-menu .workspace-nav-link { height: 40px !important; padding: 0 12px !important; font-size: 12px !important; font-weight: 500 !important; }
 .workspace-mobile-menu .workspace-nav-link-compact { height: 34px !important; font-size: 11px !important; }
 .workspace-mobile-menu .workspace-nav-group { margin-top: 14px; }
 .workspace-mobile-menu .workspace-nav-heading { padding-left: 12px; }
+
+:is(.workspace-nav-scroll, .workspace-menu-scroll, .uploader-preview-list > ul)::-webkit-scrollbar { width: 3px; height: 3px; }
+:is(.workspace-nav-scroll, .workspace-menu-scroll, .uploader-preview-list > ul)::-webkit-scrollbar-track { background: transparent; }
+:is(.workspace-nav-scroll, .workspace-menu-scroll, .uploader-preview-list > ul)::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+:is(.workspace-nav-scroll, .workspace-menu-scroll, .uploader-preview-list > ul)::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+@supports not selector(::-webkit-scrollbar) {
+  :is(.workspace-nav-scroll, .workspace-menu-scroll, .uploader-preview-list > ul) { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+}
 @media (min-width: 640px) and (max-width: 1023px) {
   .workspace-shell .workspace-nav-link { justify-content: center !important; padding: 0 !important; }
   .workspace-shell .workspace-nav-group { border-top: 1px solid #edf1f5; padding-top: 10px; }
@@ -1394,7 +1406,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .workspace-file:hover { border-color: #bad7d1; box-shadow: 0 3px 12px #0f766e08; }
-  .workspace-shell .sidebar-nav-item:hover { background: #f0f7f5; }
+  .workspace-shell .sidebar-nav-item:not(.workspace-nav-link):hover { background: #f0f7f5; }
 }
 @media (min-width: 1024px) {
   .workspace-shell .sidebar { width: 212px !important; padding: 22px 16px 12px !important; }

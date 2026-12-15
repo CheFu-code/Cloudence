@@ -38,3 +38,25 @@ expires after 30 days, is sanitized to remove signed URLs and secrets, and norma
 disappears when the tab is closed. Logout and account switches clear the store;
 late responses cannot repopulate the previous account. Permission failures drop
 denied data, and original files still require fresh backend access checks.
+
+## Hover images
+
+Large hover previews have a separate account-scoped memory cache. The first hover
+fetches authenticated image bytes; subsequent hovers reuse a Blob URL for up to
+five minutes, including across workspace navigation. Concurrent requests share
+one fetch. File modification timestamps distinguish versions, and successful
+file mutations discard affected previews. Explicit workspace refresh/invalidation,
+logout, and account changes clear them; a page reload starts with an empty cache.
+
+The cache retains at most 20 inactive/active entries with a 40 MiB budget, evicting
+least-used inactive images first. Open previews are leased until closed; their
+bytes can temporarily exceed the budget when several previews remain open.
+Originals above 20 MiB fall back to the existing direct-image viewer rather than
+retaining large buffers. Partial reads abort when their last viewer closes, and
+failed responses are not cached. Blob URLs are revoked on eviction/cleanup.
+
+No image data is written to session storage, local storage, IndexedDB, or a service
+worker. Server `no-store` responses and fresh authorization on original-file
+requests remain unchanged. A previously authorized cached image can remain
+visible after remote access changes until expiry or refresh; it is not a grant
+for future downloads.

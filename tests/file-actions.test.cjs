@@ -274,6 +274,7 @@ test('bulk selection caps at 50 and makes one move request for visible files', a
   const requests = [];
   const toasts = [];
   const { useFileSelection } = load('hooks/use-file-selection.ts', {
+    './use-zip-download': { useZipDownload: () => ({ download: async () => {} }) },
     react: { useState: (value) => {
       const position = cursor++;
       if (!(position in slots)) slots[position] = value;

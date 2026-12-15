@@ -129,10 +129,11 @@ test('popup and hover sounds follow menu events without duplicates or touch/disa
     label = '';
     disabled = false;
     menu = null;
+    sidebar = null;
     closest(selector) {
       if (selector.includes('[disabled]') && this.disabled) return this;
       if (selector.includes('[data-ui-sound="none"]') && this.dataset.uiSound === 'none') return this;
-      if (!selector.includes('button') && selector.includes('[role="menuitem"]')) return this.menu;
+      if (!selector.includes('button') && selector.includes('[role="menuitem"]')) return this.menu || (selector.includes('.workspace-nav-link') ? this.sidebar : null);
       return selector.includes('button') ? this : null;
     }
     hasAttribute(name) { return this.popup && (name === 'aria-haspopup' || name === 'aria-expanded'); }
@@ -199,6 +200,13 @@ test('popup and hover sounds follow menu events without duplicates or touch/disa
   assert.equal(cues.length, afterHover);
   events.get('pointerover')({ ...hover, target: otherOption, relatedTarget: target });
   assert.equal(cues.length, afterHover + 1);
+  const nav = new Element(); nav.sidebar = nav;
+  events.get('pointerover')({ ...hover, target: nav, relatedTarget: otherOption });
+  assert.equal(cues.length, afterHover + 2);
+  const navIcon = new Element(); navIcon.sidebar = nav;
+  events.get('pointerover')({ ...hover, target: navIcon, relatedTarget: nav });
+  events.get('pointerover')({ ...hover, target: nav, pointerType: 'touch' });
+  assert.equal(cues.length, afterHover + 2);
   dispose();
   assert.equal(events.size, 0);
 });

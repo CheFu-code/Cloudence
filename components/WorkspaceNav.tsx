@@ -23,6 +23,7 @@ import { folderHref } from "@/lib/folder-view";
 import { folderColor } from "@/lib/folder-colors";
 import { NavLinkPending } from "./NavLinkPending";
 import { useBookmarks } from "./BookmarkProvider";
+import { WorkspaceNavHighlight } from "./WorkspaceNavHighlight";
 
 const fileIcons: Record<string, LucideIcon> = {
     "/documents": FileText,
@@ -113,7 +114,7 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
     const pinned = bookmarks.data?.folders || [];
     const folderId = query.get("folder");
 
-    return (
+    const navigation = (
         <nav
             className={cn(
                 "workspace-navigation",
@@ -231,16 +232,18 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
                                     />
                                 </li>
                             ))}
-                            <li>
-                                <NavItem
-                                    href="/pinned-folders"
-                                    label="View all pinned folders"
-                                    icon={FolderSearch}
-                                    active={pathname === "/pinned-folders"}
-                                    mobile={mobile}
-                                    compact
-                                />
-                            </li>
+                            {pinned.length > 5 && (
+                                <li>
+                                    <NavItem
+                                        href="/pinned-folders"
+                                        label="View all pinned folders"
+                                        icon={FolderSearch}
+                                        active={pathname === "/pinned-folders"}
+                                        mobile={mobile}
+                                        compact
+                                    />
+                                </li>
+                            )}
                         </ul>
                     </div>
                 )}
@@ -257,4 +260,5 @@ export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
             </div>
         </nav>
     );
+    return <WorkspaceNavHighlight>{navigation}</WorkspaceNavHighlight>;
 }

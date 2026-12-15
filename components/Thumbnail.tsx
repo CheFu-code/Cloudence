@@ -10,6 +10,7 @@ interface Props {
     imageClassName?: string;
     className?: string;
     previewName?: string;
+    previewVersion?: string;
 }
 
 export const Thumbnail = ({
@@ -19,6 +20,7 @@ export const Thumbnail = ({
     imageClassName,
     className,
     previewName,
+    previewVersion,
 }: Props) => {
     // Determine if it's a standard image or a PDF that needs a thumbnail
     const isImage = type === "image" && extension !== "svg";
@@ -53,7 +55,7 @@ export const Thumbnail = ({
     );
 
     return isImage && url && previewName ? (
-        <ImageHoverPreview src={url} name={previewName}>
+        <ImageHoverPreview src={url} name={previewName} version={previewVersion}>
             {thumbnail}
         </ImageHoverPreview>
     ) : thumbnail;

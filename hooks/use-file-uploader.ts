@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { uploadFile, UploadError } from "@/lib/client-api";
+import { checkUploadDuplicate, uploadFile, UploadError } from "@/lib/client-api";
+import { createUploadBatch } from "@/lib/upload-deduplication";
 import { MAX_UPLOAD_FILES, runUploadQueue } from "@/lib/upload-queue";
 import { validateUploadFile } from "@/lib/upload-validation";
 import { getUploadPlan, refreshWorkspace } from "@/lib/actions/file.actions";
@@ -20,6 +21,7 @@ interface UploadEntry {
   controller: AbortController;
   progress: number;
   queued: boolean;
+  checking?: boolean;
 }
 
 export function useFileUploader() {
@@ -88,7 +90,9 @@ export function useFileUploader() {
       }));
       entries.forEach((entry) => active.current.set(entry.id, entry));
       setFiles(entries);
-      const results = { uploaded: 0, failed: 0, canceled: 0, skipped: 0 };
+      const results = { uploaded: 0, duplicates: 0, failed: 0, canceled: 0, skipped: 0 };
+      const uploadBatch = createUploadBatch(checkUploadDuplicate);
+      let firstDuplicate = "";
       let firstError = "";
       let stopped = false;
 
@@ -120,32 +124,46 @@ export function useFileUploader() {
             }
             const preview: CloudenceFile = { $id: `upload-${entry.id}`, name: file.name, type: type as FileType, extension, size: file.size, url: entry.url, folderId,
               isOwner: true, owner: { id: activeWorkspaceAccount() || "", fullName: "You", email: "" }, users: [], $createdAt: new Date().toISOString(), $updatedAt: new Date().toISOString() };
-            const transaction = beginWorkspaceMutation(changeWorkspaceFiles([{ file: preview, insert: true }]), [`upload:${entry.id}`]);
             try {
-              setFiles((previous) =>
-                previous.map((item) =>
-                  item.id === entry.id ? { ...item, queued: false } : item,
-                ),
-              );
-              const uploaded = await uploadFile(file, {
-                folderId,
-                signal: entry.controller.signal,
-                onProgress: (progress) =>
+              setFiles(previous => previous.map(item => item.id === entry.id ? { ...item, checking: true } : item));
+              const result = await uploadBatch(file, entry.controller.signal, async () => {
+                const transaction = beginWorkspaceMutation(changeWorkspaceFiles([{ file: preview, insert: true }]), [`upload:${entry.id}`]);
+                try {
                   setFiles((previous) =>
                     previous.map((item) =>
-                      item.id === entry.id ? { ...item, progress } : item,
+                      item.id === entry.id ? { ...item, queued: false, checking: false } : item,
                     ),
-                  ),
+                  );
+                  const uploaded = await uploadFile(file, {
+                    folderId,
+                    signal: entry.controller.signal,
+                    onProgress: (progress) =>
+                      setFiles((previous) =>
+                        previous.map((item) =>
+                          item.id === entry.id ? { ...item, progress } : item,
+                        ),
+                      ),
+                  });
+                  if (uploaded.duplicate) transaction?.rollback();
+                  else transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]));
+                  return uploaded;
+                } catch (error) {
+                  transaction?.rollback();
+                  throw error;
+                }
               });
-              transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]));
+              if (result.duplicate) {
+                results.duplicates++;
+                firstDuplicate ||= file.name;
+                return;
+              }
               results.uploaded++;
-              if (uploadPlan !== 'free' && uploaded?.$id) indexUploadedFile(uploaded);
+              if (uploadPlan !== 'free' && result.file.$id) indexUploadedFile(result.file);
 
               setFiles((prevFiles) =>
                 prevFiles.filter((item) => item.id !== entry.id),
               );
             } catch (error) {
-              transaction?.rollback();
               if (error instanceof Error && error.name === "AbortError") {
                 results.canceled++;
                 return;
@@ -184,8 +202,12 @@ export function useFileUploader() {
           toast({
             title: results.failed
               ? "Some files could not be uploaded"
+              : results.duplicates && !results.uploaded && !results.canceled && !results.skipped
+                ? results.duplicates === 1 ? "This file is already uploaded" : "These files are already uploaded"
               : "Upload batch finished",
-            description: `${results.uploaded} uploaded, ${results.failed} failed, ${results.canceled} canceled, ${results.skipped} skipped.${firstError ? ` ${firstError}` : ""}`,
+            description: results.duplicates === 1 && !results.uploaded && !results.failed && !results.canceled && !results.skipped
+              ? `${firstDuplicate} already exists in your Cloudence. No extra copy was saved.`
+              : `${results.uploaded} uploaded, ${results.duplicates ? `${results.duplicates} already uploaded, ` : ""}${results.failed} failed, ${results.canceled} canceled, ${results.skipped} skipped.${firstError ? ` ${firstError}` : ""}`,
             ...(results.failed ? { className: "error-toast" } : {}),
           });
         }
