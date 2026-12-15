@@ -31,6 +31,7 @@ test('file actions render a small trigger until activated and open on the first 
   let activated = false;
   const jsx = (type, props) => ({ type, props });
   const { default: LazyActions } = load('components/LazyFileActions.tsx', {
+    '@/hooks/use-file-context-menu': { useFileContextMenu: () => ({ surface: {}, request: undefined }) },
     react: { useState: () => [activated, (value) => { activated = value; }] },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'next/image': 'Image',
@@ -39,11 +40,11 @@ test('file actions render a small trigger until activated and open on the first 
       return 'LoadedActions';
     },
   });
-  const initial = LazyActions({ file: example });
+  const initial = LazyActions({ file: example }).props.children;
   assert.equal(initial.type, 'button');
   assert.equal(initial.props['aria-expanded'], false);
   initial.props.onClick();
-  const opened = LazyActions({ file: example });
+  const opened = LazyActions({ file: example }).props.children;
   assert.equal(opened.type, 'LoadedActions');
   assert.equal(opened.props.initialOpen, true);
   assert.equal(opened.props.file, example);

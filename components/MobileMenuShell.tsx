@@ -21,9 +21,11 @@ export function MobileMenuShell({
       <SheetTrigger aria-label="Open navigation">
         <Image src="/assets/icons/menu.svg" alt="" width={30} height={30} />
       </SheetTrigger>
-      <SheetContent className="shad-sheet h-screen px-3">
-        <SheetTitle>{title}</SheetTitle>
+      <SheetContent className="workspace-mobile-menu shad-sheet flex !h-dvh flex-col gap-0 overflow-hidden px-3 pb-0" aria-describedby={undefined}>
+        <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+        <div className="shrink-0 border-b border-slate-100 pr-8">{title}</div>
         <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(12px,env(safe-area-inset-bottom))] pt-2"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}

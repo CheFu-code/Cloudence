@@ -1,7 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "./user.actions";
-import { getDashboardData, getFiles, getTotalSpaceUsed } from "./file.actions";
+import { getDashboardData, getFiles, getSharedWithMeFiles, getTotalSpaceUsed } from "./file.actions";
 
 async function read<T>(accountId: string, loader: () => Promise<T>) {
   try {
@@ -26,4 +26,8 @@ export async function readWorkspaceDashboard(accountId: string) {
 
 export async function readWorkspaceUsage(accountId: string) {
   return read(accountId, () => getTotalSpaceUsed(true));
+}
+
+export async function readSharedWithMe(accountId: string, cursor = "", folderCursor = "", folderId = "") {
+  return read(accountId, () => getSharedWithMeFiles(cursor, folderCursor, folderId));
 }

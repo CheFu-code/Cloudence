@@ -37,7 +37,7 @@ function DashboardView({ recentFiles, quota }: DashboardData) {
                 {recentFiles.length > 0 ? (
                     <ul className="mt-5 flex flex-col gap-5">
                         {recentFiles.map((file: CloudenceFile) => (
-                            <li className="flex items-center justify-between gap-3" key={file.$id}>
+                            <li className="flex items-center justify-between gap-3" key={file.$id} data-file-id={file.$id}>
                                 <Link
                                     href={file.url}
                                     target="_blank"

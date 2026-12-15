@@ -1,5 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { FileMenuPoint } from "@/hooks/use-file-context-menu";
+
 import {
     Dialog,
     DialogContent,
@@ -57,11 +61,15 @@ const ActionDropdown = ({
     file,
     folders,
     initialOpen = false,
+    contextRequest,
 }: {
     file: CloudenceFile;
     folders?: CloudenceFolder[];
     initialOpen?: boolean;
+    contextRequest?: FileMenuPoint;
 }) => {
+    const [contextPoint, setContextPoint] = useState(contextRequest);
+    const moreButton = useRef<HTMLButtonElement>(null);
     const features = useWorkspaceFeatures();
     const bookmarks = useBookmarks();
     const starred = bookmarks.data?.starred.includes(file.$id) || false;
@@ -89,7 +97,26 @@ const ActionDropdown = ({
         handleRemoveUser,
         handleDownload,
     } = useFileActions(file, initialOpen);
+    useEffect(() => {
+        if (contextRequest) {
+            setContextPoint(contextRequest);
+            setIsDropdownOpen(true);
+        }
+    }, [contextRequest, setIsDropdownOpen]);
     const destinations = moveDestinations(folders || [], [file]);
+    const trigger = (
+        <DropdownMenuTrigger
+            ref={contextPoint ? undefined : moreButton}
+            style={contextPoint ? { position: "fixed", left: contextPoint.x, top: contextPoint.y, width: 0, height: 0, opacity: 0, pointerEvents: "none" } : undefined}
+            tabIndex={contextPoint ? -1 : undefined}
+            aria-hidden={contextPoint ? true : undefined}
+            disabled={isLoading || file.pending}
+            className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+            aria-label={`Actions for ${file.name}`}
+        >
+            <MoreHorizontal className="size-4 text-slate-400" aria-hidden="true" />
+        </DropdownMenuTrigger>
+    );
 
     const renderDialogContent = () => {
         if (
@@ -228,17 +255,27 @@ const ActionDropdown = ({
                 open={isDropdownOpen}
                 onOpenChange={setIsDropdownOpen}
             >
-                <DropdownMenuTrigger
-                    disabled={isLoading || file.pending}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
-                    aria-label={`Actions for ${file.name}`}
+                {contextPoint && (
+                    <button ref={moreButton} type="button" aria-label={`Actions for ${file.name}`} aria-haspopup="menu" aria-expanded={isDropdownOpen}
+                        disabled={isLoading || file.pending}
+                        onClick={() => { setContextPoint(undefined); setIsDropdownOpen(!isDropdownOpen); }}
+                        className="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600">
+                        <MoreHorizontal className="size-4 text-slate-400" aria-hidden="true" />
+                    </button>
+                )}
+                {/* Portal the cursor anchor outside cards with paint containment or transforms. */}
+                {contextPoint ? createPortal(trigger, document.body) : trigger}
+                <DropdownMenuContent
+                    align={contextPoint ? "start" : "center"}
+                    collisionPadding={8}
+                    className="max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto"
+                    onCloseAutoFocus={event => {
+                        if (contextPoint) {
+                            event.preventDefault();
+                            if (!isModalOpen) moreButton.current?.focus();
+                        }
+                    }}
                 >
-                    <MoreHorizontal
-                        className="size-4 text-slate-400"
-                        aria-hidden="true"
-                    />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
                     <DropdownMenuLabel className="max-w-[200px] truncate">
                         {file.name}
                     </DropdownMenuLabel>

@@ -53,7 +53,7 @@ export default function StorageHealthView({
             {bucket.items.length ? (
               <ul className="mt-4 divide-y divide-slate-100">
                 {bucket.items.map(({ file, reason, keepName }) => (
-                  <li key={file.$id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <li key={file.$id} data-file-id={file.$id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-slate-900">
                         {file.name}.{file.extension}

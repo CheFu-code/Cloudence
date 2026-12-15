@@ -25,23 +25,22 @@ export default function MobileNavigation({ fullName, avatar, email }: Props) {
               <Image
                 src={avatar || avatarPlaceholderUrl}
                 alt="Avatar"
-                width={44}
-                height={44}
+                width={32}
+                height={32}
                 className="header-user-avatar"
               />
-              <div>
-                <p className="subtitle-2 capitalize">{fullName}</p>
-                <p className="caption">{email}</p>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold capitalize">{fullName}</p>
+                <p className="truncate text-[11px] font-normal">{email}</p>
               </div>
             </div>
-            <hr className="mb-4 border-light-200/20" />
           </>
         }
       >
-        <div className="flex items-center justify-between px-3 pb-2 text-xs text-slate-500"><span>Sound effects</span><SoundToggle /></div>
+        <div className="flex items-center justify-between px-3 pb-1 text-xs text-slate-500"><span>Sound effects</span><SoundToggle /></div>
         <WorkspaceNav mobile />
-        <hr className="my-5 border-light-200/20" />
-        <div className="flex flex-col justify-between gap-5 pb-5">
+        <hr className="my-3 border-light-200/20" />
+        <div className="flex flex-col gap-2 pb-2">
           <FileUploader />
           <LogoutButton mobile />
         </div>

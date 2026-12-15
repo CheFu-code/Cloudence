@@ -142,6 +142,17 @@ export async function getFiles({
     };
 }
 
+export async function getSharedWithMeFiles(cursor = "", folderCursor = "", folderId = "") {
+    const params = new URLSearchParams();
+    if (cursor) params.set("cursor", cursor);
+    if (folderCursor) params.set("folderCursor", folderCursor);
+    if (folderId) params.set("folder", folderId);
+    const result = await request<{ documents: Record<string, unknown>[]; nextCursor: string | null; sharedFolders: SharedCloudenceFolder[]; nextFolderCursor: string | null; sharedFolder?: SharedCloudenceFolder }>(`/cloudence/files/shared-with-me?${params}`);
+    const documents = result.documents.map(normalizeFile);
+    return { documents, total: documents.length, folders: [] as CloudenceFolder[], nextCursor: result.nextCursor ?? undefined,
+        sharedFolders: result.sharedFolders || [], nextFolderCursor: result.nextFolderCursor ?? undefined, sharedFolder: result.sharedFolder };
+}
+
 export async function getTotalSpaceUsed(fresh = false) {
     return request<{
         image: { size: number; latestDate: string };
@@ -257,6 +268,10 @@ export async function saveFolder(input: { section: string; name?: string; id?: s
     if ("error" in result) return result;
     if (input.refresh !== false) revalidatePath(`/${input.section}`);
     return result;
+}
+
+export async function updateFolderSharing(id: string, users: string[]) {
+    return safeRequest<{ folder: CloudenceFolder }>(`/cloudence/files/folders/${encodeURIComponent(id)}/sharing`, { method: "PATCH", body: JSON.stringify({ users }) });
 }
 
 export async function moveFileToFolder({ fileId, folderId, path }: { fileId: string; folderId: string | null; path: string }) {

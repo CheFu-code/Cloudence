@@ -1,0 +1,11 @@
+# Shared with me and folder sharing
+
+`/shared-with-me` lists incoming individual file shares and shared folders. Each uses cursor pagination (100 scanned files, 50 scanned folder grants); expired/deleted entries do not prevent advancing to later pages. The view uses the existing account-scoped workspace cache, mobile view defaults and action menus. Refresh retrieves current permissions. Authorization failures clear cached entries through the existing cache behavior.
+
+Folder owners use **Share folder** in the folder menu to manage up to 50 email recipients. Access is read-only and includes current and future files belonging to the folder owner. Third-party files in the owner's personal organizer are excluded. A recipient can download, star or organize accessible files in their own folders but cannot rename, delete or reshare the owner's folder/files.
+
+Folder grants live in the owner's existing `cloudenceFolders/{uid}` settings as `sharedWith`. The backend atomically maintains `cloudenceFolderShares/{folderId}` as a recipient lookup containing only `ownerId` and `users`. Received folder metadata is resolved against current owner settings, so stale index entries cannot grant access. Renames/colors are read from those settings rather than duplicated into the index. Existing folders need no migration; index records are created when sharing is enabled.
+
+File-content, preview, delivery, download, ZIP, star and personal-placement authorization uses current owner folder settings when there is no valid direct file share. Owner settings are reused within a bounded request, never cached as an authorization grant across requests. Moving a file out, deleting the folder or removing a recipient stops future inherited authorization; independent file shares still apply. Previously downloaded content and already issued delivery grants follow the existing delivery lifecycle.
+
+Share changes update the owner's cache optimistically, then commit or roll back with Sonner feedback. Other accounts fetch new grants on refresh; there is no background polling or per-file permission fan-out. The existing deny-all Firestore client rules already cover the new collection: access remains through authenticated backend endpoints. Deploy the backend before the frontend. No authentication, billing or storage provider changes are required.

@@ -1310,6 +1310,17 @@
 .workspace-shell .mobile-header .uploader-button { height: 36px !important; padding: 0 10px !important; }
 .workspace-shell .mobile-header > a span { font-size: 16px; }
 .workspace-shell .mobile-header > a > div:first-child { width: 30px; height: 30px; border-radius: 9px; }
+/* The navigation sheet is portalled outside .workspace-shell. */
+.workspace-mobile-menu .header-user { margin: 8px 0 !important; padding: 4px !important; gap: 8px !important; }
+.workspace-mobile-menu .header-user-avatar { width: 32px !important; height: 32px !important; flex-shrink: 0; }
+.workspace-mobile-menu .mobile-nav { font-size: 13px !important; line-height: 20px !important; }
+.workspace-mobile-menu .mobile-nav-list { gap: 4px !important; }
+.workspace-mobile-menu .mobile-nav-item { height: 44px !important; gap: 10px !important; padding: 0 12px !important; border-radius: 10px !important; font-size: 13px !important; line-height: 20px !important; }
+.workspace-mobile-menu .nav-icon, .workspace-mobile-menu .mobile-nav-list > li > a > svg { width: 18px !important; height: 18px !important; }
+.workspace-mobile-menu .shad-active { background: #e7f5f2 !important; color: #08766c !important; box-shadow: none !important; }
+.workspace-mobile-menu .nav-icon-active { filter: brightness(.45) sepia(1) saturate(4) hue-rotate(118deg) !important; }
+.workspace-mobile-menu .uploader-button, .workspace-mobile-menu .mobile-sign-out-button { height: 44px !important; gap: 10px !important; padding: 0 12px !important; border-radius: 10px !important; font-size: 13px !important; box-shadow: none !important; }
+.workspace-mobile-menu .uploader-button img, .workspace-mobile-menu .mobile-sign-out-button img { width: 18px; height: 18px; }
 .workspace-shell .dashboard-recent-files h2 { font-size: 18px !important; }
 .workspace-shell .dashboard-recent-files ul { gap: 14px !important; }
 .workspace-shell .modal-submit-button,

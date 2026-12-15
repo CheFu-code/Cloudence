@@ -90,10 +90,21 @@ declare interface ShareInputProps {
 }
 
 declare interface CloudenceFolder {
+  sharedWith?: string[];
   color?: string;
   pending?: boolean;
   id: string;
   name: string;
   section: "documents" | "images" | "media" | "others";
   createdAt: string;
+}
+
+declare interface SharedCloudenceFolder {
+  id: string;
+  name: string;
+  section: CloudenceFolder["section"];
+  createdAt: string;
+  color?: string;
+  ownerId: string;
+  readOnly: true;
 }
