@@ -111,7 +111,7 @@ test('upload progress reaches the caller and cancellation aborts the request', a
   assert.equal(requests.length, 1);
 });
 
-function uploaderHarness(t, duplicate = false) {
+function uploaderHarness(t, duplicate = false, uploadPlan = 'free', serverPlan = 'free') {
   const slots = [];
   let cursor = 0;
   let drop;
@@ -121,6 +121,8 @@ function uploaderHarness(t, duplicate = false) {
   let urls = 0;
   let refreshes = 0;
   let invalidations = 0;
+  let planReads = 0;
+  const scopes = [];
   const toasts = [];
   let dropOptions;
   t.mock.method(URL, 'createObjectURL', () => `blob:preview-${urls++}`);
@@ -151,11 +153,13 @@ function uploaderHarness(t, duplicate = false) {
     'motion/react': { motion: { div: 'div' } },
     '@animate-ui/react/utils/motion': { spring: { selection: {} }, useTempoTransition: value => value, useShouldReduceMotion: () => false },
     '@/hooks/use-toast': { useToast: () => ({ toast: (value) => toasts.push(value) }) },
+    '@/components/WorkspacePlanProvider': { useWorkspaceFeatures: () => ({ uploadPlan }) },
+    '@/lib/cache/browser-workspace': { activeWorkspaceAccount: () => 'test-user', beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }), invalidateWorkspaceQueries: prefixes => scopes.push(prefixes) },
     '@/lib/ocr/upload-events': { indexUploadedFile() {} },
     '@/lib/upload-queue': queue,
     '@/lib/upload-validation': validation,
     '@/lib/upload-deduplication': load('lib/upload-deduplication.ts', { '@/lib/upload-fingerprint': { fingerprintUpload: async () => duplicate ? 'a'.repeat(64) : null } }),
-    '@/lib/actions/file.actions': { getUploadPlan: async () => 'free', refreshWorkspace: async () => { invalidations++; } },
+    '@/lib/actions/file.actions': { getUploadPlan: async () => { planReads++; return serverPlan; }, refreshWorkspace: async () => { invalidations++; } },
     '@/lib/client-api': { UploadError, checkUploadDuplicate: async () => ({ duplicate, name: 'already.txt' }), uploadFile: (file, options) => new Promise((resolve, reject) => {
       uploads.push({ file, options, resolve, reject });
       options.signal.addEventListener('abort', () => reject(new DOMException('Canceled', 'AbortError')), { once: true });
@@ -170,7 +174,7 @@ function uploaderHarness(t, duplicate = false) {
     return [node, ...nodes(node.props?.children)];
   };
   render();
-  return { render, nodes, uploads, revoked, toasts, drop: (files) => drop(files), getDropOptions: () => dropOptions, refreshes: () => refreshes, invalidations: () => invalidations, cleanup: () => cleanup() };
+  return { render, nodes, uploads, revoked, toasts, scopes, planReads: () => planReads, drop: (files) => drop(files), getDropOptions: () => dropOptions, refreshes: () => refreshes, invalidations: () => invalidations, cleanup: () => cleanup() };
 }
 
 test('canceling a preview aborts only that file and releases every preview URL', async (t) => {
@@ -188,7 +192,7 @@ test('canceling a preview aborts only that file and releases every preview URL',
   uploads[1].resolve(example);
   await batch;
   assert.deepEqual(revoked.sort(), ['blob:preview-0', 'blob:preview-1']);
-  assert.equal(h.refreshes(), 1);
+  assert.equal(h.refreshes(), 0, 'confirmed uploads must not reload the layout');
   assert.equal(h.invalidations(), 1);
   assert.equal(nodes(render()).filter((node) => node.type === 'progress').length, 0);
   cleanup();
@@ -285,6 +289,46 @@ test('a queued cancellation makes no request and a rate limit stops further uplo
   assert.equal(h.toasts[0].className, 'error-toast');
   assert.equal(h.revoked.length, 8);
   assert.equal(h.invalidations(), 1);
+  h.cleanup();
+});
+
+test('upload batches reuse layout entitlements and refresh only affected query families once', async t => {
+  const h = uploaderHarness(t);
+  const batch = h.drop([new File(['a'], 'one.txt'), new File(['b'], 'two.txt')]);
+  await new Promise(setImmediate);
+  assert.equal(h.planReads(), 0);
+  h.uploads[0].resolve({ ...example, type: 'document' });
+  await new Promise(setImmediate);
+  assert.deepEqual(h.scopes, [], 'a partial batch must not trigger another list read');
+  h.uploads[1].resolve({ ...example, type: 'document' });
+  await batch;
+  assert.equal(h.invalidations(), 1);
+  assert.deepEqual(h.scopes, [['dashboard', 'search:', 'shared-by-me:', '["section","documents",']]);
+  assert.equal(h.refreshes(), 0);
+  h.cleanup();
+});
+
+test('missing layout entitlements retain the server-side plan lookup fallback', async t => {
+  const h = uploaderHarness(t, false, null);
+  const batch = h.drop([new File(['a'], 'one.txt')]);
+  await new Promise(setImmediate);
+  assert.equal(h.planReads(), 1);
+  h.uploads[0].reject(new Error('Upload failed'));
+  await batch;
+  assert.equal(h.invalidations(), 0);
+  h.cleanup();
+});
+
+test('a potentially upgraded upload limit is checked once for the batch before rejecting files', async t => {
+  const h = uploaderHarness(t, false, 'free', '100gb');
+  // This size is rejected by Free but accepted by a paid tier.
+  const file = new File([new Uint8Array(12 * 1024 * 1024)], 'large.txt', { type: 'text/plain' });
+  const batch = h.drop([file, file]);
+  await new Promise(setImmediate);
+  assert.equal(h.planReads(), 1);
+  assert.equal(h.uploads.length, 2);
+  h.uploads.forEach(upload => upload.resolve({ ...example, type: 'document' }));
+  await batch;
   h.cleanup();
 });
 

@@ -62,6 +62,21 @@ export function removeStored(account: string, key: string) {
   try { storage()?.removeItem(storageKey(account, key)); } catch { /* Storage may be disabled. */ }
 }
 
+/** Expire selected query families, including pages currently evicted from memory. */
+export function removeStoredQueries(account: string, prefixes: readonly string[]) {
+  try {
+    const store = storage();
+    if (!store) return;
+    const accountPrefix = `${PREFIX}${encodeURIComponent(account)}:`;
+    for (const id of Object.keys(store).filter(id => id.startsWith(accountPrefix))) {
+      try {
+        const key = decodeURIComponent(id.slice(accountPrefix.length));
+        if (prefixes.some(prefix => key.startsWith(prefix))) store.removeItem(id);
+      } catch { store.removeItem(id); }
+    }
+  } catch { /* Memory invalidation still works when storage is disabled. */ }
+}
+
 export function clearStored(account?: string) {
   try {
     const store = storage();

@@ -110,5 +110,5 @@ test('file reads opt into caching, downloads stay live, and successful mutations
   assert.equal(invalidations, 3);
   await actions.refreshWorkspace();
   assert.equal(invalidations, 4);
-  assert.deepEqual(refreshed, [['/', 'layout']]);
+  assert.deepEqual(refreshed, [], 'expiring server tags must not rerender the authenticated layout');
 });

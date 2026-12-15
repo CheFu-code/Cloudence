@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
                             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                             "img-src 'self' blob: data: https://api.chefu.co.za https://files.chefu.co.za https://res.cloudinary.com https://cdn.pixabay.com https://img.freepik.com",
                             "font-src 'self' https://fonts.gstatic.com data:",
-                            "connect-src 'self' https://api.chefu.co.za https://*.sentry.io",
+                            "connect-src 'self' https://api.chefu.co.za https://files.chefu.co.za https://*.sentry.io",
                             "frame-ancestors 'none'",
                             "base-uri 'self'",
                             "form-action 'self'",

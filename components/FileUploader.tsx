@@ -91,7 +91,7 @@ const FileUploader = ({ className }: Props) => {
                             );
                             const saving = !entry.queued && progress >= 100;
                             const status = entry.checking
-                                ? "Checking for duplicates..."
+                                ? "Getting ready..."
                                 : entry.queued
                                 ? "Queued"
                                 : saving
@@ -147,14 +147,25 @@ const FileUploader = ({ className }: Props) => {
                                             <motion.div
                                                 initial={false}
                                                 animate={{
-                                                    scaleX: entry.queued
-                                                        ? 0
-                                                        : progress / 100,
+                                                    scaleX: saving
+                                                        ? 0.45
+                                                        : entry.queued
+                                                          ? 0
+                                                          : progress / 100,
+                                                    x: saving
+                                                        ? ["-120%", "320%"]
+                                                        : "0%",
                                                 }}
                                                 transition={
                                                     reduceMotion
                                                         ? { duration: 0 }
-                                                        : progressTransition
+                                                        : saving
+                                                          ? {
+                                                              duration: 1.6,
+                                                                ease: "linear",
+                                                                repeat: Infinity,
+                                                            }
+                                                          : progressTransition
                                                 }
                                                 className={cn(
                                                     "h-full w-full origin-left rounded-full",

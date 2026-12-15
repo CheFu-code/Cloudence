@@ -13,6 +13,7 @@ import {
   invalidateBrowserWorkspace,
 } from "@/lib/cache/browser-workspace";
 import { changeWorkspaceFolder } from "@/lib/cache/optimistic-workspace";
+import { folderMetadataPrefixes } from "@/lib/cache/workspace-invalidation";
 
 export function useFolders(section: string, currentFolderId?: string) {
   const [editing, setEditing] = useState<{
@@ -93,6 +94,9 @@ export function useFolders(section: string, currentFolderId?: string) {
               draft.id,
               confirmed || (editing.folder ? draft : undefined),
             ),
+        !editing.remove && confirmed
+          ? { revalidate: false, prefixes: folderMetadataPrefixes(section) }
+          : undefined,
       );
       toast({
         title: editing.remove
@@ -137,7 +141,10 @@ export function useFolders(section: string, currentFolderId?: string) {
       if ("error" in result) throw new Error(result.error);
       const confirmed = result.folders?.find(item => item.id === folder.id);
       if (!confirmed || (confirmed.color || null) !== color) throw new Error("The folder color could not be saved.");
-      transaction.commit(changeWorkspaceFolder(section, folder.id, confirmed));
+      transaction.commit(changeWorkspaceFolder(section, folder.id, confirmed), {
+        revalidate: false,
+        prefixes: folderMetadataPrefixes(section),
+      });
       toast({ title: color ? "Folder color updated" : "Folder color reset" });
     } catch (cause) {
       transaction.rollback();

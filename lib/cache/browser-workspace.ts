@@ -6,6 +6,7 @@ import {
   storageKey,
   writeStored,
   updateStored,
+  removeStoredQueries,
 } from "./workspace-storage";
 import { activateImagePreviewCache, clearImagePreviews, invalidateImagePreviews } from "./image-preview-cache";
 
@@ -173,6 +174,31 @@ export function invalidateBrowserWorkspace(broadcast = true) {
   if (broadcast) channel?.postMessage({ account, kind: "invalidate" });
 }
 
+/** Invalidate metadata families without discarding unrelated pages or image bytes. */
+export function invalidateWorkspaceQueries(prefixes: readonly string[], broadcast = true) {
+  const account = activeAccount;
+  if (!account || !prefixes.length) return;
+  removeStoredQueries(account, prefixes);
+  for (const [id, entry] of entries) {
+    if (entry.account !== account || !prefixes.some(prefix => entry.key.startsWith(prefix))) continue;
+    revisions.set(id, (revisions.get(id) || 0) + 1);
+    pending.delete(id);
+    forced.delete(id);
+    entries.set(id, { ...entry, snapshot: { ...entry.snapshot, cachedAt: 0, refreshing: false,
+      error: undefined, revision: (entry.snapshot.revision || 0) + 1 } });
+  }
+  notify();
+  if (broadcast) channel?.postMessage({ account, kind: "invalidate", prefixes });
+}
+
+type CommitOptions = {
+  /** Exact confirmed updates can stay fresh; uncertain counts/pagination still revalidate. */
+  revalidate?: boolean | ((key: string) => boolean);
+  invalidatePreviews?: boolean;
+  broadcast?: boolean;
+  prefixes?: readonly string[];
+};
+
 /** Pending edits are layers over confirmed data. Rollback removes only its layer. */
 export function beginWorkspaceMutation(
   patch: WorkspacePatch,
@@ -191,7 +217,7 @@ export function beginWorkspaceMutation(
   const token = Symbol("workspace mutation");
   const affected = new Set<string>();
   mutations.set(token, { account, patch, resources });
-  const publish = (settled: boolean) => {
+  const publish = (settled: boolean, revalidate: CommitOptions['revalidate'] = true) => {
     const saving = [...mutations.values()].filter(
       (item) => item.account === account,
     ).length;
@@ -212,18 +238,19 @@ export function beginWorkspaceMutation(
           data,
           saving,
           ...(changed ? { refreshing: false, error: undefined } : {}),
-          ...(settled && changed ? { cachedAt: 0, revision: (entry.snapshot.revision || 0) + 1 } : {}),
+          ...(settled && changed && (entry.snapshot.cachedAt === 0 || (typeof revalidate === 'function' ? revalidate(entry.key) : revalidate))
+            ? { cachedAt: 0, revision: (entry.snapshot.revision || 0) + 1 } : {}),
         },
       });
     }
     notify();
   };
   publish(false);
-  const settle = (commit: boolean, confirmed = patch) => {
+  const settle = (commit: boolean, confirmed = patch, options: CommitOptions = {}) => {
     if (!mutations.has(token) || activeAccount !== account) return;
     mutations.delete(token);
     if (commit) {
-      invalidateImagePreviews(resources);
+      if (options.invalidatePreviews !== false) invalidateImagePreviews(resources);
       for (const key of updateStored(account, (key, data) => confirmed(key, data, false))) affected.add(key);
       for (const [id, entry] of entries) {
         if (entry.account === account && entry.base !== undefined)
@@ -233,14 +260,16 @@ export function beginWorkspaceMutation(
           });
       }
     }
-    publish(true);
+    // Uncertain write failures still reconcile: a lost response may follow a
+    // committed write. Only callers with a confirmed no-write result can skip it.
+    publish(true, options.revalidate ?? true);
     // Another tab can have destination/search pages this tab has never seen.
     // Revalidate that tab conservatively rather than miss an unseen affected key.
-    if (commit) channel?.postMessage({ account, kind: "invalidate" });
+    if (commit && options.broadcast !== false) channel?.postMessage({ account, kind: "invalidate", ...(options.prefixes ? { prefixes: options.prefixes } : {}) });
   };
   return {
-    commit: (confirmed?: WorkspacePatch) => settle(true, confirmed),
-    rollback: () => settle(false),
+    commit: (confirmed?: WorkspacePatch, options?: CommitOptions) => settle(true, confirmed, options),
+    rollback: (options?: Pick<CommitOptions, 'revalidate'>) => settle(false, patch, options),
   };
 }
 
@@ -250,7 +279,11 @@ export function connectWorkspaceTabs() {
   channel = connection;
   connection.onmessage = ({ data }) => {
     if (data?.account !== activeAccount) return;
-    if (data.kind === "invalidate") invalidateBrowserWorkspace(false);
+    if (data.kind === "invalidate") {
+      if (Array.isArray(data.prefixes) && data.prefixes.length <= 32 && data.prefixes.every((prefix: unknown) => typeof prefix === 'string' && prefix.length > 0 && prefix.length <= 256))
+        invalidateWorkspaceQueries(data.prefixes, false);
+      else invalidateBrowserWorkspace(false);
+    }
     if (data.kind === "logout") {
       clearBrowserWorkspace(false);
       window.location.assign("/sign-in");

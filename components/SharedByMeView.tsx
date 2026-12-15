@@ -12,7 +12,16 @@ import {
     type SharingView,
 } from "@/lib/shared-by-me";
 import { cn } from "@/lib/utils";
-import { Folder, Link2, RefreshCw, Search, Send, Unlink } from "lucide-react";
+import {
+    Folder,
+    Info,
+    Link2,
+    RefreshCw,
+    Search,
+    Send,
+    Settings2,
+    Unlink,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,6 +30,7 @@ import LazyFileActions from "./LazyFileActions";
 import { WorkspaceSkeleton } from "./WorkspaceSkeleton";
 import { SharingRecipients } from "./shared-by-me/SharingRecipients";
 import { SharingStatus } from "./shared-by-me/SharingStatus";
+import { SharedFileThumbnail } from "./shared-by-me/SharedFileThumbnail";
 import {
     Dialog,
     DialogContent,
@@ -95,9 +105,8 @@ export default function SharedByMeView() {
                     <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                         Shared by me
                     </h1>
-                    <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500">
-                        Manage who can access your files, shared folders and
-                        protected links.
+                    <p className="mt-1 text-xs text-slate-500">
+                        Manage access to your shared items.
                     </p>
                 </div>
                 <button
@@ -117,29 +126,29 @@ export default function SharedByMeView() {
                     />
                 </button>
             </header>
-            <nav
-                aria-label="Sharing views"
-                className="flex w-full gap-1 overflow-x-auto border-b border-slate-200 pb-2"
-            >
-                {views.map((item) => (
-                    <Link
-                        prefetch={false}
-                        key={item.id}
-                        href={`/shared-by-me?view=${item.id}`}
-                        aria-current={view === item.id ? "page" : undefined}
-                        className={cn(
-                            "shrink-0 rounded-lg px-3 py-2 text-xs font-medium",
-                            view === item.id
-                                ? "bg-teal-50 text-teal-800"
-                                : "text-slate-500 hover:bg-slate-50",
-                        )}
-                    >
-                        {item.label}
-                    </Link>
-                ))}
-            </nav>
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:max-w-sm">
+            <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 sm:gap-3">
+                <nav
+                    aria-label="Sharing views"
+                    className="flex shrink-0 gap-0.5"
+                >
+                    {views.map((item) => (
+                        <Link
+                            prefetch={false}
+                            key={item.id}
+                            href={`/shared-by-me?view=${item.id}`}
+                            aria-current={view === item.id ? "page" : undefined}
+                            className={cn(
+                                "shrink-0 rounded-lg px-2.5 py-2 text-xs font-medium",
+                                view === item.id
+                                    ? "bg-teal-50 text-teal-800"
+                                    : "text-slate-500 hover:bg-slate-50",
+                            )}
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
+                </nav>
+                <label className="order-3 flex min-w-0 basis-full items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 sm:order-none sm:ml-auto sm:max-w-xs sm:flex-1 sm:basis-auto">
                     <Search
                         className="size-4 shrink-0 text-slate-400"
                         aria-hidden="true"
@@ -148,13 +157,13 @@ export default function SharedByMeView() {
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         aria-label="Search sharing on this page"
-                        placeholder="Find a file, folder or person on this page…"
+                        placeholder="Find a name or person…"
                         className="min-w-0 flex-1 bg-transparent text-xs outline-none"
                     />
                 </label>
                 {data && (
-                    <p className="text-[11px] text-slate-500">
-                        {count} {count === 1 ? "item" : "items"} on this page
+                    <p className="ml-auto shrink-0 pr-2 text-[11px] tabular-nums text-slate-500 sm:ml-0">
+                        {count} {count === 1 ? "item" : "items"}
                     </p>
                 )}
             </div>
@@ -179,241 +188,282 @@ export default function SharedByMeView() {
                     className="w-full space-y-3"
                     aria-label={`${view === "links" ? "Protected links" : view === "folders" ? "Shared folders" : "Shared files"} management`}
                 >
-                    {view === "files" && (
-                        <>
-                            <p className="text-[11px] leading-5 text-slate-500">
-                                Recipients can view and download. Folder access
-                                and individual file shares are independent.
-                                Protected-link statuses and activity are in the
-                                Protected links view.
-                            </p>
-                            {files.map((file) => (
-                                <article
-                                    key={file.$id}
-                                    data-file-id={file.$id}
-                                    className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
-                                >
-                                    <div className="flex min-w-0 items-start justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <a
-                                                href={file.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="break-all text-sm font-semibold text-slate-800 hover:text-teal-700"
-                                            >
-                                                {file.name}
-                                            </a>
-                                            <p className="mt-1 text-[10px] text-slate-500">
-                                                Viewer · Download activity not
-                                                recorded for direct shares
-                                            </p>
-                                        </div>
-                                        <LazyFileActions file={file} />
-                                    </div>
-                                    <SharingRecipients
-                                        recipients={fileRecipients(
-                                            file,
-                                            folders,
-                                        )}
-                                        disabled={
-                                            file.pending ||
-                                            sharing.pending.has(
-                                                `file:${file.$id}`,
-                                            )
-                                        }
-                                        onRemove={(email, inherited) =>
-                                            sharing.removeAccess(
-                                                file,
-                                                email,
-                                                inherited,
-                                            )
-                                        }
-                                        onManageFolder={setFolder}
-                                    />
-                                    {file.hasProtectedLinks && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setLinkFile(file)}
-                                            className="mt-1 flex items-center gap-1.5 py-1 text-xs font-medium text-teal-700 hover:underline"
+                    {count > 0 && (
+                        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                            {view === "files" && (
+                                <>
+                                    {files.map((file) => (
+                                        <article
+                                            key={file.$id}
+                                            data-file-id={file.$id}
+                                            className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-2.5 px-3 py-2.5 sm:grid-cols-[2rem_minmax(0,1fr)_auto_auto] sm:gap-x-3 sm:px-4 sm:py-3"
                                         >
-                                            <Link2
-                                                className="size-3.5"
-                                                aria-hidden="true"
-                                            />
-                                            Manage protected links
-                                        </button>
-                                    )}
-                                </article>
-                            ))}
-                        </>
-                    )}
-                    {view === "folders" &&
-                        sharedFolders.map((folder) => (
-                            <article
-                                key={folder.id}
-                                className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
-                            >
-                                <div className="flex items-start justify-between gap-2">
-                                    <Link
-                                        prefetch={false}
-                                        href={folderHref(
-                                            folder.section,
-                                            "",
-                                            folder.id,
-                                        )}
-                                        className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800 hover:underline"
-                                    >
-                                        <Folder
-                                            className="size-5 shrink-0"
-                                            style={{
-                                                color: folderColor(
-                                                    folder.color,
-                                                ),
-                                                fill: `${folderColor(folder.color)}22`,
-                                            }}
-                                            aria-hidden="true"
-                                        />
-                                        <span className="truncate">
-                                            {folder.name}
-                                        </span>
-                                    </Link>
-                                    <button
-                                        type="button"
-                                        disabled={folder.pending}
-                                        onClick={() => setFolder(folder)}
-                                        className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-teal-800 hover:bg-teal-50 disabled:opacity-50"
-                                    >
-                                        Manage access
-                                    </button>
-                                </div>
-                                <SharingRecipients
-                                    recipients={folderRecipients(folder)}
-                                />
-                                <p className="text-[10px] text-slate-500">
-                                    Viewer · No expiry · Includes new files you
-                                    own · Download activity not recorded
-                                </p>
-                            </article>
-                        ))}
-                    {view === "links" && (
-                        <>
-                            <p className="text-[11px] leading-5 text-slate-500">
-                                Anyone with a protected link and its password
-                                can download. Sessions count successful unlocks,
-                                not completed transfers. Link URLs are only
-                                shown when created.
-                            </p>
-                            {links.map((link) => {
-                                const file = data.documents.find(
-                                    (file) => file.$id === link.fileId,
-                                );
-                                const name = file?.name || link.fileName;
-                                const status = linkStatus(link);
-                                return (
-                                    <article
-                                        key={link.id}
-                                        className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
-                                    >
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <h2 className="break-all text-sm font-semibold text-slate-800">
-                                                    {name}
-                                                </h2>
-                                                <p className="mt-1 text-[10px] text-slate-400">
-                                                    Link {link.id.slice(0, 10)}
-                                                </p>
-                                            </div>
-                                            <SharingStatus
-                                                status={
-                                                    !file && status === "active"
-                                                        ? "unavailable"
-                                                        : status
-                                                }
-                                            />
-                                        </div>
-                                        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:grid-cols-4">
-                                            <div>
-                                                <dt className="text-[10px] text-slate-500">
-                                                    Who has access
-                                                </dt>
-                                                <dd className="mt-1 text-slate-700">
-                                                    Link + password holders
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-[10px] text-slate-500">
-                                                    Permission
-                                                </dt>
-                                                <dd className="mt-1 text-slate-700">
-                                                    Download only
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-[10px] text-slate-500">
-                                                    Expires
-                                                </dt>
-                                                <dd className="mt-1 text-slate-700">
-                                                    {link.expiresAt
-                                                        ? sharingExpiry(
-                                                              link.expiresAt,
-                                                          )
-                                                        : "Unavailable"}
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-[10px] text-slate-500">
-                                                    Download sessions
-                                                </dt>
-                                                <dd className="mt-1 font-medium text-slate-700">
-                                                    {link.downloads} /{" "}
-                                                    {link.maxDownloads}
-                                                </dd>
-                                            </div>
-                                        </dl>
-                                        <div className="mt-3 flex flex-wrap justify-end gap-2">
-                                            {file && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setLinkFile(file)
-                                                    }
-                                                    className="rounded-lg px-2.5 py-1.5 text-xs text-teal-800 hover:bg-teal-50"
+                                            <SharedFileThumbnail file={file} />
+                                            <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-1.5">
+                                                <a
+                                                    href={file.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    title={file.name}
+                                                    className="truncate text-xs font-medium text-slate-800 hover:text-teal-700 hover:underline sm:text-sm"
                                                 >
-                                                    Manage links
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
+                                                    {file.name}
+                                                </a>
+                                                {file.hasProtectedLinks && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setLinkFile(file)
+                                                        }
+                                                        aria-label={`Manage protected links for ${file.name}`}
+                                                        title="Manage protected links"
+                                                        className="flex size-8 shrink-0 items-center justify-center rounded-md text-teal-700 hover:bg-teal-50"
+                                                    >
+                                                        <Link2
+                                                            className="size-3.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <div className="col-start-3 row-start-1 flex items-center sm:col-start-4">
+                                                <LazyFileActions file={file} />
+                                            </div>
+                                            <SharingRecipients
+                                                recipients={fileRecipients(
+                                                    file,
+                                                    folders,
+                                                )}
                                                 disabled={
-                                                    link.revoked ||
-                                                    link.pending ||
+                                                    file.pending ||
                                                     sharing.pending.has(
-                                                        `protected-link:${link.id}`,
+                                                        `file:${file.$id}`,
                                                     )
                                                 }
-                                                data-ui-sound="remove"
-                                                onClick={() =>
-                                                    sharing.revokeLink(link)
+                                                onRemove={(email, inherited) =>
+                                                    sharing.removeAccess(
+                                                        file,
+                                                        email,
+                                                        inherited,
+                                                    )
                                                 }
-                                                aria-label={`Revoke link ${link.id.slice(0, 10)} for ${link.fileName}`}
-                                                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-                                            >
-                                                <Unlink
-                                                    className="size-3.5"
-                                                    aria-hidden="true"
-                                                />
-                                                {link.revoked
-                                                    ? "Revoked"
-                                                    : "Revoke link"}
-                                            </button>
-                                        </div>
+                                                onManageFolder={setFolder}
+                                            />
+                                        </article>
+                                    ))}
+                                </>
+                            )}
+                            {view === "folders" &&
+                                sharedFolders.map((folder) => (
+                                    <article
+                                        key={folder.id}
+                                        className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-2.5 px-3 py-2.5 sm:grid-cols-[2rem_minmax(0,1fr)_auto_auto] sm:gap-x-3 sm:px-4 sm:py-3"
+                                    >
+                                        <span
+                                            className="col-start-1 row-start-1 flex size-8 items-center justify-center rounded-lg"
+                                            style={{
+                                                backgroundColor: `${folderColor(folder.color)}12`,
+                                            }}
+                                        >
+                                            <Folder
+                                                className="size-4"
+                                                style={{
+                                                    color: folderColor(
+                                                        folder.color,
+                                                    ),
+                                                    fill: `${folderColor(folder.color)}22`,
+                                                }}
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <Link
+                                            prefetch={false}
+                                            href={folderHref(
+                                                folder.section,
+                                                "",
+                                                folder.id,
+                                            )}
+                                            title={folder.name}
+                                            className="col-start-2 row-start-1 min-w-0 truncate text-xs font-medium text-slate-800 hover:text-teal-700 hover:underline sm:text-sm"
+                                        >
+                                            {folder.name}
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            disabled={folder.pending}
+                                            onClick={() => setFolder(folder)}
+                                            aria-label={`Manage access to ${folder.name}`}
+                                            title="Manage access"
+                                            className="col-start-3 row-start-1 flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-teal-50 hover:text-teal-700 disabled:opacity-50 sm:col-start-4"
+                                        >
+                                            <Settings2
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                        <SharingRecipients
+                                            recipients={folderRecipients(
+                                                folder,
+                                            )}
+                                        />
                                     </article>
-                                );
-                            })}
-                        </>
+                                ))}
+                            {view === "links" && (
+                                <>
+                                    {links.map((link) => {
+                                        const file = data.documents.find(
+                                            (file) => file.$id === link.fileId,
+                                        );
+                                        const name =
+                                            file?.name || link.fileName;
+                                        const status = linkStatus(link);
+                                        return (
+                                            <article
+                                                key={link.id}
+                                                className="p-3 sm:px-4"
+                                            >
+                                                <div className="flex items-center gap-2.5">
+                                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+                                                        <Link2
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <h2
+                                                            title={name}
+                                                            className="truncate text-xs font-medium text-slate-800 sm:text-sm"
+                                                        >
+                                                            {name}
+                                                        </h2>
+                                                        <p className="text-[10px] text-slate-400">
+                                                            Link{" "}
+                                                            {link.id.slice(
+                                                                0,
+                                                                10,
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                    <SharingStatus
+                                                        status={
+                                                            !file &&
+                                                            status === "active"
+                                                                ? "unavailable"
+                                                                : status
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:pl-[42px]">
+                                                    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                                                        <div>
+                                                            <dt className="sr-only">
+                                                                Who has access
+                                                            </dt>
+                                                            <dd className="text-slate-500">
+                                                                Password
+                                                                protected
+                                                            </dd>
+                                                        </div>
+                                                        <div className="sr-only">
+                                                            <dt>Permission</dt>
+                                                            <dd>
+                                                                Download only
+                                                            </dd>
+                                                        </div>
+                                                        <div className="flex items-baseline gap-1">
+                                                            <dt className="text-slate-400">
+                                                                Expires
+                                                            </dt>
+                                                            <dd className="text-slate-600">
+                                                                {link.expiresAt
+                                                                    ? sharingExpiry(
+                                                                          link.expiresAt,
+                                                                      )
+                                                                    : "Unavailable"}
+                                                            </dd>
+                                                        </div>
+                                                        <div className="flex items-baseline gap-1">
+                                                            <dt
+                                                                className="text-slate-400"
+                                                                title="Successful unlocks, not completed transfers"
+                                                            >
+                                                                Sessions
+                                                            </dt>
+                                                            <dd className="font-medium tabular-nums text-slate-600">
+                                                                {link.downloads}{" "}
+                                                                /{" "}
+                                                                {
+                                                                    link.maxDownloads
+                                                                }
+                                                            </dd>
+                                                        </div>
+                                                    </dl>
+                                                    <div className="flex items-center gap-1">
+                                                        {file && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setLinkFile(
+                                                                        file,
+                                                                    )
+                                                                }
+                                                                className="rounded-md px-2 py-1.5 text-[11px] text-teal-800 hover:bg-teal-50"
+                                                            >
+                                                                Manage links
+                                                            </button>
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                link.revoked ||
+                                                                link.pending ||
+                                                                sharing.pending.has(
+                                                                    `protected-link:${link.id}`,
+                                                                )
+                                                            }
+                                                            data-ui-sound="remove"
+                                                            onClick={() =>
+                                                                sharing.revokeLink(
+                                                                    link,
+                                                                )
+                                                            }
+                                                            aria-label={`Revoke link ${link.id.slice(0, 10)} for ${link.fileName}`}
+                                                            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                                        >
+                                                            <Unlink
+                                                                className="size-3.5"
+                                                                aria-hidden="true"
+                                                            />
+                                                            {link.revoked
+                                                                ? "Revoked"
+                                                                : "Revoke link"}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        );
+                                    })}
+                                </>
+                            )}
+                        </div>
+                    )}
+                    {count > 0 && (
+                        <details className="text-[11px] text-slate-500">
+                            <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md py-1 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
+                                <Info className="size-3.5" aria-hidden="true" />
+                                About access & activity
+                            </summary>
+                            <p className="mt-1 max-w-3xl leading-5">
+                                {view === "links"
+                                    ? "Anyone with the link and password can download. Sessions count successful unlocks, not completed transfers. Link URLs are only shown when created."
+                                    : view === "folders"
+                                      ? "Folder recipients can view and download current and new files you own, with no expiry. Direct file shares are independent. Download activity is not recorded for folder shares."
+                                      : "Recipients can view and download. Expand people to check permissions and expiry. Folder access and direct file shares are independent. Download activity is not recorded for direct shares; protected-link activity is in Protected links."}
+                            </p>
+                        </details>
                     )}
                     {!count && (
-                        <div className="rounded-xl border border-dashed border-slate-200 px-4 py-12 text-center">
+                        <div className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center">
                             <Send
                                 className="mx-auto mb-3 size-7 text-teal-500"
                                 aria-hidden="true"

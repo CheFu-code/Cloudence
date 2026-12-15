@@ -8,7 +8,7 @@ module.exports = function load(relative, mocks = {}) {
   const adapters = {
     './image-preview-cache': { activateImagePreviewCache() {}, clearImagePreviews() {}, invalidateImagePreviews() {} },
     '@/lib/cache/client-resources': { cachedFileSearch: (input, fallback) => fallback(input), navigateWorkspace: (href, fallback) => fallback(href) },
-    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace() {}, clearBrowserWorkspace() {}, activeWorkspaceAccount: () => 'test-user', beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }) },
+    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace() {}, invalidateWorkspaceQueries() {}, clearBrowserWorkspace() {}, activeWorkspaceAccount: () => 'test-user', beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }) },
     '@/lib/cache/optimistic-workspace': { changeWorkspaceFiles: () => () => {}, changeWorkspaceFolder: () => () => {} },
     '@/lib/workspace-cache': {
       cachedWorkspaceRead: (_url, _headers, loader) => loader(),
@@ -32,6 +32,8 @@ module.exports = function load(relative, mocks = {}) {
       : name === '@/lib/map-concurrent' ? load('lib/map-concurrent.ts')
       : name === '@/lib/folder-view' ? load('lib/folder-view.ts')
       : name === '@/lib/workspace-upload' ? load('lib/workspace-upload.ts')
+      : name === '@/lib/cache/workspace-paths' ? load('lib/cache/workspace-paths.ts')
+      : name === '@/lib/cache/workspace-invalidation' ? load('lib/cache/workspace-invalidation.ts')
       : localRequire(name), module, module.exports,
   );
   return module.exports;

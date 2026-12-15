@@ -17,8 +17,10 @@ Mutations retain the last confirmed saved data during an optimistic edit. On
 success they patch both memory and saved pages, including pages evicted from
 memory. Only affected queries revalidate, and only affected in-flight responses
 are discarded. Unrelated pages and reads remain usable. Rollback removes only the
-failed optimistic layer. Other tabs still invalidate conservatively because they
-may have cached destination/search pages the editing tab has never opened.
+failed optimistic layer; uncertain write failures still reconcile. Other tabs
+still invalidate conservatively for permission changes and uncertain mutations.
+Known upload, folder metadata and bookmark changes use explicit query families,
+including views that only the other tab has opened.
 
 Browser reads use authenticated, same-origin `GET /api/workspace` requests instead
 of joining the client's Server Action queue. The route only exposes known read
@@ -60,3 +62,29 @@ worker. Server `no-store` responses and fresh authorization on original-file
 requests remain unchanged. A previously authorized cached image can remain
 visible after remote access changes until expiry or refresh; it is not a grant
 for future downloads.
+
+## Avoiding redundant reads
+
+Uploads reuse the layout entitlement for UI size checks, with the old server
+lookup as a fallback when that entitlement was unavailable, plus a single recheck
+before rejecting files a newly upgraded tier could permit. Upload authorization,
+subscription, quota, malware and file checks still run on the backend for every
+file. Confirmed uploads stay in the query store during the batch. Server cache
+tags expire once, then only the uploaded sections, dashboard, filename searches
+and outgoing sharing views revalidate. There is no layout/router refresh, no
+bookmark reload, no unrelated section invalidation and no clearing other image
+previews. Account changes discard late batch updates.
+
+Folder creation, renaming and color changes use the confirmed folder in the write
+response. Deletions, missing/legacy responses and uncertain pagination retain
+revalidation. Personal bookmark changes keep confirmed IDs in memory and do not
+evict image bytes; starred-file pagination still refreshes. Only confirmed
+no-write results (such as a duplicate-upload response) skip rollback refetches.
+Uncertain failures and interrupted initial/stale reads still reconcile.
+
+Persistent workspace mutations no longer ask Next to render their authenticated
+layout again: the query store updates those views. Server-rendered pages outside
+that whitelist still use path revalidation. Bulk deletes invalidate the server
+cache tag once for successful deletions, including partial success, rather than
+once per file. Version downloads keep their fresh download authorization request
+but do not invalidate workspace metadata or reread the version list.

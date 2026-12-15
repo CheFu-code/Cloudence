@@ -1,14 +1,15 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { checkUploadDuplicate, uploadFile, UploadError } from "@/lib/client-api";
 import { createUploadBatch } from "@/lib/upload-deduplication";
 import { MAX_UPLOAD_FILES, runUploadQueue } from "@/lib/upload-queue";
 import { validateUploadFile } from "@/lib/upload-validation";
 import { getUploadPlan, refreshWorkspace } from "@/lib/actions/file.actions";
-import { activeWorkspaceAccount, beginWorkspaceMutation, invalidateBrowserWorkspace } from "@/lib/cache/browser-workspace";
+import { activeWorkspaceAccount, beginWorkspaceMutation, invalidateWorkspaceQueries } from "@/lib/cache/browser-workspace";
+import { uploadQueryPrefixes } from "@/lib/cache/workspace-invalidation";
+import { useWorkspaceFeatures } from "@/components/WorkspacePlanProvider";
 import { changeWorkspaceFiles } from "@/lib/cache/optimistic-workspace";
 import { getFileType } from "@/lib/utils";
 import type { UploadDestination } from "@/lib/workspace-upload";
@@ -25,7 +26,7 @@ interface UploadEntry {
 }
 
 export function useFileUploader() {
-  const router = useRouter();
+  const features = useWorkspaceFeatures();
   const { toast } = useToast();
   const [files, setFiles] = useState<UploadEntry[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -59,6 +60,7 @@ export function useFileUploader() {
       }
       busy.current = true;
       setIsUploading(true);
+      const uploadAccount = activeWorkspaceAccount();
       // Capture before checking the plan: navigating during that request must
       // not change the destination of files already dropped or selected.
       const currentUrl = typeof window !== "undefined" && window.location?.href ? new URL(window.location.href) : undefined;
@@ -66,7 +68,9 @@ export function useFileUploader() {
       const section = destination?.section || currentUrl?.pathname.split("/")[1];
       let uploadPlan: "free" | "50gb" | "100gb";
       try {
-        uploadPlan = await getUploadPlan();
+        // UI prevalidation can reuse the layout entitlement; the upload endpoint
+        // still independently checks the current plan, limits and quota.
+        uploadPlan = features.uploadPlan ?? await getUploadPlan();
       } catch (error) {
         busy.current = false;
         setIsUploading(false);
@@ -92,7 +96,11 @@ export function useFileUploader() {
       setFiles(entries);
       const results = { uploaded: 0, duplicates: 0, failed: 0, canceled: 0, skipped: 0 };
       const uploadBatch = createUploadBatch(checkUploadDuplicate);
+      // Another tab/device may have upgraded or renewed the subscription. Check
+      // once only when the cached plan would reject a file a higher tier permits.
+      let recheckedPlan: Promise<typeof uploadPlan> | undefined = features.uploadPlan == null ? Promise.resolve(uploadPlan) : undefined;
       let firstDuplicate = "";
+      const uploadedTypes = new Set<string>();
       let firstError = "";
       let stopped = false;
 
@@ -108,7 +116,16 @@ export function useFileUploader() {
               results.skipped++;
               return;
             }
-            const validationError = validateUploadFile(file, uploadPlan);
+            let validationError = validateUploadFile(file, uploadPlan);
+            if (validationError && uploadPlan !== '100gb' && !validateUploadFile(file, '100gb')) {
+              try {
+                uploadPlan = await (recheckedPlan ??= getUploadPlan());
+                validationError = validateUploadFile(file, uploadPlan);
+              } catch {
+                validationError = 'Could not verify the current upload limit. Please try again.';
+              }
+            }
+            if (entry.controller.signal.aborted) { results.canceled++; return; }
             if (validationError) {
               results.failed++;
               firstError ||= validationError;
@@ -144,8 +161,8 @@ export function useFileUploader() {
                         ),
                       ),
                   });
-                  if (uploaded.duplicate) transaction?.rollback();
-                  else transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]));
+                  if (uploaded.duplicate) transaction?.rollback({ revalidate: false });
+                  else transaction?.commit(changeWorkspaceFiles([{ file: preview, remove: true }, ...(uploaded?.$id ? [{ file: uploaded, insert: true }] : [])]), { revalidate: false, broadcast: false });
                   return uploaded;
                 } catch (error) {
                   transaction?.rollback();
@@ -158,6 +175,7 @@ export function useFileUploader() {
                 return;
               }
               results.uploaded++;
+              uploadedTypes.add(result.file.type);
               if (uploadPlan !== 'free' && result.file.$id) indexUploadedFile(result.file);
 
               setFiles((prevFiles) =>
@@ -187,18 +205,19 @@ export function useFileUploader() {
           }
         });
       } finally {
-        if (results.uploaded) {
-          invalidateBrowserWorkspace();
+        if (results.uploaded && activeWorkspaceAccount() === uploadAccount) {
           try {
             await refreshWorkspace();
           } catch {
             firstError ||= "Files uploaded, but the workspace could not refresh. Please reload shortly.";
           }
+          // One scoped refresh after the whole batch, after server tags expire.
+          if (activeWorkspaceAccount() === uploadAccount)
+            invalidateWorkspaceQueries(uploadQueryPrefixes([...uploadedTypes]));
         }
         busy.current = false;
         setIsUploading(false);
         if (mounted.current) {
-          if (results.uploaded) router.refresh();
           toast({
             title: results.failed
               ? "Some files could not be uploaded"
@@ -213,7 +232,7 @@ export function useFileUploader() {
         }
       }
     },
-    [router, toast],
+    [features.uploadPlan, toast],
   );
 
   const { getRootProps, getInputProps, rootRef } = useDropzone({

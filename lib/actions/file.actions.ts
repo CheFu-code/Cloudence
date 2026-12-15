@@ -6,12 +6,19 @@ import { normalizeFile } from "@/lib/cloudence-file";
 import { normalizeEmails, renameFilename } from "@/lib/file-input";
 import { cachedWorkspaceRead, invalidateWorkspaceCache } from "@/lib/workspace-cache";
 import { mapConcurrent } from "@/lib/map-concurrent";
+import { isCachedWorkspacePath } from "@/lib/cache/workspace-paths";
 
 const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.chefu.co.za";
 
 function apiUrl(path: string) {
     return `${API_BASE_URL.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function refreshServerPage(path: string) {
+    // Persistent views update through their query store. Re-rendering the layout
+    // repeats session/entitlement reads without making those views fresher.
+    if (!isCachedWorkspacePath(path.split('?')[0])) revalidatePath(path);
 }
 
 function getDevelopmentWorkspaceMock(path: string): unknown | undefined {
@@ -58,6 +65,7 @@ async function request<T>(
     path: string,
     init: RequestInit = {},
     cached = false,
+    invalidate = true,
 ): Promise<T> {
     const developmentMock = getDevelopmentWorkspaceMock(path);
     if (developmentMock !== undefined) {
@@ -89,7 +97,7 @@ async function request<T>(
         return cachedWorkspaceRead(apiUrl(path), authHeaders, load);
     }
     const data = await load();
-    if (init.method && init.method !== "GET") await invalidateWorkspaceCache();
+    if (invalidate && init.method && init.method !== "GET") await invalidateWorkspaceCache();
     return data;
 }
 /** Like `request` but never throws — returns `{ error }` on failure so the
@@ -97,9 +105,10 @@ async function request<T>(
 async function safeRequest<T = Record<string, unknown>>(
     path: string,
     init: RequestInit = {},
+    invalidate = true,
 ): Promise<T | { error: string }> {
     try {
-        return await request<T>(path, init);
+        return await request<T>(path, init, false, invalidate);
     } catch (err) {
         return { error: err instanceof Error ? err.message : "Something went wrong. Please try again." };
     }
@@ -204,7 +213,7 @@ export async function renameFile({ fileId, name, extension, path }: RenameFilePr
     });
 
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return normalizeFile(result);
 }
 
@@ -220,14 +229,14 @@ export async function updateFileUsers({ fileId, emails, addEmails, removeEmails,
     });
 
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return normalizeFile(result);
 }
 
 export async function deleteFile({ fileId, path }: DeleteFileProps) {
     const result = await safeRequest<Record<string, unknown>>(`/cloudence/files/${fileId}`, { method: "DELETE" });
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return { status: "success" };
 }
 
@@ -235,11 +244,14 @@ export async function deleteFiles({ fileIds, path }: { fileIds: string[]; path: 
     const ids = [...new Set(fileIds)];
     if (!ids.length || ids.length > 50) return { error: "Select between 1 and 50 files." };
     const results = await mapConcurrent(ids, async (id) => {
-        const result = await safeRequest(`/cloudence/files/${encodeURIComponent(id)}`, { method: "DELETE" });
+        const result = await safeRequest(`/cloudence/files/${encodeURIComponent(id)}`, { method: "DELETE" }, false);
         return "error" in result ? { id, error: String(result.error) } : { id };
     });
     const deletedIds = results.filter((item) => !item.error).map((item) => item.id);
-    if (deletedIds.length) revalidatePath(path);
+    if (deletedIds.length) {
+        await invalidateWorkspaceCache();
+        refreshServerPage(path);
+    }
     return { deletedIds, failed: results.filter((item) => item.error) };
 }
 
@@ -266,7 +278,7 @@ export async function saveFolder(input: { section: string; name?: string; id?: s
         ...(!input.remove ? { body: JSON.stringify({ section: input.section, name: input.name, color: input.color }) } : {}),
     });
     if ("error" in result) return result;
-    if (input.refresh !== false) revalidatePath(`/${input.section}`);
+    if (input.refresh !== false) refreshServerPage(`/${input.section}`);
     return result;
 }
 
@@ -279,7 +291,7 @@ export async function moveFileToFolder({ fileId, folderId, path }: { fileId: str
         method: "PATCH", body: JSON.stringify({ folderId }),
     });
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return result;
 }
 
@@ -289,7 +301,7 @@ export async function moveFilesToFolder({ fileIds, folderId, path }: { fileIds: 
         method: "POST", body: JSON.stringify({ fileIds, folderId }),
     });
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return result;
 }
 
@@ -307,10 +319,10 @@ export async function createFolderAndMoveFiles({ section, name, fileIds, path }:
         folder = folders.find((item) => item.section === section && item.name === trimmed);
         if (!folder) return { error: "The folder was created but its destination could not be resolved. Refresh and try moving again." };
         const moved = await moveFilesToFolder({ fileIds: ids, folderId: folder.id, path });
-        if ("error" in moved) { revalidatePath(path); return { error: moved.error, folder }; }
+        if ("error" in moved) { refreshServerPage(path); return { error: moved.error, folder }; }
         return { folder, moved: moved.moved };
     } catch (error) {
-        revalidatePath(path);
+        refreshServerPage(path);
         return { error: error instanceof Error ? error.message : "Please refresh and try again.", folder };
     }
 }
@@ -318,13 +330,12 @@ export async function createFolderAndMoveFiles({ section, name, fileIds, path }:
 export async function cleanupFolderPlacements(path: string) {
     const result = await safeRequest<{ status: string; cleaned: number; checked: number; remaining: number }>("/cloudence/files/folders/cleanup", { method: "POST" });
     if ("error" in result) return result;
-    revalidatePath(path);
+    refreshServerPage(path);
     return result;
 }
 
 /** Direct browser uploads bypass server actions, so invalidate once per batch. */
 export async function refreshWorkspace() {
     await invalidateWorkspaceCache();
-    revalidatePath("/", "layout");
 }
 

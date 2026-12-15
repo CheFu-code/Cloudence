@@ -174,6 +174,7 @@ test('move destinations exclude the current folder and the action rejects a same
 
 test('bulk delete bounds concurrency, deduplicates IDs, and returns partial failures without losing successes', async t => {
   let running = 0, peak = 0;
+  let invalidations = 0;
   const refreshed = [];
   const requested = [];
   t.mock.method(global, 'fetch', async (url, init) => {
@@ -184,6 +185,7 @@ test('bulk delete bounds concurrency, deduplicates IDs, and returns partial fail
     return new Response(JSON.stringify(url.endsWith('/bad') ? { message: 'Permission denied' } : { status: 'success' }), { status: url.endsWith('/bad') ? 403 : 200 });
   });
   const actions = load('lib/actions/file.actions.ts', {
+    '@/lib/workspace-cache': { invalidateWorkspaceCache: async () => { invalidations++; } },
     'next/cache': { revalidatePath: value => refreshed.push(value) },
     '@/lib/session-headers': { sessionHeaders: async () => ({}) },
     '@/lib/cloudence-file': files, '@/lib/file-input': input,
@@ -193,7 +195,8 @@ test('bulk delete bounds concurrency, deduplicates IDs, and returns partial fail
   assert.equal(requested.length, 5);
   assert.deepEqual(result.deletedIds, ['one', 'two', 'four', 'five']);
   assert.deepEqual(result.failed, [{ id: 'bad', error: 'Permission denied' }]);
-  assert.deepEqual(refreshed, ['/documents']);
+  assert.equal(invalidations, 1, 'expire the server tag once for the batch, rather than for every deleted file');
+  assert.deepEqual(refreshed, []);
   assert.match((await actions.deleteFiles({ fileIds: [], path: '/documents' })).error, /between 1 and 50/);
   assert.match((await actions.deleteFiles({ fileIds: Array.from({ length: 51 }, (_, i) => `${i}`), path: '/documents' })).error, /between 1 and 50/);
   assert.equal(requested.length, 5);
@@ -217,7 +220,7 @@ test('new-folder moves work without existing folders and preserve creation when 
   assert.deepEqual(await actions.createFolderAndMoveFiles(args), { folder, moved: 2 });
   assert.equal(requests.length, 2, 'creation supplies the destination without an extra listing request');
   assert.deepEqual(requests[1].body, { fileIds: ['one', 'two'], folderId: folder.id });
-  assert.deepEqual(refreshed, ['/images']);
+  assert.deepEqual(refreshed, []);
   failMove = true;
   assert.deepEqual(await actions.createFolderAndMoveFiles(args), { folder, error: 'Move was rejected' });
   failCreate = true;
@@ -246,10 +249,10 @@ test('folder actions send scoped endpoints and refresh only after successful cha
   assert.deepEqual(JSON.parse(requests[0].body), { section: 'documents', name: 'Work' });
   await actions.saveFolder({ section: 'documents', id: 'folder-1', remove: true, refresh: false });
   assert.equal(requests[1].method, 'DELETE');
-  assert.deepEqual(refreshed, ['/documents']);
+  assert.deepEqual(refreshed, []);
   fail = true;
   assert.equal((await actions.moveFileToFolder({ fileId: 'file-1', folderId: null, path: '/documents' })).error, 'Folder already exists');
-  assert.deepEqual(refreshed, ['/documents']);
+  assert.deepEqual(refreshed, []);
 });
 
 test('folder search and sorting stay local and pagination preserves file search and sort', () => {
@@ -376,7 +379,7 @@ test('rename action preserves a single extension and rejects blank names', async
   const rejected = await actions.renameFile({ fileId: 'file-1', name: ' ', extension: 'pdf', path: '/dashboard' });
   assert.equal(rejected.error, 'A file name is required.');
   assert.equal(sent.length, 5);
-  assert.equal(revalidated.length, 5);
+  assert.equal(revalidated.length, 0, 'the query store handles persistent workspace views');
 });
 
 test('sharing sends recipient deltas and expiry-only requests never replace the recipient list', async (t) => {
@@ -480,6 +483,7 @@ test('compact file cards show file size instead of a folder label', () => {
     react: { memo: (component) => component },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '@/components/Thumbnail': 'Thumbnail', '@/components/FormattedDateTime': 'Date',
+    '@/components/FileStarButton': 'FileStarButton',
     '@/components/LazyFileActions': 'Actions', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: () => '123 bytes' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';
@@ -525,7 +529,9 @@ test('the section hides filed files and calculates totals and selection from the
     { ...files.normalizeFile(example), $id: 'filed', folderId: 'folder-1', size: 456 },
   ];
   const { default: View } = load('components/TypeFileView.tsx', {
-    react: { useMemo: (fn) => fn() }, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    react: { useMemo: (fn) => fn(), useRef: () => ({ current: null }), useCallback: fn => fn }, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@/components/PresenceSurface': { default: 'PresenceSurface', PresenceGroup: 'PresenceGroup', focusAdjacentPresenceItem() {} },
+    '@animate-ui/react/utils/motion': { spring: { reflow: {} }, transition: { fade: {} }, useTempoTransition: value => value },
     '@/hooks/use-file-view': { useFileView: () => ({ sortedFiles: sample, currentSort: 'name-asc', currentView: 'grid' }) },
     '@/hooks/use-file-selection': { useFileSelection: (items) => { selectionFiles = items; return { selected: [], busy: false }; } },
     '@/lib/folder-view': folderView,
@@ -550,6 +556,7 @@ test('protected previews bypass the shared image optimizer and never reuse old s
   const { Thumbnail } = load('components/Thumbnail.tsx', {
     'react/jsx-runtime': { jsx: element, jsxs: element },
     'next/image': 'Image',
+    '@/components/ImageHoverPreview': 'HoverPreview',
     '@/lib/utils': { cn: (...values) => values.join(' '), getFileIcon: () => '/assets/icons/file-pdf.svg', getOptimizedThumbnailUrl: () => { throw new Error('Private images must not enter the optimizer'); } },
   });
   const url = 'https://api.chefu.co.za/cloudence/files/file-1/content';

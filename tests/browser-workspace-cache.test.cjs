@@ -26,10 +26,13 @@ function harness(t) {
     else delete global[name];
   }));
   const storage = load('lib/cache/workspace-storage.ts');
-  const createStore = () => load('lib/cache/browser-workspace.ts', { './workspace-storage': storage });
+  const previewInvalidations = [];
+  const createStore = () => load('lib/cache/browser-workspace.ts', { './workspace-storage': storage,
+    './image-preview-cache': { activateImagePreviewCache() {}, clearImagePreviews() {}, invalidateImagePreviews: resources => previewInvalidations.push(resources) },
+  });
   const cache = createStore();
   cache.activateWorkspace('alice');
-  return { cache, storage, redirects, createStore };
+  return { cache, storage, redirects, createStore, previewInvalidations };
 }
 
 test('browser cache deduplicates navigation reads, restores immediately, and revalidates on a full reload', async (t) => {
@@ -343,4 +346,121 @@ test('committed changes also patch saved pages evicted from memory', async t => 
   edit.commit();
   const restored = createStore(); restored.activateWorkspace('alice');
   assert.equal(restored.workspaceSnapshot('alice', key, resources.isListing).data.documents[0].name, 'saved-name.pdf');
+});
+
+test('a confirmed no-write result can restore cached data without a follow-up API read', async t => {
+  const { cache } = harness(t);
+  let reads = 0;
+  const original = file('one');
+  const read = async () => { reads++; return listing([original]); };
+  await cache.loadWorkspace('alice', section(), read);
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: original, changes: { name: 'draft.pdf' } }]), ['file:one']);
+  edit.rollback({ revalidate: false });
+  await cache.loadWorkspace('alice', section(), read);
+  assert.equal(reads, 1);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].name, 'one.pdf');
+});
+
+test('uncertain failed writes still reconcile in case the server committed before the response was lost', async t => {
+  const { cache } = harness(t);
+  const original = file('one');
+  await cache.loadWorkspace('alice', section(), async () => listing([original]));
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: original, changes: { name: 'committed.pdf' } }]), ['file:one']);
+  edit.rollback();
+  assert.equal(cache.workspaceSnapshot('alice', section()).cachedAt, 0);
+  let reads = 0;
+  await cache.loadWorkspace('alice', section(), async () => { reads++; return listing([file('one', 'committed.pdf')]); });
+  assert.equal(reads, 1);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].name, 'committed.pdf');
+});
+
+test('uploads defer reads until one scoped batch invalidation; unrelated pages and saved data remain fresh', async t => {
+  const { cache, storage } = harness(t);
+  const prefixes = load('lib/cache/workspace-invalidation.ts').uploadQueryPrefixes(['document']);
+  const images = JSON.stringify(['section', 'images', '', 'root', 0]);
+  await cache.loadWorkspace('alice', section(), async () => listing([]));
+  await cache.loadWorkspace('alice', images, async () => listing([{ ...file('photo'), type: 'image' }]));
+  await cache.loadWorkspace('alice', 'bookmarks', async () => ({ starred: [], pinned: [], folders: [] }));
+  let reads = 0;
+  for (const id of ['one', 'two']) {
+    const upload = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFiles([{ file: file(id), insert: true }]), [`upload:${id}`]);
+    upload.commit(undefined, { revalidate: false, broadcast: false });
+    await cache.loadWorkspace('alice', section(), async () => { reads++; return listing([]); });
+  }
+  assert.equal(reads, 0);
+  cache.invalidateWorkspaceQueries(prefixes);
+  assert.equal(storage.readStored('alice', section()), null);
+  assert.ok(storage.readStored('alice', images));
+  await cache.loadWorkspace('alice', section(), async () => { reads++; return listing([file('one'), file('two')]); });
+  for (const key of [images, 'bookmarks']) await cache.loadWorkspace('alice', key, async () => { throw new Error('Unrelated query fetched'); });
+  assert.equal(reads, 1);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents.length, 2);
+});
+
+test('confirmed bookmark IDs avoid a repeat read while uncertain starred pagination revalidates', async t => {
+  const { cache, previewInvalidations } = harness(t);
+  const { changeBookmark } = load('lib/bookmarks.ts', { './cache/workspace-resources': resources });
+  await cache.loadWorkspace('alice', 'bookmarks', async () => ({ starred: [], pinned: [], folders: [] }));
+  await cache.loadWorkspace('alice', 'starred:0', async () => listing([]));
+  const edit = cache.beginWorkspaceMutation(changeBookmark('starred', 'one', true, file('one')), ['file:one']);
+  edit.commit(undefined, { revalidate: key => key !== 'bookmarks', invalidatePreviews: false, prefixes: ['bookmarks', 'starred:'] });
+  let reads = 0;
+  await cache.loadWorkspace('alice', 'bookmarks', async () => { throw new Error('Already confirmed'); });
+  await cache.loadWorkspace('alice', 'starred:0', async () => { reads++; return listing([file('one')]); });
+  assert.equal(reads, 1);
+  assert.deepEqual(cache.workspaceSnapshot('alice', 'bookmarks').data.starred, ['one']);
+  assert.deepEqual(previewInvalidations, [], 'personal bookmarks do not change private image content or authorization');
+});
+
+test('scoped invalidation rejects late responses without discarding another pending family', async t => {
+  const { cache } = harness(t);
+  let finishDocs, finishImages;
+  const images = JSON.stringify(['section', 'images', '', 'root', 0]);
+  const docs = cache.loadWorkspace('alice', section(), () => new Promise(resolve => { finishDocs = resolve; }));
+  const photos = cache.loadWorkspace('alice', images, () => new Promise(resolve => { finishImages = resolve; }));
+  await Promise.resolve();
+  cache.invalidateWorkspaceQueries(load('lib/cache/workspace-invalidation.ts').uploadQueryPrefixes(['document']));
+  finishDocs(listing([file('old')])); finishImages(listing([{ ...file('photo'), type: 'image' }]));
+  await Promise.all([docs, photos]);
+  assert.equal(cache.workspaceSnapshot('alice', section()).data, undefined);
+  assert.equal(cache.workspaceSnapshot('alice', images).data.documents[0].$id, 'photo');
+  await cache.loadWorkspace('alice', section(), async () => listing([file('new')]));
+  assert.equal(cache.workspaceSnapshot('alice', section()).data.documents[0].$id, 'new');
+});
+
+test('query-family broadcasts preserve unrelated tabs data and ignore other accounts', async t => {
+  const original = Object.getOwnPropertyDescriptor(global, 'BroadcastChannel');
+  const channels = [];
+  global.BroadcastChannel = class {
+    constructor() { channels.push(this); }
+    postMessage(data) { for (const peer of channels) if (peer !== this) peer.onmessage?.({ data }); }
+    close() {}
+  };
+  t.after(() => original ? Object.defineProperty(global, 'BroadcastChannel', original) : delete global.BroadcastChannel);
+  const { cache, createStore } = harness(t);
+  const other = createStore(); other.activateWorkspace('alice');
+  const close = cache.connectWorkspaceTabs(), closeOther = other.connectWorkspaceTabs();
+  t.after(() => { close(); closeOther(); });
+  for (const store of [cache, other]) {
+    await store.loadWorkspace('alice', 'bookmarks', async () => ({ starred: [], pinned: [], folders: [] }));
+    await store.loadWorkspace('alice', section(), async () => listing([file('one')]));
+  }
+  cache.invalidateWorkspaceQueries(['bookmarks']);
+  assert.equal(other.workspaceSnapshot('alice', 'bookmarks').cachedAt, 0);
+  assert.ok(other.workspaceSnapshot('alice', section()).cachedAt > 0);
+  channels[1].onmessage({ data: { account: 'bob', kind: 'invalidate', prefixes: ['["section",'] } });
+  assert.ok(other.workspaceSnapshot('alice', section()).cachedAt > 0);
+});
+
+test('folder metadata already returned by the server updates cached folders without fetching files again', async t => {
+  const { cache } = harness(t);
+  const folder = { id: 'work', name: 'Work', section: 'documents', createdAt: '2026-01-01' };
+  await cache.loadWorkspace('alice', section(), async () => listing([file('one')], [folder]));
+  await cache.loadWorkspace('alice', 'bookmarks', async () => ({ starred: [], pinned: ['work'], folders: [folder] }));
+  const edit = cache.beginWorkspaceMutation(optimistic.changeWorkspaceFolder('documents', 'work', { ...folder, color: 'blue' }), ['folders:documents']);
+  edit.commit(undefined, { revalidate: false });
+  for (const key of [section(), 'bookmarks']) {
+    await cache.loadWorkspace('alice', key, async () => { throw new Error('Already confirmed by the write response'); });
+    assert.equal(cache.workspaceSnapshot('alice', key).data.folders[0].color, 'blue');
+  }
 });

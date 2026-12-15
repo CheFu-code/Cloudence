@@ -38,7 +38,11 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
     setPending(new Set(locks.current));
     try {
       unwrapWorkspace(await setBookmark(account, kind, id, enabled));
-      transaction.commit();
+      transaction.commit(undefined, {
+        revalidate: key => key !== 'bookmarks',
+        invalidatePreviews: false,
+        prefixes: kind === 'starred' ? ['bookmarks', 'starred:'] : ['bookmarks'],
+      });
       toast({ title: kind === 'starred' ? (enabled ? 'File starred' : 'Star removed') : (enabled ? 'Folder pinned' : 'Folder unpinned') });
     } catch (cause) {
       transaction.rollback();

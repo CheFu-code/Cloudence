@@ -14,6 +14,29 @@ function fixture(t) {
   return { cache, revoked };
 }
 
+test('cached-only thumbnails never fetch missing, expired, changed-version or other-account images', async t => {
+  const { cache, revoked } = fixture(t);
+  let now = 1_000_000, requests = 0;
+  t.mock.method(Date, 'now', () => now);
+  t.mock.method(global, 'fetch', async () => { requests++; return new Response('image', { headers: { 'Content-Type': 'image/png' } }); });
+  assert.equal(cache.acquireCachedImagePreview('alice', source('missing')), undefined);
+  const original = cache.acquireImagePreview('alice', source('one'), 'v1');
+  const url = await original.ready;
+  original.release();
+  const thumbnail = cache.acquireCachedImagePreview('alice', source('one'), 'v1');
+  assert.equal(thumbnail.url, url);
+  assert.equal(cache.acquireCachedImagePreview('alice', source('one'), 'v2'), undefined);
+  assert.equal(cache.acquireCachedImagePreview('bob', source('one'), 'v1'), undefined);
+  now += cache.PREVIEW_TTL + 1;
+  assert.equal(cache.acquireCachedImagePreview('alice', source('one'), 'v1'), undefined);
+  assert.deepEqual(revoked, [], 'visible cached thumbnails keep their bytes until released');
+  thumbnail.release();
+  assert.ok(revoked.includes(url));
+  cache.activateImagePreviewCache('bob');
+  assert.equal(cache.acquireCachedImagePreview('alice', source('one'), 'v1'), undefined);
+  assert.equal(requests, 1, 'only the original preview load used the network');
+});
+
 test('repeated hovers and concurrent previews reuse one authenticated image request', async t => {
   const { cache, revoked } = fixture(t);
   let requests = 0, complete;

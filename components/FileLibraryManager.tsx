@@ -56,7 +56,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
     load().then(() => undefined);
   }, [load]);
 
-  const run = async (operation: () => Promise<void>, successMessage: string, optimistic?: () => () => void) => {
+  const run = async (operation: () => Promise<void>, successMessage: string, optimistic?: () => () => void, readOnly = false) => {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -64,10 +64,10 @@ export default function FileLibraryManager({ file, mode }: Props) {
     const rollback = optimistic?.();
     try {
       await operation();
-      invalidateBrowserWorkspace();
+      if (!readOnly) invalidateBrowserWorkspace();
       setMessage(successMessage);
       toast({ title: successMessage });
-      await load();
+      if (!readOnly) await load();
     } catch (requestError) {
       rollback?.();
       setError(requestError instanceof Error ? requestError.message : "The request could not be completed.");
@@ -110,7 +110,7 @@ export default function FileLibraryManager({ file, mode }: Props) {
         popup?.close();
         throw requestError;
       }
-    }, "Download opened.");
+    }, "Download opened.", undefined, true);
   };
 
   const createLink = async (event: React.FormEvent<HTMLFormElement>) => {

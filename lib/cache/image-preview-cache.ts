@@ -60,6 +60,15 @@ export function peekImagePreview(account: string, src: string, version = '') {
   return entry && !entry.disposed && entry.expires > Date.now() ? entry.url : undefined;
 }
 
+/** Retain already-loaded bytes only. A cache miss must never start a request. */
+export function acquireCachedImagePreview(account: string, src: string, version = '') {
+  if (!account || account !== activeAccount) return undefined;
+  const key = keyFor(account, src, version);
+  const entry = entries.get(key);
+  if (!entry || entry.disposed || entry.expires <= Date.now() || !entry.url?.startsWith('blob:')) return undefined;
+  return { url: entry.url, ...leaseEntry(key, entry) };
+}
+
 export function removeImagePreview(account: string, src: string, version = '') {
   const key = keyFor(account, src, version);
   const entry = entries.get(key);
@@ -124,6 +133,10 @@ export function acquireImagePreview(account: string, src: string, version = '') 
     })().catch(error => { dispose(key, current); throw error; }).finally(() => clearTimeout(timeout));
     entry = current;
   }
+  return leaseEntry(key, entry);
+}
+
+function leaseEntry(key: string, entry: Entry) {
   entries.delete(key);
   entries.set(key, entry);
   entry.users++;
