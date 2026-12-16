@@ -180,7 +180,7 @@ const sections: LegalSection[] = [
         <p>
           On the public homepage, you can opt in to Microsoft Clarity for
           heatmaps and session recordings that help us improve the site. The
-          choice is saved in your browser. Use the homepage analytics controls to
+          choice is saved in your browser. Use Privacy choices in the homepage footer to
           turn it off. We do not load Clarity on sign-in pages or in the private
           workspace.
         </p>

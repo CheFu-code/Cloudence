@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import { LandingDocumentLink } from "./LandingDocumentLink";
 import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { PLAY_STORE_URL } from "@/lib/landing-content";
 import styles from "./landing.module.css";
 
-export function LandingFooter() {
+export function LandingFooter({ privacyChoices }: { privacyChoices?: ReactNode }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
@@ -82,6 +83,7 @@ export function LandingFooter() {
               <li>
                 <LandingDocumentLink href="/terms">Terms of service</LandingDocumentLink>
               </li>
+              {privacyChoices}
             </ul>
           </div>
         </div>
