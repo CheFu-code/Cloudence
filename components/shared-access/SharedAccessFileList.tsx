@@ -1,5 +1,3 @@
-"use client";
-
 import LazyFileActions from "@/components/LazyFileActions";
 
 export function SharedAccessFileList({

@@ -70,6 +70,7 @@ global.fetch = async (input, init = {}) => {
     browser = await puppeteer.launch({ executablePath, headless: true });
     page = await browser.newPage();
     page.setDefaultTimeout(15000);
+    page.setDefaultNavigationTimeout(60000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setRequestInterception(true);

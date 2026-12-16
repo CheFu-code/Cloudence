@@ -23,11 +23,15 @@ test('workspace GET readers enforce account matching and keep responses out of s
   assert.match(response.headers.get('vary'), /Cookie/);
   assert.equal((await response.json()).data.input.section, 'images');
   assert.equal(calls, 1);
-  for (const input of [{ types: ['invalid'] }, { offset: -1 }, { limit: 1000 }, { folderId: '../other' }, { searchText: 'x'.repeat(201) }]) {
+  for (const input of [null, [], { types: ['invalid'] }, { offset: -1 }, { limit: '10' }, { limit: 1000 }, { section: {} }, { sort: 'size-random' }, { folderId: '../other' }, { searchText: 'x'.repeat(201) }]) {
     assert.equal((await request('alice', 'files', input)).status, 400);
   }
   assert.equal((await request('alice', 'arbitrary-proxy')).status, 400);
   assert.equal(calls, 1);
+  const projected = await request('alice', 'files', { types: [], ownerId: 'bob', arbitrary: 'untrusted' });
+  const input = (await projected.json()).data.input;
+  assert.equal(input.ownerId, undefined);
+  assert.equal(input.arbitrary, undefined);
 });
 
 test('independent client reads start concurrently and forward no session tokens to JavaScript', async t => {

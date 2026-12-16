@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cookies, headers } from "next/headers";
 
 /** Preserve the browser's request provenance for the API's cookie CSRF check. */

@@ -430,6 +430,7 @@ test('search initializes from the URL without clearing an existing filter', asyn
   const queries = [];
   const navigations = [];
   const { useFileSearch } = load('hooks/use-file-search.ts', {
+    '@/components/WorkspaceCacheProvider': { useWorkspaceAccount: () => 'test-user' },
     'react': { useState: (initial) => [initial, () => {}], useEffect: (callback) => callback() },
     'next/navigation': { useSearchParams: () => new URLSearchParams('query=report'), usePathname: () => '/documents', useRouter: () => ({ push: (url) => navigations.push(url) }) },
     'use-debounce': { useDebounce: (query) => [query] },
@@ -447,6 +448,7 @@ test('changing local file filters or sort does not refetch an unchanged search q
   const requests = [];
   const router = { push: () => { throw new Error('Local filtering must not navigate'); } };
   const { useFileSearch } = load('hooks/use-file-search.ts', {
+    '@/components/WorkspaceCacheProvider': { useWorkspaceAccount: () => 'test-user' },
     react: { useState: (initial) => [initial, () => {}], useEffect: (callback, next) => {
       const index = effectIndex++;
       if (!dependencies[index] || next.some((value, position) => value !== dependencies[index][position])) callback();

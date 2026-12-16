@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WorkspaceLink } from "@/components/WorkspaceLink";
 import { getStorageInsights } from "@/lib/actions/library.actions";
 import { convertFileSize } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/actions/user.actions";
@@ -85,8 +85,8 @@ export default async function InsightsPage() {
             <p className="mt-3 text-sm text-slate-600">No retained storage to review right now.</p>
           )}
           <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-            <Link href="/trash" className="text-teal-800 underline">Deleted files</Link>
-            <Link href="/documents" className="text-teal-800 underline">Review file versions</Link>
+            <WorkspaceLink href="/trash" className="text-teal-800 underline">Deleted files</WorkspaceLink>
+            <WorkspaceLink href="/documents" className="text-teal-800 underline">Review file versions</WorkspaceLink>
           </div>
         </article>
       </section>

@@ -3,7 +3,7 @@
 import { folderColor } from "@/lib/folder-colors";
 import { folderHref } from "@/lib/folder-view";
 import { Folder, Pin, Search } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useState } from "react";
 import { useBookmarks } from "./BookmarkProvider";
 import { WorkspaceSkeleton } from "./WorkspaceSkeleton";
@@ -70,8 +70,7 @@ export default function PinnedFoldersView() {
                                 key={folder.id}
                                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2"
                             >
-                                <Link
-                                    prefetch={false}
+                                <WorkspaceLink
                                     href={folderHref(
                                         folder.section,
                                         "",
@@ -95,7 +94,7 @@ export default function PinnedFoldersView() {
                                             {folder.section}
                                         </span>
                                     </span>
-                                </Link>
+                                </WorkspaceLink>
                                 <button
                                     type="button"
                                     onClick={() =>

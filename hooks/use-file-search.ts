@@ -3,21 +3,33 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getFiles } from "@/lib/actions/file.actions";
 import { useDebounce } from "use-debounce";
-import { cachedFileSearch, navigateWorkspace } from "@/lib/cache/client-resources";
+import {
+  cachedFileSearch,
+  navigateWorkspace,
+} from "@/lib/cache/client-resources";
+import { useWorkspaceAccount } from "@/components/WorkspaceCacheProvider";
+
 export function useFileSearch(enabled = true) {
+  const account = useWorkspaceAccount();
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("query") || "";
   const [query, setQuery] = useState(searchQuery);
-  const [results, setResults] = useState<CloudenceFile[]>([]);
+  const [result, setResult] = useState<{
+    account: string;
+    files: CloudenceFile[];
+  }>({ account, files: [] });
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const router = useRouter();
   const path = usePathname();
   const [debouncedQuery] = useDebounce(query, 300);
+  const results = result.account === account ? result.files : [];
 
   useEffect(() => {
     let isCurrent = true;
+    const setResults = (files: CloudenceFile[]) =>
+      setResult({ account, files });
     const fetchFiles = async () => {
       if (!enabled || debouncedQuery.trim().length === 0) {
         setResults([]);
@@ -30,11 +42,14 @@ export function useFileSearch(enabled = true) {
       setLoading(true);
       setError(false);
       try {
-        const files = await cachedFileSearch({
-          types: [],
-          searchText: debouncedQuery,
-          limit: 8,
-        }, getFiles);
+        const files = await cachedFileSearch(
+          {
+            types: [],
+            searchText: debouncedQuery,
+            limit: 8,
+          },
+          getFiles,
+        );
         if (isCurrent) {
           setResults(files.documents);
           setOpen(true);
@@ -54,7 +69,7 @@ export function useFileSearch(enabled = true) {
     return () => {
       isCurrent = false;
     };
-  }, [debouncedQuery, path, enabled]);
+  }, [account, debouncedQuery, path, enabled]);
 
   // URL-only filters and sort changes must not refetch the same search results.
   useEffect(() => {
@@ -73,17 +88,28 @@ export function useFileSearch(enabled = true) {
 
   const handleClickItem = (file: CloudenceFile) => {
     setOpen(false);
-    setResults([]);
+    setResult({ account, files: [] });
 
     const routeType =
       file.type === "video" || file.type === "audio"
         ? "media"
         : `${file.type}s`;
-    navigateWorkspace(`/${routeType}?query=${encodeURIComponent(query)}`, router.push);
+    navigateWorkspace(
+      `/${routeType}?query=${encodeURIComponent(query)}`,
+      router.push,
+    );
   };
 
-  const searching = enabled && query.trim().length > 0 &&
-    (debouncedQuery !== query || loading);
+  const searching =
+    enabled && query.trim().length > 0 && (debouncedQuery !== query || loading);
 
-  return { query, setQuery, results, open, loading: searching, error, handleClickItem };
+  return {
+    query,
+    setQuery,
+    results,
+    open,
+    loading: searching,
+    error,
+    handleClickItem,
+  };
 }

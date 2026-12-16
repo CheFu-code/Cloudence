@@ -9,7 +9,7 @@ import {
     useTempoTransition,
 } from "@animate-ui/react/utils/motion";
 import { Star } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useRef } from "react";
 import { useBookmarks } from "./BookmarkProvider";
@@ -135,20 +135,20 @@ export default function StarredFilesView() {
                             className="flex justify-between text-sm text-teal-700"
                         >
                             {offset > 0 ? (
-                                <Link prefetch={false}
+                                <WorkspaceLink
                                     href={`/starred?offset=${Math.max(0, offset - 100)}`}
                                 >
                                     Previous
-                                </Link>
+                                </WorkspaceLink>
                             ) : (
                                 <span />
                             )}
                             {query.data.nextOffset !== undefined && (
-                                <Link prefetch={false}
+                                <WorkspaceLink
                                     href={`/starred?offset=${query.data.nextOffset}`}
                                 >
                                     More starred files
-                                </Link>
+                                </WorkspaceLink>
                             )}
                         </nav>
                     )}

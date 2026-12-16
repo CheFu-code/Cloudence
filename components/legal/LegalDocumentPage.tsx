@@ -29,14 +29,14 @@ export default function LegalDocumentPage({
     <main className="legal-page">
       <header className="legal-header">
         <nav className="legal-nav" aria-label="Main navigation">
-          <Link href="/" className="legal-brand" aria-label="Cloudence home">
+          <Link href="/" prefetch={false} className="legal-brand" aria-label="Cloudence home">
             <span className="legal-brand-mark" aria-hidden="true">
               <span />
               <span />
             </span>
             <span>Cloudence</span>
           </Link>
-          <Link href="/" className="legal-home-link">
+          <Link href="/" prefetch={false} className="legal-home-link">
             <ArrowLeft size={16} aria-hidden="true" />
             <span>Back to Cloudence</span>
           </Link>
@@ -130,7 +130,7 @@ export default function LegalDocumentPage({
 
           <footer className="legal-footer">
             <span>© {new Date().getFullYear()} CHEFU TECHNOLOGIES (Pty) Ltd</span>
-            <Link href="/">Return to Cloudence</Link>
+            <Link href="/" prefetch={false}>Return to Cloudence</Link>
           </footer>
         </article>
       </div>

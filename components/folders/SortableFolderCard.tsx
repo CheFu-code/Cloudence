@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Folder, GripVertical } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ReactNode, SyntheticEvent } from "react";
 import { cn } from "@/lib/utils";
+import { WorkspaceLink } from "../WorkspaceLink";
 
 const date = (value: string) => new Intl.DateTimeFormat("en-ZA", {
   day: "numeric", month: "short", year: "numeric",
@@ -56,11 +56,11 @@ export default function SortableFolderCard({ folder, href, actions, disabled }: 
           {actions}
         </div>
       </div>
-      <Link href={href} prefetch={false} draggable={false}
+      <WorkspaceLink href={href} draggable={false}
         className="mt-1.5 truncate text-sm font-semibold text-slate-800 after:absolute after:inset-0 after:rounded-lg group-hover:text-teal-700 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-teal-600 focus-visible:after:ring-offset-2"
         aria-label={`Open folder ${folder.name}`}>
         {folder.name}
-      </Link>
+      </WorkspaceLink>
       <div className="mt-auto border-t border-slate-100 pt-1.5">
         <p className="text-[11px] text-slate-500">Created {date(folder.createdAt)}</p>
       </div>

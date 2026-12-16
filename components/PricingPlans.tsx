@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { LandingDocumentLink } from "@/components/landing/LandingDocumentLink";
+import { WorkspaceLink } from "./WorkspaceLink";
 
 const PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=za.co.chefu.cloudence";
@@ -51,7 +51,7 @@ export default function PricingPlans({
     isAuthenticated?: boolean;
     useDocumentNavigation?: boolean;
 }) {
-    const PlanLink = useDocumentNavigation ? LandingDocumentLink : Link;
+    const PlanLink = useDocumentNavigation ? LandingDocumentLink : WorkspaceLink;
     return (
         <section
             id={sectionId}

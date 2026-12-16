@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import ActionDropdown from "@/components/LazyFileActions";
 import { convertFileSize, getUsageSummary } from "@/lib/utils";
 import type { DashboardData } from "@/lib/cache/workspace-resources";
+import { WorkspaceLink } from "./WorkspaceLink";
 
 function DashboardView({ recentFiles, quota }: DashboardData) {
     const usageSummary = getUsageSummary(quota);
@@ -17,7 +18,7 @@ function DashboardView({ recentFiles, quota }: DashboardData) {
                 <Chart used={quota.used} capacity={quota.all} />
                 <ul className="dashboard-summary-list">
                     {usageSummary.map((summary) => (
-                        <Link href={summary.url} key={summary.title} className="dashboard-summary-card">
+                        <WorkspaceLink href={summary.url} key={summary.title} className="dashboard-summary-card">
                             <div className="space-y-4">
                                 <div className="flex justify-between gap-3">
                                     <Image src={summary.icon} width={100} height={100} alt="" className="summary-type-icon" />
@@ -27,7 +28,7 @@ function DashboardView({ recentFiles, quota }: DashboardData) {
                                 <Separator className="bg-light-400" />
                                 <FormattedDateTime date={summary.latestDate} className="text-center" />
                             </div>
-                        </Link>
+                        </WorkspaceLink>
                     ))}
                 </ul>
             </section>

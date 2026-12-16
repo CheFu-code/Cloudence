@@ -16,7 +16,10 @@ export function useContentSearch(query: string, enabled: boolean) {
   const { revision } = useContentIndex();
   const account = useWorkspaceAccount();
   const [debounced] = useDebounce(query, 300);
-  const [result, setResult] = useState<ContentSearchResponse>({
+  const [result, setResult] = useState<
+    ContentSearchResponse & { account: string }
+  >({
+    account,
     results: [],
     nextCursor: null,
   });
@@ -38,11 +41,11 @@ export function useContentSearch(query: string, enabled: boolean) {
   useEffect(() => {
     cache.current.clear();
     setPagination({ query: "" });
-    setResult({ results: [], nextCursor: null });
+    setResult({ account, results: [], nextCursor: null });
   }, [account, revision]);
   useEffect(() => {
-    setResult({ results: [], nextCursor: null });
-  }, [debounced]);
+    setResult({ account, results: [], nextCursor: null });
+  }, [account, debounced]);
   useEffect(() => {
     const controller = new AbortController();
     const version = ++generation.current;
@@ -69,13 +72,14 @@ export function useContentSearch(query: string, enabled: boolean) {
           result: response,
         });
         setResult((previous) => ({
+          account,
           results: cursor
             ? [
                 ...new Map(
-                  [...previous.results, ...response.results].map((file) => [
-                    file.id,
-                    file,
-                  ]),
+                  [
+                    ...(previous.account === account ? previous.results : []),
+                    ...response.results,
+                  ].map((file) => [file.id, file]),
                 ).values(),
               ]
             : response.results,
@@ -88,7 +92,7 @@ export function useContentSearch(query: string, enabled: boolean) {
               ? error.message
               : "Could not search file contents.",
           );
-          setResult({ results: [], nextCursor: null });
+          setResult({ account, results: [], nextCursor: null });
         }
       } finally {
         if (version === generation.current) setLoading(false);
@@ -102,12 +106,14 @@ export function useContentSearch(query: string, enabled: boolean) {
     setAttempt((value) => value + 1);
   }, []);
   return {
-    ...result,
+    results: result.account === account && contentSearch ? result.results : [],
+    nextCursor:
+      result.account === account && contentSearch ? result.nextCursor : null,
     loading,
     error,
     retry,
     loadMore: () => {
-      if (result.nextCursor && !loading)
+      if (result.account === account && result.nextCursor && !loading)
         setPagination({
           query: normalizeSearchText(debounced),
           cursor: result.nextCursor,

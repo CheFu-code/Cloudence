@@ -33,7 +33,7 @@ test('pinned shortcuts follow optimistic folder renames and deletion without cha
 
 test('failed star saves roll back only their own change while a concurrent pin succeeds', () => {
   const cache = load('lib/cache/browser-workspace.ts', { './workspace-storage': {
-    clearStored() {}, prepareStoredAccount() {}, readStored: () => null, writeStored() {},
+    clearStored() {}, prepareStoredAccount() {}, readStored: () => null, writeStored() {}, updateStored: () => [],
     storageKey: (account, key) => `${account}:${key}`, safeMetadata: value => value,
   } });
   cache.activateWorkspace('alice');

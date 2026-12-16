@@ -46,18 +46,22 @@ export function visibleFolders(
   folders: CloudenceFolder[],
   query: string,
   order: string,
+  pinned: readonly string[] = [],
 ) {
   const search = query.trim().toLowerCase();
+  const pinnedIds = new Set(pinned);
   const filtered = folders.filter((folder) =>
     folder.name.toLowerCase().includes(search),
   );
-  return filtered.sort((a, b) =>
-    order === "newest"
-      ? b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)
-      : (order === "name-desc" ? -1 : 1) *
-        (a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        }) || a.id.localeCompare(b.id)),
+  return filtered.sort(
+    (a, b) =>
+      Number(pinnedIds.has(b.id)) - Number(pinnedIds.has(a.id)) ||
+      (order === "newest"
+        ? b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)
+        : (order === "name-desc" ? -1 : 1) *
+          (a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          }) || a.id.localeCompare(b.id))),
   );
 }

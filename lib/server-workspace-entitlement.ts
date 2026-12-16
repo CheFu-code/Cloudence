@@ -8,5 +8,11 @@ export const getWorkspaceEntitlement = cache(async () => {
     return { plan: "free", expiresAt: null };
   }
 
-  return getTotalSpaceUsed().catch(() => null);
+  try {
+    const usage = await getTotalSpaceUsed();
+    // The client needs feature gates, not the account's full storage report.
+    return { plan: usage.plan, expiresAt: usage.expiresAt };
+  } catch {
+    return null;
+  }
 });

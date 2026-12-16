@@ -31,31 +31,34 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
 
   return (
     <WorkspaceCacheProvider accountId={currentUser.$id}>
-    <BookmarkProvider key={currentUser.$id}>
-    <WorkspacePlanProvider entitlement={entitlement}>
-    <ContentIndexProvider key={currentUser.$id}>
-    <WorkspaceFileDrop />
-    <div className="workspace-shell flex h-dvh overflow-hidden">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-teal-700 focus:shadow-md"
-      >
-        Skip to main content
-      </a>
+      <BookmarkProvider key={currentUser.$id}>
+        <WorkspacePlanProvider
+          entitlement={entitlement}
+          initialNow={Date.now()}
+        >
+          <ContentIndexProvider key={currentUser.$id}>
+            <WorkspaceFileDrop />
+            <div className="workspace-shell flex h-dvh overflow-hidden">
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-teal-700 focus:shadow-md"
+              >
+                Skip to main content
+              </a>
 
-      <Sidebar {...currentUser} />
+              <Sidebar {...currentUser} />
 
-      <section className="flex h-full min-w-0 flex-1 flex-col">
-        <MobileNavigation {...currentUser} />
-        <Header />
-        <main id="main-content" className="main-content" role="main">
-          <WorkspaceContent>{children}</WorkspaceContent>
-        </main>
-      </section>
-    </div>
-    </ContentIndexProvider>
-    </WorkspacePlanProvider>
-    </BookmarkProvider>
+              <section className="flex h-full min-w-0 flex-1 flex-col">
+                <MobileNavigation {...currentUser} />
+                <Header />
+                <main id="main-content" className="main-content" role="main">
+                  <WorkspaceContent>{children}</WorkspaceContent>
+                </main>
+              </section>
+            </div>
+          </ContentIndexProvider>
+        </WorkspacePlanProvider>
+      </BookmarkProvider>
     </WorkspaceCacheProvider>
   );
 };

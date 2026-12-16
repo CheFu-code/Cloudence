@@ -25,24 +25,21 @@ export function WorkspaceDemoClient() {
     searchQuery,
     setSearchQuery,
     activeDropdownFileId,
-    setActiveDropdownFileId,
     selectedModalFile,
-    setSelectedModalFile,
     modalType,
     setModalType,
     renameValue,
     setRenameValue,
     copiedLink,
-    setCopiedLink,
     toastMessage,
-    files,
     setToastMessage,
     navItems,
     filteredFiles,
+    files,
+    showToast,
+    hasDocuments, closeModal, navigate, toggleFileMenu, renameSelectedFile, sendInvite, copyDemoLink,
     handleAction,
     handleSimulatedUpload,
-    setFiles,
-    showToast,
   } = useWorkspaceDemo();
   return (
     <>
@@ -101,10 +98,7 @@ export function WorkspaceDemoClient() {
                   return (
                     <button
                       key={item.id}
-                      onClick={() => {
-                        setActiveNav(item.id);
-                        setActiveDropdownFileId(null);
-                      }}
+                      onClick={() => navigate(item.id)}
                       className={`flex items-center gap-3.5 w-full px-5 py-3 rounded-full text-sm font-semibold transition-all text-left ${
                         isActive
                           ? "bg-brand text-white shadow-drop-2"
@@ -188,10 +182,7 @@ export function WorkspaceDemoClient() {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => {
-                      setActiveNav(item.id);
-                      setActiveDropdownFileId(null);
-                    }}
+                    onClick={() => navigate(item.id)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all ${
                       isActive
                         ? "bg-brand text-white shadow-sm"
@@ -359,8 +350,7 @@ export function WorkspaceDemoClient() {
                             <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                           </div>
                           <span className="text-xs sm:text-sm font-bold text-dark-200 truncate ml-1">
-                            {files.filter((f) => f.type === "document").length >
-                            0
+                            {hasDocuments
                               ? "1.2 MB"
                               : "0 Bytes"}
                           </span>
@@ -370,7 +360,7 @@ export function WorkspaceDemoClient() {
                         </h4>
                         <div className="h-[1px] bg-light-400 w-full mb-1.5 sm:mb-2" />
                         <p className="text-[10px] sm:text-xs text-light-200 text-center truncate">
-                          {files.filter((f) => f.type === "document").length > 0
+                          {hasDocuments
                             ? "Just now"
                             : "-"}
                         </p>
@@ -483,13 +473,7 @@ export function WorkspaceDemoClient() {
                               {/* Action button */}
                               <div className="relative shrink-0">
                                 <button
-                                  onClick={() =>
-                                    setActiveDropdownFileId(
-                                      activeDropdownFileId === file.id
-                                        ? null
-                                        : file.id,
-                                    )
-                                  }
+                                  onClick={() => toggleFileMenu(file.id)}
                                   className="p-1.5 text-light-200 hover:text-dark-200 rounded-full hover:bg-slate-100"
                                   title="File Actions"
                                 >
@@ -599,13 +583,7 @@ export function WorkspaceDemoClient() {
                             </div>
                             <div className="flex flex-col items-end gap-1">
                               <button
-                                onClick={() =>
-                                  setActiveDropdownFileId(
-                                    activeDropdownFileId === file.id
-                                      ? null
-                                      : file.id,
-                                  )
-                                }
+                                onClick={() => toggleFileMenu(file.id)}
                                 className="p-1 text-light-200 hover:text-dark-200"
                               >
                                 <MoreVertical className="w-4 h-4" />
@@ -657,7 +635,7 @@ export function WorkspaceDemoClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[24px] max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto">
             <button
-              onClick={() => setModalType(null)}
+              onClick={closeModal}
               className="absolute top-5 right-5 text-light-200 hover:text-dark-200"
             >
               <X className="w-5 h-5" />
@@ -709,7 +687,7 @@ export function WorkspaceDemoClient() {
 
             <div className="mt-6 pt-4 border-t border-slate-100">
               <button
-                onClick={() => setModalType(null)}
+                onClick={closeModal}
                 className="w-full py-2.5 rounded-full bg-brand text-white font-semibold text-xs hover:bg-brand-100 transition-colors"
               >
                 Close
@@ -724,7 +702,7 @@ export function WorkspaceDemoClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[24px] max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto">
             <button
-              onClick={() => setModalType(null)}
+              onClick={closeModal}
               className="absolute top-5 right-5 text-light-200 hover:text-dark-200"
             >
               <X className="w-5 h-5" />
@@ -753,10 +731,7 @@ export function WorkspaceDemoClient() {
                     className="min-w-0 flex-1 px-3.5 py-2 rounded-xl bg-light-400 border border-slate-200 text-xs font-mono text-dark-200 focus:outline-none"
                   />
                   <button
-                    onClick={() => {
-                      setCopiedLink(true);
-                      setTimeout(() => setCopiedLink(false), 2000);
-                    }}
+                    onClick={copyDemoLink}
                     className="px-3 py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-100 transition-colors shrink-0"
                   >
                     {copiedLink ? "Copied!" : "Copy"}
@@ -778,16 +753,13 @@ export function WorkspaceDemoClient() {
 
             <div className="mt-6 flex gap-2">
               <button
-                onClick={() => setModalType(null)}
+                onClick={closeModal}
                 className="flex-1 py-2.5 rounded-full bg-slate-100 text-light-100 font-semibold text-xs hover:bg-slate-200 transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  setModalType(null);
-                  showToast("Invite sent successfully.");
-                }}
+                onClick={sendInvite}
                 className="flex-1 py-2.5 rounded-full bg-brand text-white font-semibold text-xs hover:bg-brand-100 transition-colors"
               >
                 Send Invite
@@ -802,7 +774,7 @@ export function WorkspaceDemoClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[24px] max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto">
             <button
-              onClick={() => setModalType(null)}
+              onClick={closeModal}
               className="absolute top-5 right-5 text-light-200 hover:text-dark-200"
             >
               <X className="w-5 h-5" />
@@ -825,23 +797,13 @@ export function WorkspaceDemoClient() {
 
             <div className="flex gap-2">
               <button
-                onClick={() => setModalType(null)}
+                onClick={closeModal}
                 className="flex-1 py-2.5 rounded-full bg-slate-100 text-light-100 font-semibold text-xs hover:bg-slate-200 transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  setFiles((prev) =>
-                    prev.map((f) =>
-                      f.id === selectedModalFile.id
-                        ? { ...f, name: renameValue }
-                        : f,
-                    ),
-                  );
-                  setModalType(null);
-                  showToast(`Renamed to "${renameValue}"`);
-                }}
+                onClick={renameSelectedFile}
                 className="flex-1 py-2.5 rounded-full bg-brand text-white font-semibold text-xs hover:bg-brand-100 transition-colors"
               >
                 Save
@@ -856,7 +818,7 @@ export function WorkspaceDemoClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[24px] max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto">
             <button
-              onClick={() => setModalType(null)}
+              onClick={closeModal}
               className="absolute top-5 right-5 text-light-200 hover:text-dark-200"
             >
               <X className="w-5 h-5" />
@@ -886,7 +848,7 @@ export function WorkspaceDemoClient() {
 
             <div className="mt-5 text-center">
               <button
-                onClick={() => setModalType(null)}
+                onClick={closeModal}
                 className="text-xs font-semibold text-light-200 hover:text-dark-200"
               >
                 Cancel

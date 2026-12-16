@@ -13,7 +13,7 @@ import { folderColor } from "@/lib/folder-colors";
 import { useBookmarks } from "./BookmarkProvider";
 import { useZipDownload } from "@/hooks/use-zip-download";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { FileDropTargets } from "@/hooks/use-file-drag-drop";
@@ -48,7 +48,7 @@ export default function FolderBrowser({
   const [folderOrder, setFolderOrder] = useState("name-asc");
   const [sharing, setSharing] = useState<CloudenceFolder | null>(null);
   const displayedFolders = useMemo(
-    () => visibleFolders(folders, folderQuery, folderOrder).sort((a, b) => Number(bookmarks.data?.pinned.includes(b.id) || false) - Number(bookmarks.data?.pinned.includes(a.id) || false)),
+    () => visibleFolders(folders, folderQuery, folderOrder, bookmarks.data?.pinned),
     [folders, folderQuery, folderOrder, bookmarks.data?.pinned],
   );
   const root = folderHref(section, query.toString());
@@ -108,25 +108,23 @@ export default function FolderBrowser({
           aria-label="Folder breadcrumb"
           className="mr-auto flex min-w-0 items-center gap-2 text-xs text-slate-500"
         >
-          <Link
+          <WorkspaceLink
             href="/dashboard"
-            prefetch={false}
             className="hover:text-teal-700 hover:underline"
           >
             Home
-          </Link>
+          </WorkspaceLink>
           <span aria-hidden="true">/</span>
-          <Link
+          <WorkspaceLink
             href={root}
             {...fileDrop?.getDropProps("")}
             data-folder-drop-id=""
             data-folder-drop-name={section}
             data-folder-drop-section={section}
-            prefetch={false}
             className="capitalize text-teal-700 hover:underline"
           >
             {section}
-          </Link>
+          </WorkspaceLink>
           {activeFolder && (
             <>
               <span aria-hidden="true">/</span>
@@ -222,19 +220,18 @@ export default function FolderBrowser({
                   style={{ color: folderColor(folder.color), fill: `${folderColor(folder.color)}22` }}
                   aria-hidden="true"
                 />
-                <Link
+                <WorkspaceLink
                   href={folder.pending ? root : location(folder.id)}
                   aria-disabled={folder.pending || undefined}
                   tabIndex={folder.pending ? -1 : undefined}
                   onClick={(event) => {
                     if (folder.pending) event.preventDefault();
                   }}
-                  prefetch={false}
                   className="min-w-0 flex-1 truncate text-xs font-medium text-slate-700 after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-teal-600 focus-visible:after:ring-offset-2 group-hover:text-teal-700"
                   aria-label={`Open folder ${folder.name}`}
                 >
                   {folder.name}
-                </Link>
+                </WorkspaceLink>
                 {Boolean(folder.sharedWith?.length) && <Share2 className="size-3 shrink-0 text-teal-600" aria-label="Shared folder" />}
                 {bookmarks.data?.pinned.includes(folder.id) && (
                   <button
@@ -267,19 +264,18 @@ export default function FolderBrowser({
           className="flex items-center justify-between gap-3 text-sm text-teal-700"
         >
           {offset > 0 ? (
-            <Link
+            <WorkspaceLink
               href={location(folderId, Math.max(0, offset - 100))}
-              prefetch={false}
             >
               Previous files
-            </Link>
+            </WorkspaceLink>
           ) : (
             <span />
           )}
           {nextOffset !== undefined && (
-            <Link href={location(folderId, nextOffset)} prefetch={false}>
+            <WorkspaceLink href={location(folderId, nextOffset)}>
               More files
-            </Link>
+            </WorkspaceLink>
           )}
         </nav>
       )}

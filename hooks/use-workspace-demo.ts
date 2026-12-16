@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 interface MockFile {
   id: string;
   name: string;
@@ -39,6 +39,14 @@ const INITIAL_FILES: MockFile[] = [
 
 type DemoNavTab = "dashboard" | "documents" | "images" | "media" | "others";
 
+const navItems: Array<{ id: DemoNavTab; name: string; icon: string }> = [
+  { id: "dashboard", name: "Dashboard", icon: "/assets/icons/dashboard.svg" },
+  { id: "documents", name: "Documents", icon: "/assets/icons/documents.svg" },
+  { id: "images", name: "Images", icon: "/assets/icons/images.svg" },
+  { id: "media", name: "Media", icon: "/assets/icons/video.svg" },
+  { id: "others", name: "Others", icon: "/assets/icons/others.svg" },
+];
+
 export function useWorkspaceDemo() {
   const [activeNav, setActiveNav] = useState<DemoNavTab>("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
@@ -55,19 +63,14 @@ export function useWorkspaceDemo() {
   const [renameValue, setRenameValue] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>();
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMessage(null), 3000);
   };
-
-  const navItems: Array<{ id: DemoNavTab; name: string; icon: string }> = [
-    { id: "dashboard", name: "Dashboard", icon: "/assets/icons/dashboard.svg" },
-    { id: "documents", name: "Documents", icon: "/assets/icons/documents.svg" },
-    { id: "images", name: "Images", icon: "/assets/icons/images.svg" },
-    { id: "media", name: "Media", icon: "/assets/icons/video.svg" },
-    { id: "others", name: "Others", icon: "/assets/icons/others.svg" },
-  ];
 
   const filteredFiles = files.filter((f) => {
     const matchesSearch = f.name
@@ -81,6 +84,35 @@ export function useWorkspaceDemo() {
     if (activeNav === "others") return matchesSearch && f.type === "other";
     return matchesSearch;
   });
+  const hasDocuments = files.some((file) => file.type === "document");
+  const closeModal = () => setModalType(null);
+  const navigate = (tab: DemoNavTab) => {
+    setActiveNav(tab);
+    setActiveDropdownFileId(null);
+  };
+  const toggleFileMenu = (id: string) =>
+    setActiveDropdownFileId((current) => (current === id ? null : id));
+  const renameSelectedFile = () => {
+    if (!selectedModalFile) return;
+    setFiles((previous) =>
+      previous.map((file) =>
+        file.id === selectedModalFile.id
+          ? { ...file, name: renameValue }
+          : file,
+      ),
+    );
+    closeModal();
+    showToast(`Renamed to "${renameValue}"`);
+  };
+  const sendInvite = () => {
+    closeModal();
+    showToast("Invite sent successfully.");
+  };
+  const copyDemoLink = () => {
+    setCopiedLink(true);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   const handleAction = (
     file: MockFile,
@@ -122,6 +154,14 @@ export function useWorkspaceDemo() {
     showToast(`Uploaded "${newDoc.name}" (+1.2 MB)`);
   };
 
+  useEffect(
+    () => () => {
+      clearTimeout(toastTimer.current);
+      clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
   return {
     activeNav,
     setActiveNav,
@@ -142,6 +182,13 @@ export function useWorkspaceDemo() {
     setToastMessage,
     navItems,
     filteredFiles,
+    hasDocuments,
+    closeModal,
+    navigate,
+    toggleFileMenu,
+    renameSelectedFile,
+    sendInvite,
+    copyDemoLink,
     handleAction,
     handleSimulatedUpload,
     setFiles,

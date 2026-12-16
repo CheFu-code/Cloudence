@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
     Clapperboard,
@@ -24,6 +23,7 @@ import { folderColor } from "@/lib/folder-colors";
 import { NavLinkPending } from "./NavLinkPending";
 import { useBookmarks } from "./BookmarkProvider";
 import { WorkspaceNavHighlight } from "./WorkspaceNavHighlight";
+import { WorkspaceLink } from "./WorkspaceLink";
 
 const fileIcons: Record<string, LucideIcon> = {
     "/documents": FileText,
@@ -52,8 +52,7 @@ function NavItem({
     color?: string;
 }) {
     return (
-        <Link
-            prefetch={false}
+        <WorkspaceLink
             href={href}
             title={label}
             aria-label={label}
@@ -79,7 +78,7 @@ function NavItem({
                 {label}
             </span>
             <NavLinkPending />
-        </Link>
+        </WorkspaceLink>
     );
 }
 

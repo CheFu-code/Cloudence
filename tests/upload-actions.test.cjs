@@ -125,6 +125,7 @@ function uploaderHarness(t, duplicate = false, uploadPlan = 'free', serverPlan =
   const scopes = [];
   const toasts = [];
   let dropOptions;
+  let account = 'test-user';
   t.mock.method(URL, 'createObjectURL', () => `blob:preview-${urls++}`);
   t.mock.method(URL, 'revokeObjectURL', (url) => revoked.push(url));
   const slot = (initial) => {
@@ -154,7 +155,7 @@ function uploaderHarness(t, duplicate = false, uploadPlan = 'free', serverPlan =
     '@animate-ui/react/utils/motion': { spring: { selection: {} }, useTempoTransition: value => value, useShouldReduceMotion: () => false },
     '@/hooks/use-toast': { useToast: () => ({ toast: (value) => toasts.push(value) }) },
     '@/components/WorkspacePlanProvider': { useWorkspaceFeatures: () => ({ uploadPlan }) },
-    '@/lib/cache/browser-workspace': { activeWorkspaceAccount: () => 'test-user', beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }), invalidateWorkspaceQueries: prefixes => scopes.push(prefixes) },
+    '@/lib/cache/browser-workspace': { activeWorkspaceAccount: () => account, beginWorkspaceMutation: () => ({ commit() {}, rollback() {} }), invalidateWorkspaceQueries: prefixes => scopes.push(prefixes) },
     '@/lib/ocr/upload-events': { indexUploadedFile() {} },
     '@/lib/upload-queue': queue,
     '@/lib/upload-validation': validation,
@@ -174,8 +175,24 @@ function uploaderHarness(t, duplicate = false, uploadPlan = 'free', serverPlan =
     return [node, ...nodes(node.props?.children)];
   };
   render();
-  return { render, nodes, uploads, revoked, toasts, scopes, planReads: () => planReads, drop: (files) => drop(files), getDropOptions: () => dropOptions, refreshes: () => refreshes, invalidations: () => invalidations, cleanup: () => cleanup() };
+  return { render, nodes, uploads, revoked, toasts, scopes, setAccount: value => { account = value; }, planReads: () => planReads, drop: (files) => drop(files), getDropOptions: () => dropOptions, refreshes: () => refreshes, invalidations: () => invalidations, cleanup: () => cleanup() };
 }
+
+test('a pending plan check cannot start transfers after unmount or an account change', async t => {
+  for (const close of [true, false]) {
+    let finishPlan;
+    const plan = new Promise(resolve => { finishPlan = resolve; });
+    const h = uploaderHarness(t, false, null, plan);
+    const pending = h.drop([new File(['private'], 'report.txt')]);
+    if (close) h.cleanup(); else h.setAccount('another-account');
+    finishPlan('free');
+    await pending;
+    assert.equal(h.uploads.length, 0);
+    assert.equal(h.invalidations(), 0);
+    assert.equal(h.toasts.length, 0);
+    if (!close) h.cleanup();
+  }
+});
 
 test('canceling a preview aborts only that file and releases every preview URL', async (t) => {
   const h = uploaderHarness(t);

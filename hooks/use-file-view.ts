@@ -9,21 +9,37 @@ export function useFileView(files: CloudenceFile[], initialSort: string) {
     initialSort || sortTypes[0].value,
   );
   const [currentView, setCurrentView] = useState<ViewType>("grid");
-  const [viewLoaded, setViewLoaded] = useState(false);
 
   useEffect(() => {
-    const savedView = window.localStorage.getItem(DEFAULT_FILE_VIEW_KEY);
+    let savedView: string | null = null;
+    try {
+      savedView = window.localStorage.getItem(DEFAULT_FILE_VIEW_KEY);
+    } catch {
+      /* Storage can be disabled. */
+    }
     if (savedView === "grid" || savedView === "list") {
       setCurrentView(savedView);
     } else {
-      setCurrentView(window.matchMedia("(max-width: 639px)").matches ? "list" : "grid");
+      const initialView = window.matchMedia("(max-width: 639px)").matches
+        ? "list"
+        : "grid";
+      setCurrentView(initialView);
+      try {
+        window.localStorage.setItem(DEFAULT_FILE_VIEW_KEY, initialView);
+      } catch {
+        /* Persistence is optional. */
+      }
     }
-    setViewLoaded(true);
   }, []);
 
-  useEffect(() => {
-    if (viewLoaded) window.localStorage.setItem(DEFAULT_FILE_VIEW_KEY, currentView);
-  }, [currentView, viewLoaded]);
+  const changeView = (view: ViewType) => {
+    setCurrentView(view);
+    try {
+      window.localStorage.setItem(DEFAULT_FILE_VIEW_KEY, view);
+    } catch {
+      /* Keep the view usable without persistence. */
+    }
+  };
 
   useEffect(() => {
     if (initialSort) {
@@ -61,7 +77,7 @@ export function useFileView(files: CloudenceFile[], initialSort: string) {
   return {
     currentSort,
     currentView,
-    setCurrentView,
+    setCurrentView: changeView,
     handleSortChange,
     sortedFiles,
   };

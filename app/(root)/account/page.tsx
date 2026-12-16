@@ -1,7 +1,7 @@
 import AccountProfile from "@/components/account/AccountProfile";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink } from "@/components/WorkspaceLink";
 import { redirect } from "next/navigation";
 
 const links = [
@@ -63,7 +63,7 @@ export default async function AccountPage() {
                 <div className="grid gap-4 md:grid-cols-2">
                     {links.map(
                         ({ href, title, description, action, color }) => (
-                            <Link
+                            <WorkspaceLink
                                 key={href}
                                 href={href}
                                 className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-teal-300 hover:bg-teal-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:p-6"
@@ -81,7 +81,7 @@ export default async function AccountPage() {
                                         className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
                                     />
                                 </span>
-                            </Link>
+                            </WorkspaceLink>
                         ),
                     )}
                 </div>

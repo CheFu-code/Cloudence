@@ -13,6 +13,7 @@ test('version downloads retain fresh authorization without invalidating or reloa
       useState: initial => { const index = cursor++; if (!(index in states)) states[index] = initial;
         return [states[index], value => { states[index] = typeof value === 'function' ? value(states[index]) : value; }]; },
       useCallback: callback => callback,
+      useRef: initial => { const index = cursor++; if (!(index in states)) states[index] = { current: initial }; return states[index]; },
       useEffect: callback => { if (!mounted) { mounted = true; callback(); } },
     },
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
@@ -21,12 +22,13 @@ test('version downloads retain fresh authorization without invalidating or reloa
       getFileVersionDownloadUrl: async () => { authorizations++; return { downloadUrl: 'https://files.example/authorized-download' }; },
     },
     '@/lib/client-api': {}, '@/lib/ocr/upload-events': {}, '@/lib/actions/file.actions': {},
-    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace: () => invalidations++ },
+    '@/lib/cache/browser-workspace': { invalidateBrowserWorkspace: () => invalidations++, activeWorkspaceAccount: () => 'test-user' },
+    './WorkspaceCacheProvider': { useWorkspaceAccount: () => 'test-user' },
     '@/lib/utils': { convertFileSize: size => String(size) },
     './WorkspacePlanProvider': { useWorkspaceFeatures: () => ({ versionHistory: true }) },
     '@/hooks/use-toast': { useToast: () => ({ toast() {} }) },
   });
-  const render = () => { cursor = 0; return Manager({ file: { $id: 'file', extension: 'pdf' }, mode: 'versions' }); };
+  const render = () => { cursor = 0; const content = Manager({ file: { $id: 'file', extension: 'pdf' }, mode: 'versions' }); return content.type(content.props); };
   const nodes = value => !value || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(nodes) : [value, ...nodes(value.props?.children)];
   render(); await new Promise(setImmediate);
   const button = nodes(render()).find(node => node.type === 'button' && node.props.children === 'Download');

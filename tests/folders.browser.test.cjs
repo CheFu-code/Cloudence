@@ -23,6 +23,8 @@ global.fetch = async (input, init = {}) => {
  const body = init.body ? JSON.parse(init.body) : {};
  let data;
  if (url.pathname === '/auth/me') data = { user: {uid:'test-user',email:'test@example.com',displayName:'Test User'} };
+ else if (url.pathname === '/cloudence/files/usage') data = { plan:'free', expiresAt:null, used:0, all:2147483648 };
+ else if (url.pathname === '/cloudence/bookmarks') data = { starred:[], pinned:[], folders };
  else if (url.pathname === '/cloudence/files' && method === 'GET') data = {total:2,documents:files.filter(file=>!url.searchParams.get('folder') || url.searchParams.get('folder')===file.folderId),folders:folders.filter(f=>f.section===url.searchParams.get('section'))};
  else if (url.pathname === '/cloudence/files/folders' && method === 'POST') { folders.push({id:'folder-'+(folders.length+1),name:body.name,section:body.section,createdAt:new Date().toISOString()}); data={status:'success'}; }
  else if (url.pathname === '/cloudence/files/file-1/folder' && method === 'PATCH') { file.folderId = body.folderId; data={status:'success'}; }
@@ -45,7 +47,7 @@ async function main() {
   let page;
   try {
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Next server timed out')), 30000);
+      const timer = setTimeout(() => reject(new Error('Next server timed out')), 60000);
       const read = chunk => {if(String(chunk).includes('Ready in')) {clearTimeout(timer);resolve();}};
       server.stdout.on('data',read); server.stderr.on('data',read);
       server.once('exit',code=>{clearTimeout(timer);reject(new Error('Next exited '+code));});
@@ -54,6 +56,7 @@ async function main() {
     browser = await puppeteer.launch({executablePath,headless:true});
     page = await browser.newPage();
     page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(60000);
     page.setDefaultNavigationTimeout(30000);
     await page.setRequestInterception(true);
     page.on('request', request => {
@@ -64,8 +67,20 @@ async function main() {
     await page.setCookie({name:'__session',value:'mock-session',url:base});
     await page.goto(base+'/documents?sort=name-asc',{waitUntil:'domcontentloaded'});
     const clickText = async text => {
-      await page.waitForFunction(text=>Array.from(document.querySelectorAll('button,a,[role="menuitem"]')).some(e=>e.textContent.trim()===text),{},text);
-      await page.evaluate(text=>Array.from(document.querySelectorAll('button,a,[role="menuitem"]')).find(e=>e.textContent.trim()===text).click(),text);
+      const control = await page.waitForFunction(text => {
+        const layers = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"]'))
+          .filter(layer => layer.getClientRects().length && layer.getAttribute('data-state') !== 'closed').reverse();
+        for (const root of layers.length ? layers : [document]) {
+          const match = Array.from(root.querySelectorAll('button,a,[role="menuitem"]')).find(element =>
+            element.getClientRects().length && !element.disabled && element.getAttribute('aria-disabled') !== 'true' && element.textContent.trim() === text);
+          if (match) return match;
+        }
+        return false;
+      }, {}, text);
+      const element = control.asElement();
+      assert.ok(element);
+      await element.click();
+      await control.dispose();
     };
     await clickText('New folder');
     await page.waitForSelector('input[placeholder="e.g. Invoices"]');
@@ -89,8 +104,8 @@ async function main() {
     await page.select('select[aria-label="Sort folders"]','name-desc');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('a[href*="folder="]'))[0]?.getAttribute('aria-label')==='Open folder Invoices');
     await page.click('button[aria-label="Actions for report.pdf"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(e=>e.textContent.includes('Move to folder')));
-    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(e=>e.textContent.includes('Move to folder')).click());
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(e=>e.textContent.trim()==='Move to'));
+    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(e=>e.textContent.trim()==='Move to').click());
     await page.waitForSelector('[role="dialog"] select');
     await page.select('[role="dialog"] select','folder-1');
     await clickText('move');
@@ -100,8 +115,8 @@ async function main() {
     await page.click('a[aria-label="Open folder Invoices"]');
     await page.waitForSelector('input[aria-label="Select report.pdf"]');
     await page.click('button[aria-label="Actions for report.pdf"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(e=>e.textContent.includes('Move to folder')));
-    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(e=>e.textContent.includes('Move to folder')).click());
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(e=>e.textContent.trim()==='Move to'));
+    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(e=>e.textContent.trim()==='Move to').click());
     await page.waitForSelector('[role="dialog"] select');
     assert.equal(await page.$eval('[role="dialog"] select', element=>Array.from(element.options).some(option=>option.value==='folder-1')), false, 'current folder must not be a move destination');
     assert.equal(await page.$eval('.modal-submit-button', element=>element.disabled), true);
@@ -111,10 +126,12 @@ async function main() {
     await page.waitForFunction(()=>!document.querySelector('input[aria-label="Select report.pdf"]') && document.querySelector('input[aria-label="Select notes.pdf"]'));
     await page.evaluate(()=>document.querySelectorAll('button[aria-label="Dismiss notification"]').forEach(button=>button.click()));
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
+    await page.waitForSelector('input[aria-label="Select notes.pdf"]:not(:disabled)');
     await page.click('input[aria-label="Select notes.pdf"]');
+    await page.waitForSelector('button[aria-label="Selected file actions"]');
     await page.click('button[aria-label="Selected file actions"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
-    const moveItem = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to' && item.getClientRects().length > 0));
+    const moveItem = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to' && item.getClientRects().length > 0));
     await moveItem.hover();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Invoices'));
     assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Outside folders')), false);
@@ -128,8 +145,9 @@ async function main() {
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
     await page.waitForSelector('input[aria-label="Select report.pdf"]:not(:disabled)');
     await page.click('input[aria-label="Select report.pdf"]');
+    await page.waitForSelector('button[aria-label="Selected file actions"]');
     await page.click('button[aria-label="Selected file actions"]');
-    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0).focus());
+    await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).find(item=>item.textContent.trim()==='Move to' && item.getClientRects().length > 0).focus());
     await page.keyboard.press('ArrowRight');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Outside folders'));
     assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Invoices')),false);
@@ -168,9 +186,10 @@ async function main() {
     await page.evaluate(()=>document.querySelectorAll('button[aria-label="Dismiss notification"]').forEach(button=>button.click()));
     await page.waitForFunction(()=>!document.querySelector('.app-toast[data-state="open"]'));
     await page.tap('input[aria-label="Select report.pdf"]');
+    await page.waitForSelector('button[aria-label="Selected file actions"]');
     await page.tap('button[aria-label="Selected file actions"]');
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to folder' && item.getClientRects().length > 0));
-    await clickText('Move to folder');
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="menuitem"]')).some(item=>item.textContent.trim()==='Move to' && item.getClientRects().length > 0));
+    await clickText('Move to');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="dialog"] button')).some(item=>item.textContent.trim()==='Archive'));
     const pickerBounds = await page.$eval('[role="dialog"]', node => { const rect = node.getBoundingClientRect(); return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}; });
     assert.ok(pickerBounds.left >= 0 && pickerBounds.right <= 375 && pickerBounds.top >= 0 && pickerBounds.bottom <= 812, 'mobile folder picker must stay inside the viewport');

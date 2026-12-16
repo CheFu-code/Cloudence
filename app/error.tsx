@@ -38,6 +38,7 @@ export default function ErrorBoundary({
           </button>
           <Link
             href="/"
+            prefetch={false}
             className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
           >
             Go to Home

@@ -18,7 +18,7 @@ import {
     Search,
     UsersRound,
 } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import Card from "./Card";
@@ -72,12 +72,12 @@ export default function SharedWithMeView() {
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     {folderId && (
-                        <Link prefetch={false}
+                        <WorkspaceLink
                             href="/shared-with-me"
                             className="mb-2 inline-block text-xs text-teal-700 hover:underline"
                         >
                             Shared with me /
-                        </Link>
+                        </WorkspaceLink>
                     )}
                     <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                         <span className="min-w-0 truncate">
@@ -161,7 +161,7 @@ export default function SharedWithMeView() {
                                 </h2>
                                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,14rem)]">
                                     {folders.map((folder) => (
-                                        <Link prefetch={false}
+                                        <WorkspaceLink
                                             key={folder.id}
                                             href={`/shared-with-me?folder=${encodeURIComponent(folder.id)}`}
                                             className="flex min-h-14 min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
@@ -184,7 +184,7 @@ export default function SharedWithMeView() {
                                                     View only
                                                 </p>
                                             </div>
-                                        </Link>
+                                        </WorkspaceLink>
                                     ))}
                                 </div>
                                 {(folderCursor ||
@@ -194,21 +194,21 @@ export default function SharedWithMeView() {
                                         className="flex justify-between gap-3 text-xs text-teal-700"
                                     >
                                         {folderCursor ? (
-                                            <Link prefetch={false} href={pageHref(cursor, "")}>
+                                            <WorkspaceLink href={pageHref(cursor, "")}>
                                                 First folders
-                                            </Link>
+                                            </WorkspaceLink>
                                         ) : (
                                             <span />
                                         )}
                                         {query.data.nextFolderCursor && (
-                                            <Link prefetch={false}
+                                            <WorkspaceLink
                                                 href={pageHref(
                                                     cursor,
                                                     query.data.nextFolderCursor,
                                                 )}
                                             >
                                                 More shared folders
-                                            </Link>
+                                            </WorkspaceLink>
                                         )}
                                     </nav>
                                 )}
@@ -275,21 +275,21 @@ export default function SharedWithMeView() {
                             className="flex justify-between gap-3 text-xs text-teal-700"
                         >
                             {cursor ? (
-                                <Link prefetch={false} href={pageHref("", folderCursor)}>
+                                <WorkspaceLink href={pageHref("", folderCursor)}>
                                     First files
-                                </Link>
+                                </WorkspaceLink>
                             ) : (
                                 <span />
                             )}
                             {query.data.nextCursor && (
-                                <Link prefetch={false}
+                                <WorkspaceLink
                                     href={pageHref(
                                         query.data.nextCursor,
                                         folderCursor,
                                     )}
                                 >
                                     More files
-                                </Link>
+                                </WorkspaceLink>
                             )}
                         </nav>
                     )}

@@ -2,8 +2,8 @@ import { WorkspaceNav } from "./WorkspaceNav";
 import Image from "next/image";
 import { avatarPlaceholderUrl } from "@/constants";
 import { BrandLogo } from "@/components/landing/BrandLogo";
-import { accountProfileUrl } from "@/lib/account-app";
 import { SidebarTip } from "./SidebarTip";
+import { WorkspaceLink } from "./WorkspaceLink";
 
 interface Props {
     fullName: string;
@@ -14,7 +14,7 @@ interface Props {
 const Sidebar = ({ fullName, avatar, email }: Props) => {
     return (
         <aside className="sidebar">
-            <BrandLogo href="/dashboard" className="text-light-100" />
+            <BrandLogo href="/dashboard" prefetch={false} className="text-light-100" />
 
             <WorkspaceNav />
 
@@ -28,12 +28,7 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
                 </p>
             </SidebarTip>
 
-            <a
-                href={accountProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sidebar-user-info"
-            >
+            <WorkspaceLink href="/account" className="sidebar-user-info">
                 <Image
                     src={avatar || avatarPlaceholderUrl}
                     alt="Avatar"
@@ -45,7 +40,7 @@ const Sidebar = ({ fullName, avatar, email }: Props) => {
                     <p className="subtitle-2 truncate capitalize">{fullName}</p>
                     <p className="caption truncate">{email}</p>
                 </div>
-            </a>
+            </WorkspaceLink>
         </aside>
     );
 };

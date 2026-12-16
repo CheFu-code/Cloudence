@@ -61,6 +61,7 @@ export function useFileUploader() {
       busy.current = true;
       setIsUploading(true);
       const uploadAccount = activeWorkspaceAccount();
+      const uploadIsCurrent = () => mounted.current && activeWorkspaceAccount() === uploadAccount;
       // Capture before checking the plan: navigating during that request must
       // not change the destination of files already dropped or selected.
       const currentUrl = typeof window !== "undefined" && window.location?.href ? new URL(window.location.href) : undefined;
@@ -82,6 +83,11 @@ export function useFileUploader() {
               : "Refresh the workspace and try again.",
           className: "error-toast",
         });
+        return;
+      }
+      if (!uploadIsCurrent()) {
+        busy.current = false;
+        if (mounted.current) setIsUploading(false);
         return;
       }
       const entries = acceptedFiles.map((file) => ({
@@ -108,7 +114,7 @@ export function useFileUploader() {
         await runUploadQueue(entries, async (entry) => {
           const { file } = entry;
           try {
-            if (entry.controller.signal.aborted) {
+            if (entry.controller.signal.aborted || !uploadIsCurrent()) {
               results.canceled++;
               return;
             }
@@ -125,7 +131,7 @@ export function useFileUploader() {
                 validationError = 'Could not verify the current upload limit. Please try again.';
               }
             }
-            if (entry.controller.signal.aborted) { results.canceled++; return; }
+            if (entry.controller.signal.aborted || !uploadIsCurrent()) { results.canceled++; return; }
             if (validationError) {
               results.failed++;
               firstError ||= validationError;
@@ -144,6 +150,7 @@ export function useFileUploader() {
             try {
               setFiles(previous => previous.map(item => item.id === entry.id ? { ...item, checking: true } : item));
               const result = await uploadBatch(file, entry.controller.signal, async () => {
+                if (!uploadIsCurrent()) throw new DOMException("Upload canceled.", "AbortError");
                 const transaction = beginWorkspaceMutation(changeWorkspaceFiles([{ file: preview, insert: true }]), [`upload:${entry.id}`]);
                 try {
                   setFiles((previous) =>
@@ -176,7 +183,7 @@ export function useFileUploader() {
               }
               results.uploaded++;
               uploadedTypes.add(result.file.type);
-              if (uploadPlan !== 'free' && result.file.$id) indexUploadedFile(result.file);
+              if (uploadIsCurrent() && uploadPlan !== 'free' && result.file.$id) indexUploadedFile(result.file);
 
               setFiles((prevFiles) =>
                 prevFiles.filter((item) => item.id !== entry.id),
@@ -217,7 +224,7 @@ export function useFileUploader() {
         }
         busy.current = false;
         setIsUploading(false);
-        if (mounted.current) {
+        if (uploadIsCurrent()) {
           toast({
             title: results.failed
               ? "Some files could not be uploaded"

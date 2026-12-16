@@ -15,7 +15,7 @@ interface Props {
 export default function MobileNavigation({ fullName, avatar, email }: Props) {
   return (
     <><header className="mobile-header">
-      <BrandLogo href="/dashboard" className="text-light-100" />
+      <BrandLogo href="/dashboard" prefetch={false} className="text-light-100" />
       <div className="flex items-center gap-2">
       <FileUploader className="!h-9 !gap-1.5 !px-3 !text-xs" />
       <MobileMenuShell

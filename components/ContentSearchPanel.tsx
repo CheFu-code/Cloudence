@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { FileSearch, Loader2, RotateCcw, ScanText, X } from "lucide-react";
 import { useWorkspaceFeatures } from "./WorkspacePlanProvider";
 import { useContentIndex } from "./ContentIndexProvider";
@@ -43,7 +43,7 @@ export default function ContentSearchPanel({ query }: { query: string }) {
           Pro or Pro Plus.
         </p>
         <Button asChild size="sm">
-          <Link href="/pricing">Explore Pro plans</Link>
+          <WorkspaceLink href="/pricing">Explore Pro plans</WorkspaceLink>
         </Button>
       </div>
     );

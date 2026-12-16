@@ -6,16 +6,19 @@ interface BrandLogoProps {
   className?: string;
   showBadge?: boolean;
   href?: string;
+  prefetch?: boolean | null;
 }
 
 export function BrandLogo({
   className = "",
   showBadge = false,
   href = "/",
+  prefetch,
 }: BrandLogoProps) {
   return (
     <Link
       href={href}
+      prefetch={prefetch ?? false}
       className={`group inline-flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 ${className}`}
     >
       <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 shadow-sm shadow-teal-900/10 transition-transform duration-200 group-hover:scale-105">

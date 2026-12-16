@@ -77,6 +77,8 @@ export default function TypeFileView({
       focusAdjacentPresenceItem(element, filesHeading.current),
     [],
   );
+  const heading = type.charAt(0).toUpperCase() + type.slice(1);
+  const shownSize = convertFileSize(visibleFiles.reduce((size, file) => size + file.size, 0));
 
   return (
     <>
@@ -87,12 +89,10 @@ export default function TypeFileView({
         <div className="w-full min-w-0 sm:w-auto">
           <div className="flex items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-              {type.charAt(0).toUpperCase() + type.slice(1)}
+              {heading}
             </h1>
             <p className="shrink-0 text-xs text-slate-500 sm:hidden">
-              {convertFileSize(
-                visibleFiles.reduce((size, file) => size + file.size, 0),
-              )}{" "}
+              {shownSize}{" "}
               shown
             </p>
           </div>
@@ -102,9 +102,7 @@ export default function TypeFileView({
               ·
             </span>
             <span className="hidden sm:inline">
-              {convertFileSize(
-                visibleFiles.reduce((size, file) => size + file.size, 0),
-              )}{" "}
+              {shownSize}{" "}
               shown
             </span>
           </p>
