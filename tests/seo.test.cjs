@@ -3,16 +3,32 @@ const { before, after, test } = require('node:test');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
 
 let server;
 let baseUrl;
+let temp;
 before(async () => {
   const probe = net.createServer();
   await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port;
   await new Promise((resolve) => probe.close(resolve));
   baseUrl = `http://127.0.0.1:${port}`;
-  server = spawn(process.execPath, [path.resolve(__dirname, '../node_modules/next/dist/bin/next'), 'start', '-p', String(port), '-H', '127.0.0.1'], { cwd: path.resolve(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'] });
+  temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cloudence-seo-'));
+  const preload = path.join(temp, 'mock-auth.cjs');
+  fs.writeFileSync(preload, `
+    const original = global.fetch;
+    global.fetch = async (input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input.url || String(input));
+      if (url.pathname === '/auth/me') {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        return Response.json({ user: { uid: 'seo-test', email: 'seo@example.test', displayName: 'SEO test' } });
+      }
+      return original(input, init);
+    };
+  `);
+  server = spawn(process.execPath, ['--require', preload, path.resolve(__dirname, '../node_modules/next/dist/bin/next'), 'start', '-p', String(port), '-H', '127.0.0.1'], { cwd: path.resolve(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'] });
   await new Promise((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error(`Production server did not start: ${output}`)), 30_000);
@@ -28,6 +44,7 @@ after(async () => {
     server.kill();
     await exited;
   }
+  if (temp) fs.rmSync(temp, { recursive: true, force: true });
 });
 
 test('production image requests cannot bypass private file access through the optimizer', async () => {
@@ -45,7 +62,7 @@ test('homepage delivers headings, navigation, canonical, and consistent FAQ sche
   const response = await fetch(baseUrl);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<h1[^>]*>/);
+  assert.equal([...html.matchAll(/<h1\b[^>]*>/gi)].length, 1);
   assert.match(html, /Explore the Cloudence workspace/);
   assert.match(html, /Paid subscriptions are currently Android-only/);
   assert.match(html, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=za\.co\.chefu\.cloudence"[^>]*>Cloudence Android<\/a>/);
@@ -62,6 +79,15 @@ test('homepage delivers headings, navigation, canonical, and consistent FAQ sche
     assert.ok(html.includes(entry.name));
     assert.ok(html.includes(entry.acceptedAnswer.text.replaceAll('&', '&amp;')));
   }
+});
+
+test('slow account lookup still streams exactly one main heading', async () => {
+  const response = await fetch(baseUrl, { headers: { cookie: '__session=mock-seo-session' } });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h1 id="hero-heading">Less clutter\.<br\/>More /);
+  assert.equal([...html.matchAll(/<h1\b[^>]*>/gi)].length, 1);
+  assert.match(html, /Open your workspace/);
 });
 
 test('private routes and account redirects send noindex headers', async () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FAQS } from "@/lib/landing-content";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
-import { HeroSection } from "@/components/landing/HeroSection";
+import { HeroPrimaryAction, HeroSection } from "@/components/landing/HeroSection";
 import { InteractiveWorkspaceDemo } from "@/components/landing/InteractiveWorkspaceDemo";
 import { FeatureHighlights } from "@/components/landing/FeatureHighlights";
 import { StorageBreakdownSection } from "@/components/landing/StorageBreakdownSection";
@@ -77,12 +77,12 @@ async function PersonalizedNavbar({
   return <LandingNavbar user={await user} />;
 }
 
-async function PersonalizedHero({
+async function PersonalizedHeroAction({
   user,
 }: {
   user: ReturnType<typeof getCurrentUser>;
 }) {
-  return <HeroSection user={await user} />;
+  return <HeroPrimaryAction isAuthenticated={Boolean(await user)} />;
 }
 
 async function PersonalizedCTA({
@@ -136,9 +136,13 @@ export default function HomePage() {
         </Suspense>
 
         <main id="main-content" tabIndex={-1}>
-          <Suspense fallback={<HeroSection user={null} />}>
-            <PersonalizedHero user={currentUser} />
-          </Suspense>
+          <HeroSection
+            primaryAction={
+              <Suspense fallback={<HeroPrimaryAction />}>
+                <PersonalizedHeroAction user={currentUser} />
+              </Suspense>
+            }
+          />
 
           <FeatureHighlights />
 
