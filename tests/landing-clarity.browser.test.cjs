@@ -75,6 +75,10 @@ test('Clarity starts only with consent on the signed-out homepage', { timeout: 1
     });
     await page.goto(base, { waitUntil: 'domcontentloaded' });
     const findButton = async text => {
+      await page.waitForSelector('footer details[data-homepage-privacy] > summary', { visible: true });
+      await page.$eval('footer details[data-homepage-privacy]', details => {
+        if (!details.open) details.querySelector('summary').click();
+      });
       await page.waitForFunction(wanted => [...document.querySelectorAll('button')]
         .some(button => button.textContent.trim() === wanted), { timeout: 8000 }, text);
       await page.evaluate(wanted => {
@@ -83,6 +87,8 @@ test('Clarity starts only with consent on the signed-out homepage', { timeout: 1
         button.click();
       }, text);
     };
+    await page.waitForSelector('footer details[data-homepage-privacy] > summary', { visible: true });
+    assert.equal(await page.$eval('footer details[data-homepage-privacy]', details => details.open), false);
     assert.equal(clarityLoads, 0, 'Clarity does not load before opt-in');
     await findButton('No thanks');
     await page.reload({ waitUntil: 'domcontentloaded' });

@@ -161,10 +161,13 @@ export default function HomePage() {
           </Suspense>
         </main>
 
-        <LandingFooter />
-        <Suspense fallback={null}>
-          <GuestAnalytics user={currentUser} />
-        </Suspense>
+        <LandingFooter
+          privacyChoices={
+            <Suspense fallback={null}>
+              <GuestAnalytics user={currentUser} />
+            </Suspense>
+          }
+        />
       </div>
     </>
   );

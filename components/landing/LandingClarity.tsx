@@ -51,14 +51,19 @@ export function LandingClarity() {
 
   if (!ready) return null;
   return (
-    <section aria-label="Optional website analytics" className="mx-auto max-w-5xl px-5 py-5 text-sm text-slate-700">
-      {choice === null && (
-        <p className="mb-2">Allow Microsoft Clarity to measure clicks and record interactions on this public page? Sign-in and workspace pages aren’t recorded.</p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {choice !== "allow" && <button type="button" className="underline" onClick={() => choose("allow")}>Allow homepage analytics</button>}
-        {choice !== "deny" && <button type="button" className="underline" onClick={() => choose("deny")}>{choice === "allow" ? "Turn off homepage analytics" : "No thanks"}</button>}
-      </div>
+    <li>
+      <details data-homepage-privacy>
+        <summary className="cursor-pointer list-none underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+          Privacy choices
+        </summary>
+        <section aria-label="Optional website analytics" className="mt-2 space-y-2 text-sm">
+          <p>Microsoft Clarity measures clicks and records interactions on the public homepage only. Sign-in and workspace pages aren’t recorded.</p>
+          <div className="flex flex-wrap gap-3">
+            {choice !== "allow" && <button type="button" className="underline" onClick={() => choose("allow")}>Allow homepage analytics</button>}
+            {choice !== "deny" && <button type="button" className="underline" onClick={() => choose("deny")}>{choice === "allow" ? "Turn off homepage analytics" : "No thanks"}</button>}
+          </div>
+        </section>
+      </details>
       {choice === "allow" && (
         <Script id="cloudence-landing-clarity" strategy="afterInteractive">{`
           (function(c,l,a,r,i,t,y){
@@ -69,6 +74,6 @@ export function LandingClarity() {
           })(window,document,"clarity","script",${JSON.stringify(projectId)});
         `}</Script>
       )}
-    </section>
+    </li>
   );
 }
