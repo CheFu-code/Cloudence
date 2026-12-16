@@ -13,14 +13,12 @@ const groups = [
       { href: "/storage-health", title: "Storage health", description: "Check for issues with your files.", icon: HeartPulse },
       { href: "/trash", title: "Deleted files", description: "Review and recover deleted files.", icon: Trash2 },
       { href: "/insights", title: "Storage insights", description: "Explore your storage usage.", icon: BarChart3 },
-      { href: "/shared-by-me", title: "Shared by me", description: "Manage people and shared links.", icon: UsersRound },
     ],
   },
   {
     id: "account-settings",
-    title: "Account and plan",
+    title: "Plan",
     items: [
-      { href: "/account", title: "Your account", description: "Personal details and account options.", icon: UserRound },
       { href: "/pricing", title: "Storage plans", description: "Compare plans. Subscribe on Android.", icon: CreditCard },
     ],
   },
