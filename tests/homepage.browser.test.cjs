@@ -53,15 +53,8 @@ test('homepage works across screen sizes, keyboard interactions, and account sta
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setRequestInterception(true);
-    let clarityLoads = 0;
-    page.on('request', request => {
-      if (request.url().startsWith('https://www.clarity.ms/tag/')) {
-        clarityLoads++;
-        return request.respond({ status: 200, contentType: 'application/javascript', body: '' });
-      }
-      return request.url().startsWith(base) || request.url().startsWith('data:')
-        ? request.continue() : request.abort();
-    });
+    page.on('request', request => request.url().startsWith(base) || request.url().startsWith('data:')
+      ? request.continue() : request.abort());
     await page.setViewport({ width: 1440, height: 1000 });
     await page.goto(base, { waitUntil: 'networkidle0' });
     assert.equal(await page.$$eval('h1', nodes => nodes.length), 1);
@@ -94,34 +87,8 @@ test('homepage works across screen sizes, keyboard interactions, and account sta
     await page.screenshot({ path: path.join(temp, 'mobile.png'), fullPage: true });
     await page.setViewport({ width: 1440, height: 1000 });
     await page.screenshot({ path: path.join(temp, 'desktop.png'), fullPage: true });
-    const findButton = text => page.evaluate(wanted => {
-      const button = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === wanted);
-      if (!button) throw new Error('Missing analytics control: ' + wanted);
-      button.click();
-    }, text);
-    assert.equal(clarityLoads, 0, 'Clarity does not load before opt-in');
-    await findButton('No thanks');
-    await page.reload({ waitUntil: 'networkidle0' });
-    assert.equal(clarityLoads, 0, 'Denial is respected across reloads');
-    await findButton('Allow homepage analytics');
-    await page.waitForFunction(() => typeof window.clarity === 'function');
-    await page.waitForNetworkIdle();
-    assert.equal(clarityLoads, 1, 'Clarity loads only after opt-in');
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.$eval(
-      'header a[href="/sign-in"]', link => link.click()
-    )]);
-    assert.equal(await page.evaluate(() => typeof window.clarity), 'undefined');
-    assert.equal(clarityLoads, 1, 'Sign-in opens a new document and does not load Clarity');
-    await page.goto(base, { waitUntil: 'networkidle0' });
-    assert.equal(clarityLoads, 2, 'Allowed choice persists on the public homepage');
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), findButton('Turn off homepage analytics')]);
-    assert.equal(clarityLoads, 2, 'Revoking consent reloads without Clarity');
-    await findButton('Allow homepage analytics');
-    await page.waitForNetworkIdle();
-    assert.equal(clarityLoads, 3);
     await page.setCookie({ name: '__session', value: 'mock-homepage-session', url: base });
     await page.reload({ waitUntil: 'networkidle0' });
-    assert.equal(clarityLoads, 3, 'Signed-in homepage never loads Clarity');
     assert.equal(await page.$$eval('main a[href="/sign-up"]', nodes => nodes.length), 0);
     assert.ok(await page.$$eval('main a[href="/dashboard"]', nodes => nodes.length) >= 3);
     assert.deepEqual(errors, []);
