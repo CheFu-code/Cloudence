@@ -6,6 +6,7 @@ import { HeroSection } from "@/components/landing/HeroSection";
 import { InteractiveWorkspaceDemo } from "@/components/landing/InteractiveWorkspaceDemo";
 import { FeatureHighlights } from "@/components/landing/FeatureHighlights";
 import { StorageBreakdownSection } from "@/components/landing/StorageBreakdownSection";
+import { LandingClarity } from "@/components/landing/LandingClarity";
 import PricingPlans from "@/components/PricingPlans";
 import { SecurityArchitecture } from "@/components/landing/SecurityArchitecture";
 import { FAQAccordion } from "@/components/landing/FAQAccordion";
@@ -98,8 +99,12 @@ async function PersonalizedPlans({
   user: ReturnType<typeof getCurrentUser>;
 }) {
   return (
-    <PricingPlans sectionId="pricing" isAuthenticated={Boolean(await user)} />
+    <PricingPlans sectionId="pricing" useDocumentNavigation isAuthenticated={Boolean(await user)} />
   );
+}
+
+async function GuestAnalytics({ user }: { user: ReturnType<typeof getCurrentUser> }) {
+  return (await user) ? null : <LandingClarity />;
 }
 
 export default function HomePage() {
@@ -142,7 +147,7 @@ export default function HomePage() {
           <StorageBreakdownSection />
 
           <div className={styles.pricingSection}>
-            <Suspense fallback={<PricingPlans sectionId="pricing" />}>
+            <Suspense fallback={<PricingPlans sectionId="pricing" useDocumentNavigation />}>
               <PersonalizedPlans user={currentUser} />
             </Suspense>
           </div>
@@ -157,6 +162,9 @@ export default function HomePage() {
         </main>
 
         <LandingFooter />
+        <Suspense fallback={null}>
+          <GuestAnalytics user={currentUser} />
+        </Suspense>
       </div>
     </>
   );

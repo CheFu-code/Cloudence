@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LandingDocumentLink } from "./LandingDocumentLink";
 import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import type { LandingUser } from "@/types/landing";
@@ -25,13 +25,13 @@ export async function HeroSection({
             with intention, and take your workspace wherever life happens.
           </p>
           <div className={styles.heroActions}>
-            <Link
+            <LandingDocumentLink
               href={user ? "/dashboard" : "/sign-up"}
               className={styles.primaryButton}
             >
               {user ? "Open your workspace" : "Find your space"}
               <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
+            </LandingDocumentLink>
             <a href="#interactive-demo" className={styles.textButton}>
               Take a look around <ArrowDown size={16} aria-hidden="true" />
             </a>

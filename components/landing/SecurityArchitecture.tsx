@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LandingDocumentLink } from "./LandingDocumentLink";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import styles from "./landing.module.css";
 
@@ -42,10 +42,10 @@ export function SecurityArchitecture() {
             Some things are meant to stay yours. Practical upload checks and
             sharing controls help you look after what matters.
           </p>
-          <Link href="/privacy">
+          <LandingDocumentLink href="/privacy">
             Read our privacy policy{" "}
             <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          </LandingDocumentLink>
           <div className={styles.shieldVisual} aria-hidden="true">
             <ShieldCheck />
           </div>

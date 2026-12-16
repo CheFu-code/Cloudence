@@ -1,6 +1,19 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
+const contentSecurityPolicy = (landing = false) => [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-eval' 'unsafe-inline'" + (landing ? " https://*.clarity.ms" : ""),
+    "worker-src 'self' blob:",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' blob: data: https://api.chefu.co.za https://files.chefu.co.za https://res.cloudinary.com https://cdn.pixabay.com https://img.freepik.com" + (landing ? " https://*.clarity.ms https://c.bing.com" : ""),
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "connect-src 'self' https://api.chefu.co.za https://files.chefu.co.za https://*.sentry.io" + (landing ? " https://*.clarity.ms https://c.bing.com" : ""),
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
     // Keep verification builds separate from a running development server.
     distDir: process.env.CLOUDENCE_BUILD_DIR || ".next",
@@ -65,20 +78,13 @@ const nextConfig: NextConfig = {
                     { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
                     {
                         key: "Content-Security-Policy",
-                        value: [
-                            "default-src 'self'",
-                            "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
-                            "worker-src 'self' blob:",
-                            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                            "img-src 'self' blob: data: https://api.chefu.co.za https://files.chefu.co.za https://res.cloudinary.com https://cdn.pixabay.com https://img.freepik.com",
-                            "font-src 'self' https://fonts.gstatic.com data:",
-                            "connect-src 'self' https://api.chefu.co.za https://files.chefu.co.za https://*.sentry.io",
-                            "frame-ancestors 'none'",
-                            "base-uri 'self'",
-                            "form-action 'self'",
-                        ].join("; "),
+                        value: contentSecurityPolicy(),
                     },
                 ],
+            },
+            {
+                source: "/",
+                headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy(true) }],
             },
         ];
     },

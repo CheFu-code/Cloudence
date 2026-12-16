@@ -1,7 +1,7 @@
 import { navLinks } from "@/constants";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { LandingDocumentLink } from "./LandingDocumentLink";
 import { BrandLogo } from "./BrandLogo";
 import { LandingMobileMenu } from "./LandingMobileMenu";
 import type { LandingUser } from "@/types/landing";
@@ -25,17 +25,17 @@ export async function LandingNavbar({
           ))}
         </nav>
         <div className={styles.navActions}>
-          <Link href={user ? "/dashboard" : "/sign-in"}>
+          <LandingDocumentLink href={user ? "/dashboard" : "/sign-in"}>
             {user ? "My workspace" : "Sign in"}
-          </Link>
+          </LandingDocumentLink>
           <div className="hidden md:block"><SoundToggle /></div>
-          <Link
+          <LandingDocumentLink
             href={user ? "/dashboard" : "/sign-up"}
             className={styles.navButton}
           >
             {user ? "Open workspace" : "Get started free"}
             <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          </LandingDocumentLink>
         </div>
       </div>
       <LandingMobileMenu>
@@ -50,12 +50,12 @@ export async function LandingNavbar({
               {link.name}
             </a>
           ))}
-          <Link
+          <LandingDocumentLink
             href={user ? "/dashboard" : "/sign-in"}
             className="p-3 text-sm font-medium"
           >
             {user ? "My workspace" : "Sign in"}
-          </Link>
+          </LandingDocumentLink>
         </nav>
       </LandingMobileMenu>
     </header>

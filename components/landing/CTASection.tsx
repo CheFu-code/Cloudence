@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LandingDocumentLink } from "./LandingDocumentLink";
 import { ArrowUpRight, Cloud } from "lucide-react";
 import type { LandingUser } from "@/types/landing";
 import styles from "./landing.module.css";
@@ -22,13 +22,13 @@ export function CTASection({ user = null }: { user?: LandingUser | null }) {
         <br />
         There&apos;s a place for all of it.
       </p>
-      <Link
+      <LandingDocumentLink
         href={user ? "/dashboard" : "/sign-up"}
         className={styles.primaryButton}
       >
         {user ? "Open your workspace" : "Make yourself at home"}
         <ArrowUpRight size={18} aria-hidden="true" />
-      </Link>
+      </LandingDocumentLink>
      
     </section>
   );

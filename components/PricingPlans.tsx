@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LandingDocumentLink } from "@/components/landing/LandingDocumentLink";
 
 const PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=za.co.chefu.cloudence";
@@ -43,11 +44,14 @@ export default function PricingPlans({
     currentPlan,
     sectionId,
     isAuthenticated = false,
+    useDocumentNavigation = false,
 }: {
     currentPlan?: string;
     sectionId?: string;
     isAuthenticated?: boolean;
+    useDocumentNavigation?: boolean;
 }) {
+    const PlanLink = useDocumentNavigation ? LandingDocumentLink : Link;
     return (
         <section
             id={sectionId}
@@ -121,19 +125,19 @@ export default function PricingPlans({
                                 ))}
                             </ul>
                             {plan.id === "free" && isAuthenticated ? (
-                                <Link
+                                <PlanLink
                                     href="/dashboard"
                                     className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
                                 >
                                     Open your workspace
-                                </Link>
+                                </PlanLink>
                             ) : plan.id === "free" ? (
-                                <Link
+                                <PlanLink
                                     href="/sign-up"
                                     className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-700 px-4 text-sm font-semibold text-teal-800 hover:bg-teal-50"
                                 >
                                     Get started free
-                                </Link>
+                                </PlanLink>
                             ) : (
                                 <a
                                     href={PLAY_STORE_URL}

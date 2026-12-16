@@ -178,6 +178,13 @@ const sections: LegalSection[] = [
           usage and performance measurement.
         </p>
         <p>
+          On the public homepage, you can opt in to Microsoft Clarity for
+          heatmaps and session recordings that help us improve the site. The
+          choice is saved in your browser. Use the homepage analytics controls to
+          turn it off. We do not load Clarity on sign-in pages or in the private
+          workspace.
+        </p>
+        <p>
           The Cloudence website uses Sentry for error monitoring and may record
           sampled session replays, including additional sessions where an error
           occurs, to diagnose failures. Replay is configured to mask page text

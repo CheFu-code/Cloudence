@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LandingDocumentLink } from "./LandingDocumentLink";
 import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { PLAY_STORE_URL } from "@/lib/landing-content";
@@ -20,22 +20,22 @@ export function LandingFooter() {
             <h2>Explore</h2>
             <ul>
               <li>
-                <Link href="/#interactive-demo">Workspace demo</Link>
+                <LandingDocumentLink href="/#interactive-demo">Workspace demo</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/#features">Features</Link>
+                <LandingDocumentLink href="/#features">Features</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/#storage">Storage and file limits</Link>
+                <LandingDocumentLink href="/#storage">Storage and file limits</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/#pricing">Storage plans</Link>
+                <LandingDocumentLink href="/#pricing">Storage plans</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/#security">Security</Link>
+                <LandingDocumentLink href="/#security">Security</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/#faq">Questions and answers</Link>
+                <LandingDocumentLink href="/#faq">Questions and answers</LandingDocumentLink>
               </li>
             </ul>
           </div>
@@ -43,13 +43,13 @@ export function LandingFooter() {
             <h2>Your workspace</h2>
             <ul>
               <li>
-                <Link href="/sign-in">Sign in</Link>
+                <LandingDocumentLink href="/sign-in">Sign in</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/sign-up">Create an account</Link>
+                <LandingDocumentLink href="/sign-up">Create an account</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/dashboard">Dashboard</Link>
+                <LandingDocumentLink href="/dashboard">Dashboard</LandingDocumentLink>
               </li>
               <li>
                 <a
@@ -77,10 +77,10 @@ export function LandingFooter() {
                 </a>
               </li>
               <li>
-                <Link href="/privacy">Privacy policy</Link>
+                <LandingDocumentLink href="/privacy">Privacy policy</LandingDocumentLink>
               </li>
               <li>
-                <Link href="/terms">Terms of service</Link>
+                <LandingDocumentLink href="/terms">Terms of service</LandingDocumentLink>
               </li>
             </ul>
           </div>
