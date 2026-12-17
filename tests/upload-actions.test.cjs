@@ -3,9 +3,11 @@ const http = require('node:http');
 const { test } = require('node:test');
 const load = require('./helpers/load-typescript.cjs');
 const files = load('lib/cloudence-file.ts');
+const clientDependencies = { '@/lib/cloudence-file': files,
+  '@/lib/cache/browser-workspace': { activeWorkspaceAccount: () => 'account-1' } };
 const queue = load('lib/upload-queue.ts');
 const validation = load('lib/upload-validation.ts', { '@/constants': { BLOCKED_EXTENSIONS: new Set(['exe', 'js']), MAX_FILE_SIZE: 50 * 1024 * 1024 } });
-const { UploadError } = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+const { UploadError } = load('lib/client-api.ts', clientDependencies);
 const example = { isOwner: true, id: 'file-1', name: 'report.pdf', extension: 'pdf', users: ['alice@example.com', 'bob@example.com'] };
 
 function installXHR(t, send) {
@@ -48,7 +50,7 @@ test('uploads larger than the action limit go straight to the API as credentiale
   const requests = installXHR(t, (xhr) => nativeFetch(`http://127.0.0.1:${server.address().port}/cloudence/files`, {
     method: xhr.method, headers: xhr.headers, body: xhr.body,
   }));
-  const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+  const client = load('lib/client-api.ts', clientDependencies);
   const file = new File([new Uint8Array(6 * 1024 * 1024)], 'large.mp4', { type: 'video/mp4' });
   const result = await client.uploadFile(file, { folderId: 'folder-1' });
   const xhr = requests[0];
@@ -62,12 +64,13 @@ test('uploads larger than the action limit go straight to the API as credentiale
   assert.match(contentType, /^multipart\/form-data; boundary=/);
   assert.equal(new Headers(xhr.headers).has('content-type'), false);
   assert.equal(xhr.headers['x-chefu-app'], 'cloudence');
+  assert.equal(xhr.headers['x-chefu-account'], 'account-1');
   assert.equal(result.$id, 'file-1');
   assert.equal('sha256' in result, false);
 });
 
 test('upload and sign-out failures expose API and network errors', async (t) => {
-  const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+  const client = load('lib/client-api.ts', clientDependencies);
   let networkError = false;
   installXHR(t, async () => {
     if (networkError) throw new Error('Network unavailable');
@@ -83,7 +86,7 @@ test('upload and sign-out failures expose API and network errors', async (t) => 
 });
 
 test('duplicate lookup sends only a fingerprint and size using the authenticated session', async t => {
-  const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+  const client = load('lib/client-api.ts', clientDependencies);
   t.mock.method(global, 'fetch', async (url, options) => {
     assert.match(url, /\/cloudence\/files\/upload-check$/);
     assert.equal(options.credentials, 'include'); assert.equal(options.cache, 'no-store');
@@ -96,7 +99,7 @@ test('duplicate lookup sends only a fingerprint and size using the authenticated
 
 test('upload progress reaches the caller and cancellation aborts the request', async (t) => {
   const requests = installXHR(t, () => new Promise(() => {}));
-  const client = load('lib/client-api.ts', { '@/lib/cloudence-file': files });
+  const client = load('lib/client-api.ts', clientDependencies);
   const progress = [];
   const controller = new AbortController();
   const upload = client.uploadFile(new File(['x'], 'test.txt'), { signal: controller.signal, onProgress: (value) => progress.push(value) });

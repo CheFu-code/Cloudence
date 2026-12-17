@@ -1,4 +1,3 @@
-import { SoundToggle } from "@/components/SoundToggle";
 import { navLinks } from "@/constants";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 import type { LandingUser } from "@/types/landing";
@@ -7,6 +6,7 @@ import { BrandLogo } from "./BrandLogo";
 import styles from "./landing.module.css";
 import { LandingDocumentLink } from "./LandingDocumentLink";
 import { LandingMobileMenu } from "./LandingMobileMenu";
+import { ModeToggle } from "@/components/ModeToggle";
 
 export async function LandingNavbar({
     user: providedUser,
@@ -25,6 +25,9 @@ export async function LandingNavbar({
                     ))}
                 </nav>
                 <div className={styles.navActions}>
+                    <div className={styles.navTheme}>
+                        <ModeToggle />
+                    </div>
                     <LandingDocumentLink
                         href={user ? "/dashboard" : "/sign-in"}
                     >
@@ -42,8 +45,8 @@ export async function LandingNavbar({
             </div>
             <LandingMobileMenu>
                 <div className="flex items-center justify-between px-3 text-xs text-slate-500">
-                    <span>Sound effects</span>
-                    <SoundToggle />
+                    <span>Appearance</span>
+                    <ModeToggle />
                 </div>
                 <nav
                     className="flex flex-col gap-2"

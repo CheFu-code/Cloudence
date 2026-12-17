@@ -749,6 +749,7 @@
 
   .legal-nav {
     height: 64px;
+    gap: 12px;
   }
 
   .legal-brand {

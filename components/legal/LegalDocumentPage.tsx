@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ModeToggle } from "@/components/ModeToggle";
 
 export type LegalSection = {
   id: string;
@@ -40,6 +41,7 @@ export default function LegalDocumentPage({
             <ArrowLeft size={16} aria-hidden="true" />
             <span>Back to Cloudence</span>
           </Link>
+          <ModeToggle />
         </nav>
 
         <div className="legal-hero">

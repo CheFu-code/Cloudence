@@ -2,11 +2,13 @@
 
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { cn } from "@/lib/utils"
+import { useTheme } from "next-themes"
 
 const Toaster = ({ className, toastOptions, ...props }: ToasterProps) => {
+  const { resolvedTheme } = useTheme()
   return (
     <Sonner
-      theme="light"
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
       position="bottom-right"
       richColors
       closeButton

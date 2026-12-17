@@ -109,6 +109,14 @@ global.fetch = async (input, init = {}) => {
     await page.goto(`${base}/images`, { waitUntil: 'networkidle0' });
     await page.waitForSelector('[data-file-id="photo-0"]');
     await settled();
+    const selectTheme = async (theme, trigger = 'button[aria-label="Toggle theme"]') => {
+      await page.click(trigger);
+      await clickText(theme);
+      await page.waitForFunction(value => document.documentElement.classList.contains('dark') === (value === 'Dark'), {}, theme);
+    };
+    await selectTheme('Dark');
+    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(11, 17, 32)');
+    await selectTheme('Light');
     const density = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('[data-file-id]'));
       return { total: cards.length, firstTop: cards[0].getBoundingClientRect().top, visible: cards.filter(card => card.getBoundingClientRect().bottom <= innerHeight).length };
@@ -123,6 +131,12 @@ global.fetch = async (input, init = {}) => {
     }
     await page.setViewport({ width: 375, height: 812 });
     await page.screenshot({ path: path.join(screenshots, 'workspace-mobile.png') });
+    await page.click('button[aria-label="Open navigation"]');
+    await page.waitForSelector('.workspace-mobile-menu button[aria-label="Toggle theme"]');
+    await selectTheme('Dark', '.workspace-mobile-menu button[aria-label="Toggle theme"]');
+    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(11, 17, 32)');
+    await selectTheme('Light', '.workspace-mobile-menu button[aria-label="Toggle theme"]');
+    await page.click('button[aria-label="Close navigation"]');
     await page.setViewport({ width: 1440, height: 900 });
 
     await rename('Project snapshot 01.jpg', 'Updated photo.jpg');

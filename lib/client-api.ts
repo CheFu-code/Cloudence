@@ -1,6 +1,12 @@
 "use client";
 
 import { normalizeFile } from "@/lib/cloudence-file";
+import { activeWorkspaceAccount } from '@/lib/cache/browser-workspace';
+
+function accountHeaders() {
+  const account = activeWorkspaceAccount();
+  return { 'x-chefu-app': 'cloudence', ...(account ? { 'x-chefu-account': account } : {}) };
+}
 
 export class UploadError extends Error {
   constructor(
@@ -22,7 +28,7 @@ async function request(
   const response = await fetch(`${API_BASE_URL.replace(/\/$/, "")}${path}`, {
     ...init,
     credentials: "include",
-    headers: { "x-chefu-app": "cloudence" },
+    headers: accountHeaders(),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -45,7 +51,7 @@ export async function checkUploadDuplicate(sha256: string, size: number, signal?
   try {
     const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/cloudence/files/upload-check`, {
       method: 'POST', credentials: 'include', cache: 'no-store', signal: controller.signal,
-      headers: { 'Content-Type': 'application/json', 'x-chefu-app': 'cloudence' },
+      headers: { 'Content-Type': 'application/json', ...accountHeaders() },
       body: JSON.stringify({ sha256, size }),
     });
     if (!response.ok) throw new Error('Duplicate check unavailable.');
@@ -89,6 +95,8 @@ export function uploadFile(
     xhr.open("POST", `${API_BASE_URL.replace(/\/$/, "")}/cloudence/files`);
     xhr.withCredentials = true;
     xhr.setRequestHeader("x-chefu-app", "cloudence");
+    const account = activeWorkspaceAccount();
+    if (account) xhr.setRequestHeader('x-chefu-account', account);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0)
         options.onProgress?.(

@@ -93,6 +93,10 @@
   padding: 13px 20px;
   border-radius: 8px;
 }
+.navTheme {
+  display: flex;
+  align-items: center;
+}
 .primaryButton {
   display: inline-flex;
   align-items: center;
@@ -1144,6 +1148,140 @@
   margin-top: 24px;
   user-select: none;
 }
+
+:global(.dark) .page {
+  --ink: #e2e8f0;
+  --muted: #a7b9b8;
+  --paper: #0b1120;
+  --lime: #b7d78a;
+}
+:global(.dark) .navbar,
+:global(.dark) .faqSection,
+:global(.dark) .footer {
+  background: #0f172a;
+}
+:global(.dark) .navbar {
+  border-color: #293548;
+}
+:global(.dark) .navLinks a,
+:global(.dark) .heroNotes,
+:global(.dark) .heroBottom,
+:global(.dark) .footer ul,
+:global(.dark) .footerBrand p,
+:global(.dark) .footerBottom {
+  color: #a7b9b8;
+}
+:global(.dark) .navLinks a:hover,
+:global(.dark) .footer a:hover {
+  color: #99f6e4;
+}
+:global(.dark) .heroAccent,
+:global(.dark) .sectionHeading h2 span,
+:global(.dark) .featureCard p,
+:global(.dark) .pricingSection :global([role="note"]),
+:global(.dark) .cta h2 span,
+:global(.dark) .cta > p,
+:global(.dark) .ctaNote {
+  color: #a7c7c4;
+}
+:global(.dark) .scene {
+  background: radial-gradient(ellipse at 55% 34%, #263d32 0%, #1b3028 45%, #12231f 100%);
+}
+:global(.dark) .sceneLabel,
+:global(.dark) .sceneFooter > span {
+  color: #cbd5e1;
+}
+:global(.dark) .folderPaper,
+:global(.dark) .floatingFile,
+:global(.dark) .savedChip,
+:global(.dark) .documentIcon,
+:global(.dark) .avatarRow > span:nth-child(3),
+:global(.dark) .accessPill {
+  background: #172033;
+  color: #cbd5e1;
+}
+:global(.dark) .folderPaper span,
+:global(.dark) .folderPaper i,
+:global(.dark) .folderPaperSecond,
+:global(.dark) .stackVisual > div,
+:global(.dark) .stackVisual > div:nth-child(2),
+:global(.dark) .stackVisual > div:nth-child(3) {
+  background: #293548;
+}
+:global(.dark) .photoFile > span,
+:global(.dark) .documentIcon,
+:global(.dark) .documentFile div > span,
+:global(.dark) .audioFile,
+:global(.dark) .savedChip > span,
+:global(.dark) .lockOrb {
+  color: #cbd5e1;
+}
+:global(.dark) .featureCard {
+  border-color: #334155;
+}
+:global(.dark) .organiseCard,
+:global(.dark) .shareCard,
+:global(.dark) .recoveryCard,
+:global(.dark) .mobileCard {
+  background: #111827;
+}
+:global(.dark) .stackVisual > div {
+  border-color: #334155;
+}
+:global(.dark) .avatarRow > span {
+  border-color: #111827;
+}
+:global(.dark) .demoSection,
+:global(.dark) .storageSection {
+  border-color: #293548;
+  background: #0f172a;
+}
+:global(.dark) .demoFrame {
+  border-color: #334155;
+  background: #172033;
+}
+:global(.dark) .storageSection h2,
+:global(.dark) .pricingSection :global(#pricing) > div:first-child h2,
+:global(.dark) .pricingSection article h2,
+:global(.dark) .pricingSection article > p,
+:global(.dark) .faqSection h2,
+:global(.dark) .faqSection summary {
+  color: #e2e8f0;
+}
+:global(.dark) .storageSection table {
+  background: #111827;
+}
+:global(.dark) .storageSection thead {
+  background: #172033;
+}
+:global(.dark) .pricingSection article {
+  border-color: #334155;
+  background: #111827;
+  box-shadow: 0 5px 0 #0b1120;
+}
+:global(.dark) .pricingSection article:nth-child(2) {
+  border-color: #38635d;
+  background: #12302f;
+  box-shadow: 0 5px 0 #0b1120;
+}
+:global(.dark) .pricingSection article a {
+  border-color: #5eead4;
+  background: #5eead4;
+  color: #0b1120;
+}
+:global(.dark) .faqSection details {
+  border-color: #334155;
+}
+:global(.dark) .cta {
+  border-color: #293548;
+  background: #172033;
+}
+:global(.dark) .footerBottom {
+  border-color: #334155;
+}
+:global(.dark) .footerWordmark {
+  color: #293548;
+}
 @media (max-width: 1200px) {
   .heroCopy h1 {
     font-size: 64px;
@@ -1247,6 +1385,11 @@
   }
   .hero {
     padding: 30px 22px 0;
+  }
+  @media (max-width: 1023px) {
+    .navTheme {
+      display: none;
+    }
   }
   .heroGrid {
     grid-template-columns: 1fr;

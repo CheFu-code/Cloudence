@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/actions/user.actions";
 import { ChevronRight, HardDrive, UsersRound } from "lucide-react";
 import { WorkspaceLink } from "@/components/WorkspaceLink";
 import { redirect } from "next/navigation";
+import { SoundToggle } from "@/components/SoundToggle";
 
 const links = [
   {
@@ -39,6 +40,26 @@ export default async function AccountPage() {
         email={user.email}
         avatar={user.avatar}
       />
+
+      <section
+        aria-labelledby="preferences-heading"
+        className="mt-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2
+              id="preferences-heading"
+              className="text-sm font-semibold text-slate-900"
+            >
+              Preferences
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Turn interface sound effects on or off.
+            </p>
+          </div>
+          <SoundToggle />
+        </div>
+      </section>
 
       <section aria-labelledby="workspace-heading" className="mt-8">
         <div className="mb-2">
