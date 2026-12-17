@@ -14,13 +14,13 @@ const FileActions = dynamic(() => import("./ActionDropdown"), {
   ),
 });
 
-export default function LazyFileActions({ file, folders }: { file: CloudenceFile; folders?: CloudenceFolder[] }) {
+export default function LazyFileActions({ file, folders, onActionComplete }: { file: CloudenceFile; folders?: CloudenceFolder[]; onActionComplete?: () => void }) {
   const [activated, setActivated] = useState(false);
   const context = useFileContextMenu(Boolean(file.pending));
   if (file.pending && !activated && !context.request) return <span role="status" aria-label={`Saving ${file.name}`} className="flex size-8 shrink-0 items-center justify-center text-teal-600"><CloudUpload className="size-4" /></span>;
   return (
     <span ref={context.surface} className="contents">
-      {activated || context.request ? <FileActions file={file} folders={folders} initialOpen contextRequest={context.request} /> : (
+      {activated || context.request ? <FileActions file={file} folders={folders} initialOpen contextRequest={context.request} onActionComplete={onActionComplete} /> : (
         <button
           type="button" aria-label={`Actions for ${file.name}`} aria-haspopup="menu" aria-expanded={false}
           className="flex size-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600" onClick={() => setActivated(true)}

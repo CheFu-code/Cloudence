@@ -12,6 +12,7 @@ import WorkspaceContent from "@/components/WorkspaceContent";
 import WorkspaceFileDrop from "@/components/WorkspaceFileDrop";
 import { ContentIndexProvider } from "@/components/ContentIndexProvider";
 import { BookmarkProvider } from "@/components/BookmarkProvider";
+import { FilePreviewProvider } from "@/components/FilePreviewProvider";
 
 export const metadata: Metadata = {
   robots: {
@@ -37,6 +38,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
           initialNow={Date.now()}
         >
           <ContentIndexProvider key={currentUser.$id}>
+            <FilePreviewProvider key={currentUser.$id}>
             <WorkspaceFileDrop />
             <div className="workspace-shell flex h-dvh overflow-hidden">
               <a
@@ -51,11 +53,12 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
               <section className="flex h-full min-w-0 flex-1 flex-col">
                 <MobileNavigation {...currentUser} />
                 <Header />
-                <main id="main-content" className="main-content" role="main">
+                <main id="main-content" className="main-content" role="main" tabIndex={-1}>
                   <WorkspaceContent>{children}</WorkspaceContent>
                 </main>
               </section>
             </div>
+            </FilePreviewProvider>
           </ContentIndexProvider>
         </WorkspacePlanProvider>
       </BookmarkProvider>

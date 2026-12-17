@@ -24,6 +24,7 @@ import { WorkspaceLink } from "./WorkspaceLink";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import LazyFileActions from "./LazyFileActions";
+import { FilePreviewLink } from "./FilePreviewLink";
 import { WorkspaceSkeleton } from "./WorkspaceSkeleton";
 import { SharingRecipients } from "./shared-by-me/SharingRecipients";
 import { SharingStatus } from "./shared-by-me/SharingStatus";
@@ -215,15 +216,13 @@ export default function SharedByMeView() {
                                         >
                                             <SharedFileThumbnail file={file} />
                                             <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-1.5">
-                                                <a
-                                                    href={file.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <FilePreviewLink
+                                                    file={file}
                                                     title={file.name}
                                                     className="truncate text-xs font-medium text-slate-800 hover:text-teal-700 hover:underline sm:text-sm"
                                                 >
                                                     {file.name}
-                                                </a>
+                                                </FilePreviewLink>
                                                 {file.hasProtectedLinks && (
                                                     <button
                                                         type="button"

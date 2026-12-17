@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { FilePreviewLink } from "./FilePreviewLink";
 import { Chart } from "@/components/Chart";
 import { FormattedDateTime } from "@/components/FormattedDateTime";
 import { Thumbnail } from "@/components/Thumbnail";
@@ -39,10 +39,8 @@ function DashboardView({ recentFiles, quota }: DashboardData) {
                     <ul className="mt-5 flex flex-col gap-5">
                         {recentFiles.map((file: CloudenceFile) => (
                             <li className="flex items-center justify-between gap-3" key={file.$id} data-file-id={file.$id}>
-                                <Link
-                                    href={file.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                <FilePreviewLink
+                                    file={file}
                                     className="group flex min-w-0 flex-1 items-center gap-3"
                                 >
                                     <Thumbnail type={file.type} extension={file.extension} url={file.url} />
@@ -50,7 +48,7 @@ function DashboardView({ recentFiles, quota }: DashboardData) {
                                         <p className="recent-file-name transition-colors group-hover:text-brand">{file.name}</p>
                                         <FormattedDateTime date={file.$createdAt} className="caption" />
                                     </div>
-                                </Link>
+                                </FilePreviewLink>
                                 <div className="shrink-0">
                                     <ActionDropdown file={file} />
                                 </div>

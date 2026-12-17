@@ -3,6 +3,7 @@ import Thumbnail from "@/components/Thumbnail";
 import { convertFileSize } from "@/lib/utils";
 import FormattedDateTime from "@/components/FormattedDateTime";
 import FileStarButton from "@/components/FileStarButton";
+import { FilePreviewLink } from "@/components/FilePreviewLink";
 
 interface CardProps {
   file: CloudenceFile;
@@ -28,10 +29,8 @@ export default function Card({ file, selection, actions, drag }: CardProps) {
         </span>
         <div className="workspace-file-actions flex items-center"><FileStarButton file={file} />{actions}</div>
       </div>
-      <a
-        href={file.url}
-        target="_blank"
-        rel="noopener noreferrer"
+      <FilePreviewLink
+        file={file}
         aria-label={`Open ${file.name}`}
         className="workspace-file-main rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
       >
@@ -55,7 +54,7 @@ export default function Card({ file, selection, actions, drag }: CardProps) {
             {file.pending ? "Saving…" : convertFileSize(file.size)}
           </p>
         </div>
-      </a>
+      </FilePreviewLink>
       <div className="workspace-file-meta">
         <FormattedDateTime
           date={file.$createdAt}

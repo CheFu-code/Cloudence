@@ -21,7 +21,7 @@ import {
   removeRecipient,
 } from "@/lib/file-input";
 
-export function useFileActions(file: CloudenceFile, initialOpen = false) {
+export function useFileActions(file: CloudenceFile, initialOpen = false, onActionComplete?: () => void) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(initialOpen);
   const [action, setAction] = useState<ActionType | null>(null);
@@ -169,6 +169,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
               ? `${file.name} was removed.`
               : "Your change is saved.",
         });
+        onActionComplete?.();
       }
     } catch (error) {
       transaction.rollback();
@@ -225,6 +226,7 @@ export function useFileActions(file: CloudenceFile, initialOpen = false) {
         description: `${email} was removed.`,
       });
       closeAllModals();
+      onActionComplete?.();
     } catch (error) {
       transaction.rollback();
       toast({

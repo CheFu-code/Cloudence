@@ -62,11 +62,13 @@ const ActionDropdown = ({
     folders,
     initialOpen = false,
     contextRequest,
+    onActionComplete,
 }: {
     file: CloudenceFile;
     folders?: CloudenceFolder[];
     initialOpen?: boolean;
     contextRequest?: FileMenuPoint;
+    onActionComplete?: () => void;
 }) => {
     const [contextPoint, setContextPoint] = useState(contextRequest);
     const moreButton = useRef<HTMLButtonElement>(null);
@@ -96,7 +98,7 @@ const ActionDropdown = ({
         handleAction,
         handleRemoveUser,
         handleDownload,
-    } = useFileActions(file, initialOpen);
+    } = useFileActions(file, initialOpen, onActionComplete);
     useEffect(() => {
         if (contextRequest) {
             setContextPoint(contextRequest);

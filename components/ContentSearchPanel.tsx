@@ -7,6 +7,7 @@ import { useContentIndex } from "./ContentIndexProvider";
 import { useContentSearch } from "@/hooks/use-content-search";
 import { contentFileUrl } from "@/lib/ocr/types";
 import { Button } from "./ui/button";
+import { FilePreviewLink } from "./FilePreviewLink";
 
 function Highlight({ text, query }: { text: string; query: string }) {
   const words = [...new Set(query.match(/[\p{L}\p{N}]+/gu) || [])].slice(0, 12);
@@ -163,10 +164,9 @@ export default function ContentSearchPanel({ query }: { query: string }) {
         <ul className="space-y-1" aria-label="Content search results">
           {results.map((file) => (
             <li key={file.id}>
-              <a
-                href={`${contentFileUrl(file.id)}${file.extension === "pdf" ? `#page=${file.page}` : ""}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <FilePreviewLink
+                file={{ ...file, $id: file.id, url: contentFileUrl(file.id) }}
+                page={file.page}
                 className="block rounded-lg p-2 outline-none transition-colors hover:bg-teal-50 focus-visible:ring-2 focus-visible:ring-teal-600"
               >
                 <p className="truncate text-sm font-medium text-slate-800">
@@ -185,7 +185,7 @@ export default function ContentSearchPanel({ query }: { query: string }) {
                     : " · PDF text"}
                   {file.truncated ? " · partial index" : ""}
                 </p>
-              </a>
+              </FilePreviewLink>
             </li>
           ))}
         </ul>

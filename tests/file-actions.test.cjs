@@ -110,14 +110,14 @@ function actionHarness(overrides = {}) {
     '@/hooks/use-toast': { useToast: () => ({ toast: (value) => toasts.push(value) }) },
     '@/lib/file-input': input,
     '@/lib/actions/file.actions': {
-      updateFileUsers: async (value) => { updates.push(value); return files.normalizeFile(example); },
+      updateFileUsers: async (value) => { updates.push(value); return overrides.failShare ? { error: 'Save failed' } : files.normalizeFile(example); },
       moveFileToFolder: async (value) => { updates.push(value); return { status: 'success' }; },
     },
   };
   adapters["@/hooks/use-file-actions"] = load("hooks/use-file-actions.ts", adapters);
   const { default: Dropdown } = load("components/ActionDropdown.tsx", adapters);
   const file = files.normalizeFile({ ...example, ...overrides });
-  const render = () => { cursor = 0; return Dropdown({ file, folders: overrides.folders }); };
+  const render = () => { cursor = 0; return Dropdown({ file, folders: overrides.folders, onActionComplete: overrides.onActionComplete }); };
   function find(node, predicate) {
     if (!node || typeof node !== 'object') return undefined;
     if (Array.isArray(node)) return node.map((child) => find(child, predicate)).find(Boolean);
@@ -136,6 +136,16 @@ test('Share adds normalized recipients while keeping existing access', async () 
   assert.deepEqual(h.updates[0].addEmails, ['carol@example.com', 'alice@example.com']);
   assert.equal(h.updates[0].emails, undefined);
   assert.equal(h.updates[0].shareExpiresAt, undefined);
+});
+
+test('preview actions return to the workspace only after a successful save', async () => {
+  for (const failShare of [false, true]) {
+    let completed = 0;
+    const h = actionHarness({ failShare, onActionComplete: () => { completed++; } });
+    h.find(h.render(), node => node.type === 'ShareInput').props.onInputChange(['new@example.com']);
+    await h.find(h.render(), node => node.props?.className === 'modal-submit-button').props.onClick();
+    assert.equal(completed, failShare ? 0 : 1);
+  }
 });
 
 test('shared recipients can organize files in personal folders and move them back to the section root', async () => {
@@ -486,6 +496,7 @@ test('compact file cards show file size instead of a folder label', () => {
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '@/components/Thumbnail': 'Thumbnail', '@/components/FormattedDateTime': 'Date',
     '@/components/FileStarButton': 'FileStarButton',
+    '@/components/FilePreviewLink': { FilePreviewLink: 'FilePreviewLink' },
     '@/components/LazyFileActions': 'Actions', '@/lib/utils': { cn: (...values) => values.join(' '), convertFileSize: () => '123 bytes' },
   });
   const text = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : node?.props ? text(node.props.children) : '';

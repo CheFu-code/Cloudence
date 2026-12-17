@@ -9,6 +9,7 @@ const contentSecurityPolicy = (landing = false) => [
     "img-src 'self' blob: data: https://api.chefu.co.za https://files.chefu.co.za https://res.cloudinary.com https://cdn.pixabay.com https://img.freepik.com" + (landing ? " https://*.clarity.ms https://c.bing.com" : ""),
     "font-src 'self' https://fonts.gstatic.com data:",
     "connect-src 'self' https://api.chefu.co.za https://files.chefu.co.za https://*.sentry.io" + (landing ? " https://*.clarity.ms https://c.bing.com" : ""),
+    "media-src 'self' blob: https://api.chefu.co.za https://files.chefu.co.za",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
