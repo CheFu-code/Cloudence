@@ -100,7 +100,7 @@ export const ShareInput = ({
         )}
         <div className="mt-4 space-y-2">
           <label htmlFor={`${id}-expiry`} className="subtitle-2 text-light-100">
-            Sharing expiration (your local time)
+            Sharing expiration
           </label>
           <Input
             id={`${id}-expiry`}
@@ -116,7 +116,7 @@ export const ShareInput = ({
             id={`${id}-expiry-help`}
             role={expiryError ? "alert" : undefined}
             className={
-              expiryError ? "text-sm text-error" : "text-sm text-light-200"
+              expiryError ? "text-sm text-error" : "text-xs text-light-200"
             }
           >
             {expiryError ||
