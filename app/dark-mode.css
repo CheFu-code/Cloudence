@@ -312,11 +312,6 @@
   border-color: #292929;
 }
 
-.dark .workspace-shell [aria-labelledby="preferences-heading"] {
-  border-color: transparent !important;
-  background-color: #111111 !important;
-}
-
 .dark .workspace-files .workspace-file:has(input:checked) {
   border-color: #0f766e;
   background-color: #151f1e;

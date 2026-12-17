@@ -43,16 +43,21 @@ export default async function AccountPage() {
 
       <section
         aria-labelledby="preferences-heading"
-        className="mt-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+        className="mt-8"
       >
-        <div className="flex items-center justify-between gap-4">
+        <div className="mb-2">
+          <h2
+            id="preferences-heading"
+            className="text-xs font-semibold text-slate-500"
+          >
+            Preferences
+          </h2>
+        </div>
+        <div className="flex min-h-16 items-center justify-between gap-3 px-1 py-3 sm:gap-4 sm:px-2">
           <div className="min-w-0">
-            <h2
-              id="preferences-heading"
-              className="text-sm font-semibold text-slate-900"
-            >
-              Preferences
-            </h2>
+            <h3 className="text-sm font-medium text-slate-900">
+              Sound effects
+            </h3>
             <p className="mt-1 text-xs leading-5 text-slate-500">
               Turn interface sound effects on or off.
             </p>
