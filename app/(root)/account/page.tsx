@@ -40,21 +40,21 @@ export default async function AccountPage() {
         avatar={user.avatar}
       />
 
-      <section aria-labelledby="workspace-heading" className="mt-6">
-        <div className="mb-3">
+      <section aria-labelledby="workspace-heading" className="mt-8">
+        <div className="mb-2">
           <h2
             id="workspace-heading"
-            className="text-sm font-semibold text-slate-900"
+            className="text-xs font-semibold text-slate-500"
           >
             Your workspace
           </h2>
         </div>
-        <ul className="divide-y divide-slate-200/80 border-y border-slate-200/80">
+        <ul className="space-y-1">
           {links.map(({ href, title, description, icon: Icon }) => (
             <li key={href}>
               <WorkspaceLink
                 href={href}
-                className="group flex min-h-[72px] items-center gap-3 px-1 py-3 transition-colors hover:bg-slate-100/70 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-teal-600 sm:gap-4 sm:px-2"
+                className="group flex min-h-16 items-center gap-3 px-1 py-3 transition-colors hover:bg-slate-100/70 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-teal-600 sm:gap-4 sm:px-2"
               >
                 <Icon
                   aria-hidden="true"
