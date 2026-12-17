@@ -252,6 +252,10 @@
   scrollbar-color: #52525b transparent;
 }
 
+.dark .workspace-shell [aria-label="Folders"] {
+  border-color: transparent !important;
+}
+
 .dark .workspace-shell .search-input-wrapper,
 .dark .workspace-shell .search-result {
   border-color: #292929;
@@ -278,6 +282,18 @@
   color: #5eead4 !important;
 }
 
+.workspace-shell .workspace-nav-link[href="/starred"].shad-active,
+.workspace-mobile-menu .workspace-nav-link[href="/starred"].shad-active {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+}
+
+.dark .workspace-shell .workspace-nav-link[href="/starred"].shad-active,
+.dark .workspace-mobile-menu .workspace-nav-link[href="/starred"].shad-active {
+  background-color: #292010 !important;
+  color: #fbbf24 !important;
+}
+
 .dark .workspace-nav-highlight {
   background: #5eead414;
 }
@@ -299,10 +315,6 @@
 .dark .workspace-shell [aria-labelledby="preferences-heading"] {
   border-color: transparent !important;
   background-color: #111111 !important;
-}
-
-.dark .summary-type-icon {
-  opacity: .35;
 }
 
 .dark .workspace-files .workspace-file:has(input:checked) {
