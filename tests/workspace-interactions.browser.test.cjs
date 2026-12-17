@@ -115,7 +115,11 @@ global.fetch = async (input, init = {}) => {
       await page.waitForFunction(value => document.documentElement.classList.contains('dark') === (value === 'Dark'), {}, theme);
     };
     await selectTheme('Dark');
-    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(11, 17, 32)');
+    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(9, 9, 11)');
+    assert.equal(await page.$eval('.workspace-nav-link:not(.shad-active)', node => getComputedStyle(node).color), 'rgb(212, 212, 216)');
+    assert.equal(await page.$eval('.workspace-shell .main-content', node => getComputedStyle(node).borderTopWidth), '0px');
+    await page.hover('button[aria-label="Star Project snapshot 01.jpg"]');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('button[aria-label="Star Project snapshot 01.jpg"]')).backgroundColor === 'rgb(31, 31, 31)');
     await selectTheme('Light');
     const density = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('[data-file-id]'));
@@ -134,7 +138,7 @@ global.fetch = async (input, init = {}) => {
     await page.click('button[aria-label="Open navigation"]');
     await page.waitForSelector('.workspace-mobile-menu button[aria-label="Toggle theme"]');
     await selectTheme('Dark', '.workspace-mobile-menu button[aria-label="Toggle theme"]');
-    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(11, 17, 32)');
+    assert.equal(await page.$eval('.workspace-shell', node => getComputedStyle(node).backgroundColor), 'rgb(9, 9, 11)');
     await selectTheme('Light', '.workspace-mobile-menu button[aria-label="Toggle theme"]');
     await page.click('button[aria-label="Close navigation"]');
     await page.setViewport({ width: 1440, height: 900 });
@@ -170,6 +174,7 @@ global.fetch = async (input, init = {}) => {
     // A partial batch failure restores only the unsuccessful file.
     await page.click('input[aria-label="Select Project snapshot 02.jpg"]');
     await page.click('input[aria-label="Select Project snapshot 03.jpg"]');
+    await page.waitForSelector('button[aria-label="Selected file actions"]');
     await page.click('button[aria-label="Selected file actions"]');
     const deletionStyle = await page.evaluate(() => {
       const item = Array.from(document.querySelectorAll('[role="menuitem"]')).find(node => node.textContent.trim() === 'Delete selected');
