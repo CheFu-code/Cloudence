@@ -1357,7 +1357,28 @@
 .workspace-shell .dashboard-recent-files ul { gap: 14px !important; }
 .workspace-shell .modal-submit-button,
 .workspace-shell .modal-cancel-button { height: 40px !important; border-radius: 10px !important; }
-.workspace-folder { transition: border-color 170ms ease, background-color 170ms ease; }
+.workspace-folder {
+  --folder-surface: #fff;
+  --folder-border: #e2e8f0;
+  --folder-hover-surface: #f0fdfa;
+  border-color: var(--folder-border);
+  background-color: var(--folder-surface);
+  transition: border-color 170ms ease, background-color 170ms ease;
+}
+.workspace-folder:where([data-folder-color]) {
+  border-color: color-mix(in srgb, var(--folder-color) 32%, var(--folder-surface));
+  background-color: color-mix(in srgb, var(--folder-color) 5%, var(--folder-surface));
+}
+@media (hover: hover) {
+  .workspace-folder:hover {
+    border-color: #99f6e4;
+    background-color: var(--folder-hover-surface);
+  }
+  .workspace-folder:where([data-folder-color]):hover {
+    border-color: color-mix(in srgb, var(--folder-color) 50%, var(--folder-surface));
+    background-color: color-mix(in srgb, var(--folder-color) 12%, var(--folder-surface));
+  }
+}
 .workspace-file[aria-busy="true"] { border-color: #99d5ce; background: #fbfefd; }
 .workspace-file[draggable="true"] { cursor: grab; }
 .workspace-file[data-dragging="true"] { opacity: .55; }

@@ -317,6 +317,12 @@
   background-color: #151f1e;
 }
 
+.dark .workspace-folder {
+  --folder-surface: #111111;
+  --folder-border: #292929;
+  --folder-hover-surface: #172a28;
+}
+
 .dark .workspace-folder[aria-busy="true"] {
   background-color: #18181b;
 }

@@ -15,7 +15,7 @@ import { useZipDownload } from "@/hooks/use-zip-download";
 import dynamic from "next/dynamic";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { FileDropTargets } from "@/hooks/use-file-drag-drop";
 
 const FolderEditor = dynamic(() => import("./FolderEditor"), { ssr: false });
@@ -211,12 +211,13 @@ export default function FolderBrowser({
                 data-folder-drop-name={folder.name}
                 data-folder-drop-section={section}
                 data-folder-drop-disabled={folder.pending || undefined}
+                data-folder-color={folder.color ? folderColor(folder.color) : undefined}
                 aria-busy={folder.pending || undefined}
-                style={folder.color ? { borderColor: `${folderColor(folder.color)}55`, backgroundColor: `${folderColor(folder.color)}08` } : undefined}
-                className="workspace-folder group relative isolate flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 hover:border-teal-200 hover:bg-teal-50/60"
+                style={folder.color ? { "--folder-color": folderColor(folder.color) } as CSSProperties : undefined}
+                className="workspace-folder group relative isolate flex min-h-12 items-center gap-2 rounded-lg border px-2.5"
               >
                 <Folder
-                  className="size-4 shrink-0 fill-teal-50 text-teal-700"
+                  className="size-4 shrink-0"
                   style={{ color: folderColor(folder.color), fill: `${folderColor(folder.color)}22` }}
                   aria-hidden="true"
                 />
