@@ -21,5 +21,13 @@ export function accountAppUrl(
     if (value) url.searchParams.set(key, value);
   }
 
+  // This is a navigation identifier, never authentication state. Supplying it
+  // avoids Account's extra 307; older clients still use that middleware fallback.
+  if ((path === "/login" || path === "/register") &&
+      !/^[a-f0-9]{32}$/.test(url.searchParams.get("flow_id") || "")) {
+    const flowId = globalThis.crypto?.randomUUID?.();
+    if (flowId) url.searchParams.set("flow_id", flowId.replace(/-/g, ""));
+  }
+
   return url.toString();
 }

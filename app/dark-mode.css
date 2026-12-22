@@ -24,7 +24,12 @@
   color: #fafafa;
 }
 
-.dark :where(.bg-rose-50, .bg-red-50) {
+.dark :where(
+  .bg-rose-50,
+  .bg-red-50,
+  [class~="hover:bg-rose-50"]:hover,
+  [class~="focus:bg-rose-50"]:is(:focus, [data-highlighted])
+) {
   background-color: #3b1b2b !important;
 }
 
